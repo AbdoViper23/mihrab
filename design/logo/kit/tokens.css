@@ -1,0 +1,27 @@
+/* Mihrab brand tokens — paste into src/app/globals.css (keep shadcn's structure, swap the values) */
+:root {
+  --brand-navy: #1B2A4A;   /* primary: text, buttons, header */
+  --brand-gold: #D4A017;   /* accent ONLY: the sheikh dot, highlights, badges on navy. Never body text on light bg (contrast ~2:1) */
+  --brand-ivory: #F7F3EA;  /* page background */
+  --brand-navy-600: #2C3E66;
+  --brand-navy-100: #E6E9F0;
+  --brand-gold-100: #F8ECC7;
+
+  --background: #F7F3EA;
+  --foreground: #1B2A4A;
+  --card: #FFFFFF;
+  --card-foreground: #1B2A4A;
+  --primary: #1B2A4A;
+  --primary-foreground: #F7F3EA;
+  --accent: #F8ECC7;
+  --accent-foreground: #1B2A4A;
+  --ring: #D4A017;
+}
+.dark {
+  --background: #111A2E;
+  --foreground: #F7F3EA;
+  --card: #1B2A4A;
+  --card-foreground: #F7F3EA;
+  --primary: #D4A017;
+  --primary-foreground: #1B2A4A;
+}
