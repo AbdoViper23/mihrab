@@ -34,7 +34,11 @@ outputType = "webview"
 localPort = 5000
 externalPort = 80
 
+[[ports]]
+localPort = 5001
+externalPort = 3000
+
 [deployment]
 deploymentTarget = "autoscale"
-run = ["npx", "next", "start", "-H", "0.0.0.0", "-p", "5000"]
+run = ["node", "./node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0", "-p", "5000"]
 build = ["npm", "run", "build"]
