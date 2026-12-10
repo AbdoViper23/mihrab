@@ -1,0 +1,21 @@
+{
+  "discover": "Discover lessons",
+  "map": "Mosques map",
+  "library": "Recordings & library",
+  "me": "My stuff",
+  "myMosques": "My mosques",
+  "notifications": "Notifications",
+  "mosque": "Mosque",
+  "claimMosque": "Claim this mosque",
+  "lesson": "Lesson series",
+  "manage": "Manage mosques",
+  "newMosque": "Add a mosque",
+  "manageMosque": "Manage mosque",
+  "newLesson": "New lesson series",
+  "manageLesson": "Manage lesson series",
+  "circles": "Quran circles",
+  "newCircle": "Create a circle",
+  "circleDetail": "Circle",
+  "studentDetail": "Student progress",
+  "joinCircle": "Join circle"
+}

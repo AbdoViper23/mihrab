@@ -1,0 +1,24 @@
+{
+  "appName": "Mihrab",
+  "tagline": "Mosques, lessons, and Quran circles near you",
+  "nav": {
+    "discover": "Discover",
+    "map": "Map",
+    "library": "Library",
+    "myStuff": "My stuff",
+    "notifications": "Notifications",
+    "manageMosques": "Manage mosques",
+    "circles": "Circles",
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "signOut": "Sign out",
+    "switchLanguage": "Switch language",
+    "accountMenu": "Account menu"
+  },
+  "states": {
+    "comingSoon": "Coming soon",
+    "comingSoonDesc": "This section is being built and will be available shortly.",
+    "loading": "Loading…",
+    "backToDiscover": "Back to Discover"
+  }
+}
