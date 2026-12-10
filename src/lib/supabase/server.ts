@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import type { DB } from '@/core/client'
 import type { Database } from '@/core/database.types'
 
 export function isSupabaseConfigured(): boolean {
@@ -9,7 +10,7 @@ export function isSupabaseConfigured(): boolean {
   )
 }
 
-export async function createClient() {
+export async function createClient(): Promise<DB> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
@@ -37,5 +38,5 @@ export async function createClient() {
         }
       },
     },
-  })
+  }) as unknown as DB
 }

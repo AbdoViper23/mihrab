@@ -1,0 +1,47 @@
+{
+  "status": {
+    "verified": "مسجد موثّق",
+    "claimed": "مُدار",
+    "unclaimed": "غير مُوثّق بعد"
+  },
+  "followers": "{count, plural, =0 {لا يوجد متابعون بعد} =1 {متابع واحد} =2 {متابعان} few {# متابعين} other {# متابع}}",
+  "follow": "متابعة المسجد",
+  "followComingSoon": "ميزة متابعة المساجد والإشعارات المباشرة ستتوفر قريباً.",
+  "claimCard": {
+    "title": "هل هذا مسجدك؟",
+    "description": "وثّق إدارة هذه الصفحة لنشر جداول الدروس والتسجيلات والإعلانات لمجتمع المسجد.",
+    "cta": "توثيق المسجد"
+  },
+  "sections": {
+    "thisWeek": "هذا الأسبوع",
+    "thisWeekEmpty": "لا توجد دروس مجدولة خلال الأيام السبعة القادمة.",
+    "series": "سلاسل الدروس",
+    "seriesEmpty": "لا توجد سلاسل دروس نشطة مضافة بعد.",
+    "announcements": "الإعلانات والفعاليات",
+    "announcementsEmpty": "لا توجد إعلانات منشورة بعد.",
+    "circles": "الحلقات المعلنة",
+    "circlesEmpty": "لا توجد حلقات معلنة لهذا المسجد."
+  },
+  "postKind": {
+    "announcement": "إعلان",
+    "event": "فعالية"
+  },
+  "circleType": {
+    "learning": "حلقة تعليمية",
+    "friends": "حلقة صحبة"
+  },
+  "contact": {
+    "website": "الموقع الإلكتروني",
+    "whatsapp": "واتساب",
+    "phone": "اتصال"
+  },
+  "share": {
+    "button": "مشاركة عبر واتساب",
+    "mosqueMessage": "{name} — الدروس والجدول على محراب"
+  },
+  "ogSubtitle": "الدروس والجدول على محراب",
+  "notConfigured": {
+    "title": "يلزم ربط قاعدة البيانات",
+    "description": "أضف NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY في الأسرار لعرض صفحات المساجد."
+  }
+}

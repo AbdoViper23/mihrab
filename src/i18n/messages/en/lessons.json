@@ -1,0 +1,68 @@
+{
+  "topics": {
+    "quran": "Quran",
+    "tafsir": "Tafsir",
+    "hadith": "Hadith",
+    "fiqh": "Fiqh",
+    "aqeedah": "Aqeedah",
+    "seerah": "Seerah",
+    "tajweed": "Tajweed",
+    "arabic": "Arabic",
+    "family": "Family",
+    "general": "General"
+  },
+  "audiences": {
+    "everyone": "Everyone",
+    "men": "Men",
+    "women": "Women",
+    "youth": "Youth",
+    "kids": "Kids"
+  },
+  "levels": {
+    "all": "All levels",
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "recurrence": {
+    "weekly": "Weekly",
+    "once": "One-time"
+  },
+  "duration": "{minutes} min",
+  "distanceKm": "{km} km away",
+  "teacherBy": "With {teacher}",
+  "atMosque": "at {mosque}",
+  "locationNote": "Location note",
+  "nextOccurrences": {
+    "title": "Upcoming times",
+    "viewerTzNote": "Shown in your local time zone",
+    "empty": "No upcoming sessions scheduled."
+  },
+  "sessions": {
+    "title": "Sessions & recordings",
+    "empty": "No past sessions or recordings have been added yet.",
+    "seriesResources": "Series materials"
+  },
+  "resources": {
+    "recording": "Recording",
+    "file": "File",
+    "link": "Link",
+    "openLink": "Open",
+    "downloadFile": "Open file",
+    "providers": {
+      "youtube": "YouTube",
+      "soundcloud": "SoundCloud",
+      "drive": "Google Drive",
+      "telegram": "Telegram",
+      "other": "External link"
+    }
+  },
+  "share": {
+    "button": "Share to WhatsApp",
+    "lessonMessage": "{title} at {mosque}"
+  },
+  "notConfigured": {
+    "title": "Database connection required",
+    "description": "Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in Secrets to load live lesson pages."
+  }
+}

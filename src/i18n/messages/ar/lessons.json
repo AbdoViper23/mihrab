@@ -1,0 +1,68 @@
+{
+  "topics": {
+    "quran": "القرآن",
+    "tafsir": "التفسير",
+    "hadith": "الحديث",
+    "fiqh": "الفقه",
+    "aqeedah": "العقيدة",
+    "seerah": "السيرة",
+    "tajweed": "التجويد",
+    "arabic": "اللغة العربية",
+    "family": "الأسرة",
+    "general": "عام"
+  },
+  "audiences": {
+    "everyone": "للجميع",
+    "men": "للرجال",
+    "women": "للنساء",
+    "youth": "للشباب",
+    "kids": "للأطفال"
+  },
+  "levels": {
+    "all": "جميع المستويات",
+    "beginner": "مبتدئ",
+    "intermediate": "متوسط",
+    "advanced": "متقدم"
+  },
+  "recurrence": {
+    "weekly": "أسبوعي",
+    "once": "مرة واحدة"
+  },
+  "duration": "{minutes} دقيقة",
+  "distanceKm": "يبعد {km} كم",
+  "teacherBy": "يقدمه {teacher}",
+  "atMosque": "في {mosque}",
+  "locationNote": "ملاحظة المكان",
+  "nextOccurrences": {
+    "title": "المواعيد القادمة",
+    "viewerTzNote": "تظهر حسب منطقتك الزمنية",
+    "empty": "لا توجد مواعيد قادمة مجدولة."
+  },
+  "sessions": {
+    "title": "الحلقات والتسجيلات",
+    "empty": "لم تُضف جلسات أو تسجيلات سابقة بعد.",
+    "seriesResources": "مرفقات السلسلة"
+  },
+  "resources": {
+    "recording": "تسجيل",
+    "file": "ملف",
+    "link": "رابط",
+    "openLink": "فتح",
+    "downloadFile": "فتح الملف",
+    "providers": {
+      "youtube": "يوتيوب",
+      "soundcloud": "ساوند كلاود",
+      "drive": "جوجل درايف",
+      "telegram": "تيليجرام",
+      "other": "رابط خارجي"
+    }
+  },
+  "share": {
+    "button": "مشاركة عبر واتساب",
+    "lessonMessage": "{title} في {mosque}"
+  },
+  "notConfigured": {
+    "title": "يلزم ربط قاعدة البيانات",
+    "description": "أضف NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY في الأسرار لعرض صفحات الدروس."
+  }
+}

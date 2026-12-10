@@ -1,0 +1,47 @@
+{
+  "status": {
+    "verified": "Verified mosque",
+    "claimed": "Claimed",
+    "unclaimed": "Unclaimed"
+  },
+  "followers": "{count, plural, =0 {No followers yet} =1 {1 follower} other {# followers}}",
+  "follow": "Follow mosque",
+  "followComingSoon": "Following mosques and live notifications are coming soon.",
+  "claimCard": {
+    "title": "Is this your mosque?",
+    "description": "Claim this page to publish lesson schedules, recordings, and announcements for your community.",
+    "cta": "Claim it"
+  },
+  "sections": {
+    "thisWeek": "This week",
+    "thisWeekEmpty": "No lessons scheduled in the next 7 days.",
+    "series": "Lesson series",
+    "seriesEmpty": "No active lesson series listed yet.",
+    "announcements": "Announcements & events",
+    "announcementsEmpty": "No announcements posted yet.",
+    "circles": "Listed circles",
+    "circlesEmpty": "No public circles listed for this mosque."
+  },
+  "postKind": {
+    "announcement": "Announcement",
+    "event": "Event"
+  },
+  "circleType": {
+    "learning": "Learning circle",
+    "friends": "Friends circle"
+  },
+  "contact": {
+    "website": "Website",
+    "whatsapp": "WhatsApp",
+    "phone": "Call"
+  },
+  "share": {
+    "button": "Share to WhatsApp",
+    "mosqueMessage": "{name} — Lessons & schedule on Mihrab"
+  },
+  "ogSubtitle": "Lessons & schedule on Mihrab",
+  "notConfigured": {
+    "title": "Database connection required",
+    "description": "Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in Secrets to load live mosque pages."
+  }
+}
