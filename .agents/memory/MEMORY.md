@@ -1,0 +1,1 @@
+- [Next.js dev watcher on Replit](nextjs-dev-watcher.md) — exclude .local/.cache/.agents/.next from webpack and Tailwind v4 watchers and include REPLIT_DEV_DOMAIN in allowedDevOrigins.
