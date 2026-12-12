@@ -153,11 +153,11 @@ export async function createMosque(db: DB, values: CreateMosqueValues): Promise<
     p_name: values.name,
     p_lat: values.lat,
     p_lng: values.lng,
-    p_timezone: values.timezone,
-    p_address: values.address,
-    p_city: values.city,
-    p_country_code: values.country_code,
-    p_description: values.description,
+    p_timezone: values.timezone ?? undefined,
+    p_address: values.address ?? undefined,
+    p_city: values.city ?? undefined,
+    p_country_code: values.country_code ?? undefined,
+    p_description: values.description ?? undefined,
   })
 
   if (error) {
@@ -174,7 +174,7 @@ export async function claimMosque(
 ): Promise<MosqueClaimRow> {
   const { data, error } = await db.rpc('claim_mosque', {
     p_mosque: mosqueId,
-    p_message: message,
+    p_message: message ?? undefined,
   })
 
   if (error) {

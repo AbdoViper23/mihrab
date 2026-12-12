@@ -1,6 +1,3 @@
-// Generated-style types matching supabase/migrations/20261210000001_init.sql.
-// Do not hand-edit after connecting Supabase: run `npm run db:types` to regenerate.
-
 export type Json =
   | string
   | number
@@ -10,41 +7,47 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
   public: {
     Tables: {
       attendance: {
         Row: {
           note: string | null
           session_id: string
-          status: Database['public']['Enums']['attendance_status']
+          status: Database["public"]["Enums"]["attendance_status"]
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           note?: string | null
           session_id: string
-          status: Database['public']['Enums']['attendance_status']
+          status: Database["public"]["Enums"]["attendance_status"]
           student_id: string
         }
         Update: {
           note?: string | null
           session_id?: string
-          status?: Database['public']['Enums']['attendance_status']
+          status?: Database["public"]["Enums"]["attendance_status"]
           student_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: 'attendance_session_id_fkey'
-            columns: ['session_id']
+            foreignKeyName: "attendance_session_id_fkey"
+            columns: ["session_id"]
             isOneToOne: false
-            referencedRelation: 'circle_sessions'
-            referencedColumns: ['id']
+            referencedRelation: "circle_sessions"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'attendance_student_id_fkey'
-            columns: ['student_id']
+            foreignKeyName: "attendance_student_id_fkey"
+            columns: ["student_id"]
             isOneToOne: false
-            referencedRelation: 'students'
-            referencedColumns: ['id']
+            referencedRelation: "students"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -55,18 +58,19 @@ export type Database = {
           created_at: string
           created_by: string | null
           expires_at: string | null
-          role: Database['public']['Enums']['circle_role']
+          role: Database["public"]["Enums"]["circle_role"]
           student_id: string | null
           used_at: string | null
           used_by: string | null
         }
+        ComputedFields: never
         Insert: {
           circle_id: string
           code?: string
           created_at?: string
           created_by?: string | null
           expires_at?: string | null
-          role: Database['public']['Enums']['circle_role']
+          role: Database["public"]["Enums"]["circle_role"]
           student_id?: string | null
           used_at?: string | null
           used_by?: string | null
@@ -77,25 +81,39 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           expires_at?: string | null
-          role?: Database['public']['Enums']['circle_role']
+          role?: Database["public"]["Enums"]["circle_role"]
           student_id?: string | null
           used_at?: string | null
           used_by?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: 'circle_invites_circle_id_fkey'
-            columns: ['circle_id']
+            foreignKeyName: "circle_invites_circle_id_fkey"
+            columns: ["circle_id"]
             isOneToOne: false
-            referencedRelation: 'circles'
-            referencedColumns: ['id']
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'circle_invites_student_id_fkey'
-            columns: ['student_id']
+            foreignKeyName: "circle_invites_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: 'students'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "circle_invites_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "circle_invites_used_by_fkey"
+            columns: ["used_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -103,35 +121,36 @@ export type Database = {
         Row: {
           circle_id: string
           joined_at: string
-          role: Database['public']['Enums']['circle_role']
+          role: Database["public"]["Enums"]["circle_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           circle_id: string
           joined_at?: string
-          role: Database['public']['Enums']['circle_role']
+          role: Database["public"]["Enums"]["circle_role"]
           user_id: string
         }
         Update: {
           circle_id?: string
           joined_at?: string
-          role?: Database['public']['Enums']['circle_role']
+          role?: Database["public"]["Enums"]["circle_role"]
           user_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: 'circle_members_circle_id_fkey'
-            columns: ['circle_id']
+            foreignKeyName: "circle_members_circle_id_fkey"
+            columns: ["circle_id"]
             isOneToOne: false
-            referencedRelation: 'circles'
-            referencedColumns: ['id']
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'circle_members_user_id_fkey'
-            columns: ['user_id']
+            foreignKeyName: "circle_members_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -145,6 +164,7 @@ export type Database = {
           session_date: string
           title: string | null
         }
+        ComputedFields: never
         Insert: {
           circle_id: string
           created_at?: string
@@ -165,11 +185,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'circle_sessions_circle_id_fkey'
-            columns: ['circle_id']
+            foreignKeyName: "circle_sessions_circle_id_fkey"
+            columns: ["circle_id"]
             isOneToOne: false
-            referencedRelation: 'circles'
-            referencedColumns: ['id']
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "circle_sessions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -182,9 +209,10 @@ export type Database = {
           mosque_id: string | null
           name: string
           owner_id: string
-          settings: Json
-          type: Database['public']['Enums']['circle_type']
+          settings: NonNullable<Json>
+          type: Database["public"]["Enums"]["circle_type"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -193,8 +221,8 @@ export type Database = {
           mosque_id?: string | null
           name: string
           owner_id: string
-          settings?: Json
-          type: Database['public']['Enums']['circle_type']
+          settings?: NonNullable<Json>
+          type: Database["public"]["Enums"]["circle_type"]
         }
         Update: {
           created_at?: string
@@ -204,29 +232,29 @@ export type Database = {
           mosque_id?: string | null
           name?: string
           owner_id?: string
-          settings?: Json
-          type?: Database['public']['Enums']['circle_type']
+          settings?: NonNullable<Json>
+          type?: Database["public"]["Enums"]["circle_type"]
         }
         Relationships: [
           {
-            foreignKeyName: 'circles_mosque_id_fkey'
-            columns: ['mosque_id']
+            foreignKeyName: "circles_mosque_id_fkey"
+            columns: ["mosque_id"]
             isOneToOne: false
-            referencedRelation: 'mosques'
-            referencedColumns: ['id']
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'circles_owner_id_fkey'
-            columns: ['owner_id']
+            foreignKeyName: "circles_owner_id_fkey"
+            columns: ["owner_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
       lesson_series: {
         Row: {
-          audience: Database['public']['Enums']['lesson_audience']
+          audience: Database["public"]["Enums"]["lesson_audience"]
           created_at: string
           created_by: string | null
           days_of_week: number[]
@@ -235,20 +263,21 @@ export type Database = {
           ends_on: string | null
           id: string
           is_active: boolean
-          level: Database['public']['Enums']['lesson_level']
+          level: Database["public"]["Enums"]["lesson_level"]
           location_note: string | null
           mosque_id: string
-          recurrence: Database['public']['Enums']['recurrence']
-          search: unknown | null
+          recurrence: Database["public"]["Enums"]["recurrence"]
+          search: unknown
           start_time: string
           starts_on: string | null
           teacher_name: string
           title: string
-          topic: Database['public']['Enums']['lesson_topic']
+          topic: Database["public"]["Enums"]["lesson_topic"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          audience?: Database['public']['Enums']['lesson_audience']
+          audience?: Database["public"]["Enums"]["lesson_audience"]
           created_at?: string
           created_by?: string | null
           days_of_week?: number[]
@@ -257,19 +286,20 @@ export type Database = {
           ends_on?: string | null
           id?: string
           is_active?: boolean
-          level?: Database['public']['Enums']['lesson_level']
+          level?: Database["public"]["Enums"]["lesson_level"]
           location_note?: string | null
           mosque_id: string
-          recurrence?: Database['public']['Enums']['recurrence']
+          recurrence?: Database["public"]["Enums"]["recurrence"]
+          search?: never
           start_time: string
           starts_on?: string | null
           teacher_name?: string
           title: string
-          topic?: Database['public']['Enums']['lesson_topic']
+          topic?: Database["public"]["Enums"]["lesson_topic"]
           updated_at?: string
         }
         Update: {
-          audience?: Database['public']['Enums']['lesson_audience']
+          audience?: Database["public"]["Enums"]["lesson_audience"]
           created_at?: string
           created_by?: string | null
           days_of_week?: number[]
@@ -278,24 +308,32 @@ export type Database = {
           ends_on?: string | null
           id?: string
           is_active?: boolean
-          level?: Database['public']['Enums']['lesson_level']
+          level?: Database["public"]["Enums"]["lesson_level"]
           location_note?: string | null
           mosque_id?: string
-          recurrence?: Database['public']['Enums']['recurrence']
+          recurrence?: Database["public"]["Enums"]["recurrence"]
+          search?: never
           start_time?: string
           starts_on?: string | null
           teacher_name?: string
           title?: string
-          topic?: Database['public']['Enums']['lesson_topic']
+          topic?: Database["public"]["Enums"]["lesson_topic"]
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: 'lesson_series_mosque_id_fkey'
-            columns: ['mosque_id']
+            foreignKeyName: "lesson_series_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: 'mosques'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_series_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -308,6 +346,7 @@ export type Database = {
           summary: string | null
           title: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -326,11 +365,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'lesson_sessions_series_id_fkey'
-            columns: ['series_id']
+            foreignKeyName: "lesson_sessions_series_id_fkey"
+            columns: ["series_id"]
             isOneToOne: false
-            referencedRelation: 'lesson_series'
-            referencedColumns: ['id']
+            referencedRelation: "lesson_series"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -341,16 +380,17 @@ export type Database = {
           message: string | null
           mosque_id: string
           reviewed_at: string | null
-          status: Database['public']['Enums']['claim_status']
+          status: Database["public"]["Enums"]["claim_status"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           message?: string | null
           mosque_id: string
           reviewed_at?: string | null
-          status?: Database['public']['Enums']['claim_status']
+          status?: Database["public"]["Enums"]["claim_status"]
           user_id: string
         }
         Update: {
@@ -359,16 +399,23 @@ export type Database = {
           message?: string | null
           mosque_id?: string
           reviewed_at?: string | null
-          status?: Database['public']['Enums']['claim_status']
+          status?: Database["public"]["Enums"]["claim_status"]
           user_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: 'mosque_claims_mosque_id_fkey'
-            columns: ['mosque_id']
+            foreignKeyName: "mosque_claims_mosque_id_fkey"
+            columns: ["mosque_id"]
             isOneToOne: false
-            referencedRelation: 'mosques'
-            referencedColumns: ['id']
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mosque_claims_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -378,6 +425,7 @@ export type Database = {
           mosque_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           mosque_id: string
@@ -390,11 +438,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'mosque_follows_mosque_id_fkey'
-            columns: ['mosque_id']
+            foreignKeyName: "mosque_follows_mosque_id_fkey"
+            columns: ["mosque_id"]
             isOneToOne: false
-            referencedRelation: 'mosques'
-            referencedColumns: ['id']
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mosque_follows_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -402,28 +457,36 @@ export type Database = {
         Row: {
           created_at: string
           mosque_id: string
-          role: Database['public']['Enums']['mosque_role']
+          role: Database["public"]["Enums"]["mosque_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           mosque_id: string
-          role?: Database['public']['Enums']['mosque_role']
+          role?: Database["public"]["Enums"]["mosque_role"]
           user_id: string
         }
         Update: {
           created_at?: string
           mosque_id?: string
-          role?: Database['public']['Enums']['mosque_role']
+          role?: Database["public"]["Enums"]["mosque_role"]
           user_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: 'mosque_members_mosque_id_fkey'
-            columns: ['mosque_id']
+            foreignKeyName: "mosque_members_mosque_id_fkey"
+            columns: ["mosque_id"]
             isOneToOne: false
-            referencedRelation: 'mosques'
-            referencedColumns: ['id']
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mosque_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -440,18 +503,19 @@ export type Database = {
           id: string
           lat: number
           lng: number
-          location: unknown | null
+          location: unknown
           name: string
           osm_id: number | null
           osm_type: string | null
           phone: string | null
           slug: string
-          status: Database['public']['Enums']['mosque_status']
+          status: Database["public"]["Enums"]["mosque_status"]
           timezone: string
           updated_at: string
           website: string | null
           whatsapp_url: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -464,13 +528,13 @@ export type Database = {
           id?: string
           lat: number
           lng: number
-          location?: unknown | null
+          location?: unknown
           name: string
           osm_id?: number | null
           osm_type?: string | null
           phone?: string | null
           slug: string
-          status?: Database['public']['Enums']['mosque_status']
+          status?: Database["public"]["Enums"]["mosque_status"]
           timezone?: string
           updated_at?: string
           website?: string | null
@@ -488,26 +552,34 @@ export type Database = {
           id?: string
           lat?: number
           lng?: number
-          location?: unknown | null
+          location?: unknown
           name?: string
           osm_id?: number | null
           osm_type?: string | null
           phone?: string | null
           slug?: string
-          status?: Database['public']['Enums']['mosque_status']
+          status?: Database["public"]["Enums"]["mosque_status"]
           timezone?: string
           updated_at?: string
           website?: string | null
           whatsapp_url?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "mosques_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notifications: {
         Row: {
           actor_id: string | null
           body: string | null
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: number
           link: string | null
           read_at: string | null
@@ -515,11 +587,12 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           body?: string | null
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: never
           link?: string | null
           read_at?: string | null
@@ -531,7 +604,7 @@ export type Database = {
           actor_id?: string | null
           body?: string | null
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: never
           link?: string | null
           read_at?: string | null
@@ -539,7 +612,22 @@ export type Database = {
           type?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       posts: {
         Row: {
@@ -548,18 +636,19 @@ export type Database = {
           created_by: string | null
           ends_at: string | null
           id: string
-          kind: Database['public']['Enums']['post_kind']
+          kind: Database["public"]["Enums"]["post_kind"]
           mosque_id: string
           starts_at: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
           created_by?: string | null
           ends_at?: string | null
           id?: string
-          kind?: Database['public']['Enums']['post_kind']
+          kind?: Database["public"]["Enums"]["post_kind"]
           mosque_id: string
           starts_at?: string | null
           title: string
@@ -570,18 +659,25 @@ export type Database = {
           created_by?: string | null
           ends_at?: string | null
           id?: string
-          kind?: Database['public']['Enums']['post_kind']
+          kind?: Database["public"]["Enums"]["post_kind"]
           mosque_id?: string
           starts_at?: string | null
           title?: string
         }
         Relationships: [
           {
-            foreignKeyName: 'posts_mosque_id_fkey'
-            columns: ['mosque_id']
+            foreignKeyName: "posts_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: 'mosques'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_mosque_id_fkey"
+            columns: ["mosque_id"]
+            isOneToOne: false
+            referencedRelation: "mosques"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -592,6 +688,7 @@ export type Database = {
           display_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -615,7 +712,7 @@ export type Database = {
           fluency_rating: number | null
           grade: number | null
           id: string
-          kind: Database['public']['Enums']['progress_kind']
+          kind: Database["public"]["Enums"]["progress_kind"]
           note: string | null
           session_id: string | null
           student_id: string
@@ -623,6 +720,7 @@ export type Database = {
           surah_to: number
           tajweed_rating: number | null
         }
+        ComputedFields: never
         Insert: {
           ayah_from: number
           ayah_to: number
@@ -631,7 +729,7 @@ export type Database = {
           fluency_rating?: number | null
           grade?: number | null
           id?: string
-          kind: Database['public']['Enums']['progress_kind']
+          kind: Database["public"]["Enums"]["progress_kind"]
           note?: string | null
           session_id?: string | null
           student_id: string
@@ -647,7 +745,7 @@ export type Database = {
           fluency_rating?: number | null
           grade?: number | null
           id?: string
-          kind?: Database['public']['Enums']['progress_kind']
+          kind?: Database["public"]["Enums"]["progress_kind"]
           note?: string | null
           session_id?: string | null
           student_id?: string
@@ -657,18 +755,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'progress_entries_session_id_fkey'
-            columns: ['session_id']
+            foreignKeyName: "progress_entries_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: 'circle_sessions'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'progress_entries_student_id_fkey'
-            columns: ['student_id']
+            foreignKeyName: "progress_entries_session_id_fkey"
+            columns: ["session_id"]
             isOneToOne: false
-            referencedRelation: 'students'
-            referencedColumns: ['id']
+            referencedRelation: "circle_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "progress_entries_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -677,7 +782,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
-          kind: Database['public']['Enums']['resource_kind']
+          kind: Database["public"]["Enums"]["resource_kind"]
           provider: string | null
           series_id: string
           session_id: string | null
@@ -685,11 +790,12 @@ export type Database = {
           title: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
           id?: string
-          kind: Database['public']['Enums']['resource_kind']
+          kind: Database["public"]["Enums"]["resource_kind"]
           provider?: string | null
           series_id: string
           session_id?: string | null
@@ -701,7 +807,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
-          kind?: Database['public']['Enums']['resource_kind']
+          kind?: Database["public"]["Enums"]["resource_kind"]
           provider?: string | null
           series_id?: string
           session_id?: string | null
@@ -711,11 +817,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'resources_series_id_fkey'
-            columns: ['series_id']
+            foreignKeyName: "resources_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: 'lesson_series'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resources_series_id_fkey"
+            columns: ["series_id"]
+            isOneToOne: false
+            referencedRelation: "lesson_series"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resources_session_id_series_id_fkey"
+            columns: ["session_id", "series_id"]
+            isOneToOne: false
+            referencedRelation: "lesson_sessions"
+            referencedColumns: ["id", "series_id"]
           },
         ]
       }
@@ -725,6 +845,7 @@ export type Database = {
           student_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           student_id: string
@@ -737,11 +858,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'student_guardians_student_id_fkey'
-            columns: ['student_id']
+            foreignKeyName: "student_guardians_student_id_fkey"
+            columns: ["student_id"]
             isOneToOne: false
-            referencedRelation: 'students'
-            referencedColumns: ['id']
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_guardians_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -753,6 +881,7 @@ export type Database = {
           id: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string
           body: string
@@ -769,11 +898,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'student_messages_student_id_fkey'
-            columns: ['student_id']
+            foreignKeyName: "student_messages_author_id_fkey"
+            columns: ["author_id"]
             isOneToOne: false
-            referencedRelation: 'students'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_messages_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -786,6 +922,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           circle_id: string
           created_at?: string
@@ -804,11 +941,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'students_circle_id_fkey'
-            columns: ['circle_id']
+            foreignKeyName: "students_circle_id_fkey"
+            columns: ["circle_id"]
             isOneToOne: false
-            referencedRelation: 'circles'
-            referencedColumns: ['id']
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "students_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "students_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -817,86 +968,121 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      accept_invite: {
-        Args: { p_code: string }
-        Returns: string
-      }
+      accept_invite: { Args: { p_code: string }; Returns: string }
       add_mosque_admin: {
         Args: { p_email: string; p_mosque: string }
         Returns: undefined
       }
-      can_view_student: {
-        Args: { p_student: string }
-        Returns: boolean
-      }
+      can_view_student: { Args: { p_student: string }; Returns: boolean }
       circle_type_of: {
         Args: { p_circle: string }
-        Returns: Database['public']['Enums']['circle_type']
+        Returns: Database["public"]["Enums"]["circle_type"]
       }
       claim_mosque: {
-        Args: { p_message?: string | null; p_mosque: string }
-        Returns: Database['public']['Tables']['mosque_claims']['Row']
+        Args: { p_message?: string; p_mosque: string }
+        Returns: {
+          created_at: string
+          id: string
+          message: string | null
+          mosque_id: string
+          reviewed_at: string | null
+          status: Database["public"]["Enums"]["claim_status"]
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "mosque_claims"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       create_circle: {
         Args: {
-          p_description?: string | null
+          p_description?: string
           p_listed?: boolean
-          p_mosque?: string | null
+          p_mosque?: string
           p_name: string
-          p_settings?: Json | null
-          p_type: Database['public']['Enums']['circle_type']
+          p_settings?: Json
+          p_type: Database["public"]["Enums"]["circle_type"]
         }
-        Returns: Database['public']['Tables']['circles']['Row']
+        Returns: {
+          created_at: string
+          description: string | null
+          id: string
+          listed: boolean
+          mosque_id: string | null
+          name: string
+          owner_id: string
+          settings: NonNullable<Json>
+          type: Database["public"]["Enums"]["circle_type"]
+        }
+        SetofOptions: {
+          from: "*"
+          to: "circles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       create_mosque: {
         Args: {
-          p_address?: string | null
-          p_city?: string | null
-          p_country_code?: string | null
-          p_description?: string | null
+          p_address?: string
+          p_city?: string
+          p_country_code?: string
+          p_description?: string
           p_lat: number
           p_lng: number
           p_name: string
           p_timezone?: string
         }
-        Returns: Database['public']['Tables']['mosques']['Row']
+        Returns: {
+          address: string | null
+          city: string | null
+          country_code: string | null
+          cover_url: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          follower_count: number
+          id: string
+          lat: number
+          lng: number
+          location: unknown
+          name: string
+          osm_id: number | null
+          osm_type: string | null
+          phone: string | null
+          slug: string
+          status: Database["public"]["Enums"]["mosque_status"]
+          timezone: string
+          updated_at: string
+          website: string | null
+          whatsapp_url: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "mosques"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       invite_preview: {
         Args: { p_code: string }
         Returns: {
           circle_id: string
           circle_name: string
-          circle_type: Database['public']['Enums']['circle_type']
+          circle_type: Database["public"]["Enums"]["circle_type"]
           expired: boolean
-          role: Database['public']['Enums']['circle_role']
-          student_name: string | null
+          role: Database["public"]["Enums"]["circle_role"]
+          student_name: string
           used: boolean
         }[]
       }
-      is_circle_member: {
-        Args: { p_circle: string }
-        Returns: boolean
-      }
-      is_circle_staff: {
-        Args: { p_circle: string }
-        Returns: boolean
-      }
-      is_guardian: {
-        Args: { p_student: string }
-        Returns: boolean
-      }
-      is_mosque_admin: {
-        Args: { p_mosque: string }
-        Returns: boolean
-      }
-      is_mosque_owner: {
-        Args: { p_mosque: string }
-        Returns: boolean
-      }
-      is_staff_for_student: {
-        Args: { p_student: string }
-        Returns: boolean
-      }
+      is_circle_member: { Args: { p_circle: string }; Returns: boolean }
+      is_circle_staff: { Args: { p_circle: string }; Returns: boolean }
+      is_guardian: { Args: { p_student: string }; Returns: boolean }
+      is_mosque_admin: { Args: { p_mosque: string }; Returns: boolean }
+      is_mosque_owner: { Args: { p_mosque: string }; Returns: boolean }
+      is_staff_for_student: { Args: { p_student: string }; Returns: boolean }
       nearby_mosques: {
         Args: {
           p_lat: number
@@ -905,7 +1091,7 @@ export type Database = {
           p_radius_km?: number
         }
         Returns: {
-          city: string | null
+          city: string
           distance_km: number
           follower_count: number
           id: string
@@ -913,79 +1099,243 @@ export type Database = {
           lng: number
           name: string
           slug: string
-          status: Database['public']['Enums']['mosque_status']
+          status: Database["public"]["Enums"]["mosque_status"]
         }[]
+      }
+      notify_mosque_followers: {
+        Args: {
+          p_body: string
+          p_data?: Json
+          p_link: string
+          p_mosque: string
+          p_title: string
+          p_type: string
+        }
+        Returns: undefined
+      }
+      notify_user: {
+        Args: {
+          p_body: string
+          p_data?: Json
+          p_link: string
+          p_title: string
+          p_type: string
+          p_user: string
+        }
+        Returns: undefined
       }
       search_lessons: {
         Args: {
-          p_audience?: Database['public']['Enums']['lesson_audience'] | null
-          p_day?: number | null
-          p_lat?: number | null
+          p_audience?: Database["public"]["Enums"]["lesson_audience"]
+          p_day?: number
+          p_lat?: number
           p_limit?: number
-          p_lng?: number | null
-          p_query?: string | null
+          p_lng?: number
+          p_query?: string
           p_radius_km?: number
-          p_topic?: Database['public']['Enums']['lesson_topic'] | null
+          p_topic?: Database["public"]["Enums"]["lesson_topic"]
         }
         Returns: {
-          audience: Database['public']['Enums']['lesson_audience']
+          audience: Database["public"]["Enums"]["lesson_audience"]
           days_of_week: number[]
-          distance_km: number | null
+          distance_km: number
           duration_minutes: number
-          ends_on: string | null
+          ends_on: string
           lat: number
-          level: Database['public']['Enums']['lesson_level']
+          level: Database["public"]["Enums"]["lesson_level"]
           lng: number
-          location_note: string | null
+          location_note: string
           mosque_id: string
           mosque_name: string
           mosque_slug: string
           mosque_timezone: string
-          recurrence: Database['public']['Enums']['recurrence']
+          recurrence: Database["public"]["Enums"]["recurrence"]
           series_id: string
           start_time: string
-          starts_on: string | null
+          starts_on: string
           teacher_name: string
           title: string
-          topic: Database['public']['Enums']['lesson_topic']
+          topic: Database["public"]["Enums"]["lesson_topic"]
         }[]
       }
-      slugify: {
-        Args: { p: string }
-        Returns: string
-      }
-      try_uuid: {
-        Args: { p: string }
-        Returns: string | null
-      }
+      slugify: { Args: { p: string }; Returns: string }
+      try_uuid: { Args: { p: string }; Returns: string }
     }
     Enums: {
-      attendance_status: 'present' | 'absent' | 'late' | 'excused'
-      circle_role: 'owner' | 'teacher' | 'parent' | 'student' | 'member'
-      circle_type: 'learning' | 'friends'
-      claim_status: 'pending' | 'approved' | 'rejected'
-      lesson_audience: 'everyone' | 'men' | 'women' | 'youth' | 'kids'
-      lesson_level: 'all' | 'beginner' | 'intermediate' | 'advanced'
+      attendance_status: "present" | "absent" | "late" | "excused"
+      circle_role: "owner" | "teacher" | "parent" | "student" | "member"
+      circle_type: "learning" | "friends"
+      claim_status: "pending" | "approved" | "rejected"
+      lesson_audience: "everyone" | "men" | "women" | "youth" | "kids"
+      lesson_level: "all" | "beginner" | "intermediate" | "advanced"
       lesson_topic:
-        | 'quran'
-        | 'tafsir'
-        | 'hadith'
-        | 'fiqh'
-        | 'aqeedah'
-        | 'seerah'
-        | 'tajweed'
-        | 'arabic'
-        | 'family'
-        | 'general'
-      mosque_role: 'owner' | 'admin'
-      mosque_status: 'unclaimed' | 'claimed' | 'verified'
-      post_kind: 'announcement' | 'event'
-      progress_kind: 'memorization' | 'revision'
-      recurrence: 'weekly' | 'once'
-      resource_kind: 'recording' | 'file' | 'link'
+        | "quran"
+        | "tafsir"
+        | "hadith"
+        | "fiqh"
+        | "aqeedah"
+        | "seerah"
+        | "tajweed"
+        | "arabic"
+        | "family"
+        | "general"
+      mosque_role: "owner" | "admin"
+      mosque_status: "unclaimed" | "claimed" | "verified"
+      post_kind: "announcement" | "event"
+      progress_kind: "memorization" | "revision"
+      recurrence: "weekly" | "once"
+      resource_kind: "recording" | "file" | "link"
     }
     CompositeTypes: {
       [_ in never]: never
     }
   }
 }
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      attendance_status: ["present", "absent", "late", "excused"],
+      circle_role: ["owner", "teacher", "parent", "student", "member"],
+      circle_type: ["learning", "friends"],
+      claim_status: ["pending", "approved", "rejected"],
+      lesson_audience: ["everyone", "men", "women", "youth", "kids"],
+      lesson_level: ["all", "beginner", "intermediate", "advanced"],
+      lesson_topic: [
+        "quran",
+        "tafsir",
+        "hadith",
+        "fiqh",
+        "aqeedah",
+        "seerah",
+        "tajweed",
+        "arabic",
+        "family",
+        "general",
+      ],
+      mosque_role: ["owner", "admin"],
+      mosque_status: ["unclaimed", "claimed", "verified"],
+      post_kind: ["announcement", "event"],
+      progress_kind: ["memorization", "revision"],
+      recurrence: ["weekly", "once"],
+      resource_kind: ["recording", "file", "link"],
+    },
+  },
+} as const
