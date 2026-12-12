@@ -5,3 +5,11 @@ channel = "stable-25_05"
 
 [agent]
 expertMode = true
+
+[userenv]
+
+[userenv.shared]
+NEXT_PUBLIC_SUPABASE_URL = "https://pzwsbzfxdwfonwkppugl.supabase.co"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HM7chEaYsajLLOKA80a0GQ_mempWoOX"
+NEXT_PUBLIC_SITE_URL = "https://al-mihrab.replit.app"
+NEXT_PUBLIC_DEMO_MODE = "true"

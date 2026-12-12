@@ -15,6 +15,7 @@
 import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import tzlookup from 'tz-lookup';
+import WebSocket from 'ws';
 
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
 const USER_AGENT = 'mihrab-import';
@@ -141,7 +142,10 @@ out center;`;
     }
 
     const status = response.status;
-    if ((status === 429 || status === 503 || status === 504) && attempt < maxAttempts) {
+    if (
+      (status === 429 || status === 502 || status === 503 || status === 504) &&
+      attempt < maxAttempts
+    ) {
       const backoffMs = attempt * 4000;
       console.warn(
         `[${city.name}] Overpass returned ${status}, retrying in ${backoffMs}ms (attempt ${attempt}/${maxAttempts})...`,
@@ -215,6 +219,7 @@ async function main(): Promise<void> {
     ? null
     : createClient(supabaseUrl!, secretKey!, {
         auth: { persistSession: false, autoRefreshToken: false },
+        realtime: { transport: WebSocket as unknown as typeof globalThis.WebSocket },
       });
 
   let totalFetched = 0;
