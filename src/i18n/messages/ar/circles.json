@@ -28,7 +28,10 @@
       "member": "عضو فيها"
     },
     "childInCircle": "في {circle}",
-    "openChild": "عرض التقدّم"
+    "openChild": "عرض التقدّم",
+    "lastProgress": "آخر إنجاز: {range}",
+    "noProgressYet": "لم يُسجّل تقدّم بعد",
+    "unreadMessages": "{count, plural, one {رسالة غير مقروءة} two {رسالتان غير مقروءتين} few {# رسائل غير مقروءة} other {# رسالة غير مقروءة}}"
   },
   "new": {
     "title": "إنشاء حلقة",
@@ -69,8 +72,43 @@
     "overviewReadOnly": "أنت عضو في هذه الحلقة.",
     "yourChildrenTitle": "أبناؤك في هذه الحلقة",
     "tabs": {
+      "today": "حصة اليوم",
       "students": "الطلاب",
       "invites": "الدعوات"
+    },
+    "session": {
+      "title": "حصة اليوم",
+      "subtitle": "سجّل الحضور وتقدّم القرآن ليوم {date}.",
+      "sessionTitleLabel": "عنوان الحصة (اختياري)",
+      "sessionTitlePlaceholder": "مثال: الأسبوع 4 — سورة النبأ",
+      "noStudents": "أضف طلاباً في تبويب الطلاب أولاً لتسجيل الحصة.",
+      "attendance": {
+        "present": "حاضر",
+        "late": "متأخر",
+        "absent": "غائب",
+        "excused": "بعذر"
+      },
+      "addProgress": "إضافة تقدّم",
+      "removeProgress": "إخفاء التقدّم",
+      "savedToday": "{count, plural, one {تم تسجيل إدخال واحد اليوم} two {تم تسجيل إدخالين اليوم} other {تم تسجيل # إدخالات اليوم}}",
+      "kind": "النوع",
+      "kinds": {
+        "memorization": "حفظ",
+        "revision": "مراجعة"
+      },
+      "surahFrom": "من سورة",
+      "ayahFrom": "من آية",
+      "surahTo": "إلى سورة",
+      "ayahTo": "إلى آية",
+      "tajweed": "التجويد",
+      "fluency": "الطلاقة",
+      "grade": "الدرجة (0–100)",
+      "note": "ملاحظة لولي الأمر / الطالب",
+      "notePlaceholder": "مثال: تركيز ممتاز اليوم، يرجى مراجعة الآيات 1–10 يومياً.",
+      "saveButton": "حفظ الحصة",
+      "saving": "جاري الحفظ…",
+      "saved": "تم حفظ الحصة.",
+      "nothingToSave": "اختر الحضور أو أضف تقدّماً لطالب واحد على الأقل."
     },
     "students": {
       "title": "قائمة الطلاب",
@@ -137,7 +175,20 @@
   "studentPage": {
     "backToCircle": "العودة إلى الحلقة",
     "inCircle": "طالب في {circle}",
-    "comingSoon": "سيظهر هنا سجل الحضور وتقدّم القرآن والرسائل بين المعلم وولي الأمر."
+    "attendanceSummary": "حضر {present} من {total} حصص",
+    "noAttendanceYet": "لم يُسجّل حضور بعد",
+    "timelineTitle": "التقدّم والحضور",
+    "timelineEmpty": "لا توجد سجلات تقدّم أو حضور بعد.",
+    "tajweedLabel": "التجويد {stars}",
+    "fluencyLabel": "الطلاقة {stars}",
+    "gradeLabel": "الدرجة {grade}",
+    "messagesTitle": "رسائل المعلم وولي الأمر",
+    "messagesEmpty": "لا توجد رسائل بعد. ابدأ المحادثة أدناه.",
+    "messagePlaceholder": "اكتب رسالة أو رداً…",
+    "sendMessage": "إرسال",
+    "sendingMessage": "جاري الإرسال…",
+    "messageSent": "تم إرسال الرسالة.",
+    "you": "أنت"
   },
   "notConfigured": {
     "title": "يلزم الاتصال بقاعدة البيانات",

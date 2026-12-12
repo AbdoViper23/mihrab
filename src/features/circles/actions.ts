@@ -18,6 +18,13 @@ import {
   renameStudent,
   type StudentRow,
 } from '@/core/students'
+import {
+  addProgress,
+  getOrCreateTodaySession,
+  saveAttendance,
+  sendMessage,
+  type StudentMessageRow,
+} from '@/core/progress'
 import { isUuid } from '@/core/mosques'
 import {
   acceptInviteSchema,
@@ -27,6 +34,11 @@ import {
   type CreateCircleInput,
   type CreateInviteInput,
 } from '@/core/schemas/circles'
+import {
+  saveSessionRecordsSchema,
+  sendMessageSchema,
+  type SaveSessionRecordsInput,
+} from '@/core/schemas/progress'
 
 export type CircleActionResult<T = null> =
   | { ok: true; data: T }
@@ -287,3 +299,107 @@ export async function acceptInviteAction(
     return { ok: false, error: message }
   }
 }
+
+export async function saveSessionAction(
+  input: SaveSessionRecordsInput,
+): Promise<CircleActionResult<{ sessionId: string; progressCount: number }>> {
+  const parsed = saveSessionRecordsSchema.safeParse(input)
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? 'Invalid session records',
+    }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    const session = await getOrCreateTodaySession(
+      supabase,
+      parsed.data.circle_id,
+      parsed.data.session_date,
+      parsed.data.session_title,
+    )
+
+    if (parsed.data.attendance.length > 0) {
+      await saveAttendance(supabase, session.id, parsed.data.attendance)
+    }
+
+    for (const entry of parsed.data.progress) {
+      await addProgress(supabase, {
+        ...entry,
+        session_id: session.id,
+      })
+    }
+
+    revalidatePath(`/circles/${parsed.data.circle_id}`)
+    const touchedStudents = new Set([
+      ...parsed.data.attendance.map((a) => a.student_id),
+      ...parsed.data.progress.map((p) => p.student_id),
+    ])
+    for (const studentId of touchedStudents) {
+      revalidatePath(`/circles/${parsed.data.circle_id}/students/${studentId}`)
+    }
+    revalidatePath('/circles')
+    revalidatePath('/me')
+
+    return {
+      ok: true,
+      data: { sessionId: session.id, progressCount: parsed.data.progress.length },
+    }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to save session'
+    return { ok: false, error: message }
+  }
+}
+
+export async function sendMessageAction(
+  circleId: string,
+  studentId: string,
+  body: string,
+): Promise<CircleActionResult<StudentMessageRow>> {
+  if (!isUuid(circleId) || !isUuid(studentId)) {
+    return { ok: false, error: 'Invalid student' }
+  }
+
+  const parsed = sendMessageSchema.safeParse({ student_id: studentId, body })
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid message' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    const msg = await sendMessage(supabase, studentId, parsed.data.body)
+    revalidatePath(`/circles/${circleId}/students/${studentId}`)
+    revalidatePath('/circles')
+    revalidatePath('/me')
+    return { ok: true, data: msg }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to send message'
+    return { ok: false, error: message }
+  }
+}
+

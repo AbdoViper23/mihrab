@@ -4,7 +4,8 @@ import { getTranslations } from 'next-intl/server'
 import { ArrowLeft, ChevronRight, MapPin, User } from 'lucide-react'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import { getSiteUrl } from '@/lib/site-url'
-import { getCircle, listInvites } from '@/core/circles'
+import { getCircle, listInvites, parseLearningSettings } from '@/core/circles'
+import { getTodaySessionState, type TodaySessionState } from '@/core/progress'
 import { listStudents } from '@/core/students'
 import { CircleStaffTabs } from '@/features/circles/components/circle-staff-tabs'
 import { Badge } from '@/components/ui/badge'
@@ -44,9 +45,21 @@ export default async function CircleDetailPage({
     notFound()
   }
 
-  const [students, invites] = detail.isStaff
-    ? await Promise.all([listStudents(supabase, id), listInvites(supabase, id)])
-    : [[], []]
+  const sessionDate = new Date().toISOString().slice(0, 10)
+  const settings = parseLearningSettings(detail.circle.settings)
+  const emptyTodayState: TodaySessionState = {
+    session: null,
+    attendanceByStudent: {},
+    progressCountByStudent: {},
+  }
+
+  const [students, invites, todayState] = detail.isStaff
+    ? await Promise.all([
+        listStudents(supabase, id),
+        listInvites(supabase, id),
+        getTodaySessionState(supabase, id, sessionDate),
+      ])
+    : [[], [], emptyTodayState]
 
   return (
     <div className="flex flex-col gap-6">
@@ -93,6 +106,9 @@ export default async function CircleDetailPage({
           circleId={detail.circle.id}
           circleName={detail.circle.name}
           circleType={detail.circle.type}
+          settings={settings}
+          sessionDate={sessionDate}
+          todayState={todayState}
           siteUrl={getSiteUrl()}
           students={students}
           invites={invites}

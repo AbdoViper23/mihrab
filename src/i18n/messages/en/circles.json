@@ -28,7 +28,10 @@
       "member": "Member"
     },
     "childInCircle": "In {circle}",
-    "openChild": "View progress"
+    "openChild": "View progress",
+    "lastProgress": "Last: {range}",
+    "noProgressYet": "No progress recorded yet",
+    "unreadMessages": "{count, plural, one {1 unread message} other {# unread messages}}"
   },
   "new": {
     "title": "Create a circle",
@@ -69,8 +72,43 @@
     "overviewReadOnly": "You are a member of this circle.",
     "yourChildrenTitle": "Your children in this circle",
     "tabs": {
+      "today": "Today's session",
       "students": "Students",
       "invites": "Invites"
+    },
+    "session": {
+      "title": "Today's session",
+      "subtitle": "Record attendance and Quran progress for {date}.",
+      "sessionTitleLabel": "Session title (optional)",
+      "sessionTitlePlaceholder": "e.g., Week 4 — Surah An-Naba",
+      "noStudents": "Add students in the Students tab first to record a session.",
+      "attendance": {
+        "present": "Present",
+        "late": "Late",
+        "absent": "Absent",
+        "excused": "Excused"
+      },
+      "addProgress": "Add progress",
+      "removeProgress": "Hide progress",
+      "savedToday": "{count, plural, one {1 entry saved today} other {# entries saved today}}",
+      "kind": "Type",
+      "kinds": {
+        "memorization": "Memorization",
+        "revision": "Revision"
+      },
+      "surahFrom": "From surah",
+      "ayahFrom": "From ayah",
+      "surahTo": "To surah",
+      "ayahTo": "To ayah",
+      "tajweed": "Tajweed",
+      "fluency": "Fluency",
+      "grade": "Grade (0–100)",
+      "note": "Note for parent / student",
+      "notePlaceholder": "e.g., Great focus today, keep reviewing ayahs 1–10 daily.",
+      "saveButton": "Save session",
+      "saving": "Saving…",
+      "saved": "Session saved.",
+      "nothingToSave": "Select attendance or add progress for at least one student."
     },
     "students": {
       "title": "Student roster",
@@ -137,7 +175,20 @@
   "studentPage": {
     "backToCircle": "Back to circle",
     "inCircle": "Student in {circle}",
-    "comingSoon": "Attendance, progress timeline, and parent-teacher messages will appear here."
+    "attendanceSummary": "{present} of {total} sessions present",
+    "noAttendanceYet": "No attendance recorded yet",
+    "timelineTitle": "Progress & attendance",
+    "timelineEmpty": "No progress or attendance entries yet.",
+    "tajweedLabel": "Tajweed {stars}",
+    "fluencyLabel": "Fluency {stars}",
+    "gradeLabel": "Grade {grade}",
+    "messagesTitle": "Teacher & parent messages",
+    "messagesEmpty": "No messages yet. Start a conversation below.",
+    "messagePlaceholder": "Write a message or reply…",
+    "sendMessage": "Send",
+    "sendingMessage": "Sending…",
+    "messageSent": "Message sent.",
+    "you": "You"
   },
   "notConfigured": {
     "title": "Database connection required",

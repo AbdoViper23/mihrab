@@ -15,7 +15,12 @@ import {
   Users,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import type { CircleInviteWithStudent, CircleType } from '@/core/circles'
+import type {
+  CircleInviteWithStudent,
+  CircleType,
+  LearningCircleSettings,
+} from '@/core/circles'
+import type { TodaySessionState } from '@/core/progress'
 import type { StudentWithGuardianInfo } from '@/core/students'
 import {
   addStudentAction,
@@ -24,6 +29,7 @@ import {
   renameStudentAction,
   revokeInviteAction,
 } from '@/features/circles/actions'
+import { TodaySessionForm } from '@/features/circles/components/today-session-form'
 import { WhatsAppShareButton } from '@/features/share/whatsapp-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -44,6 +50,9 @@ export interface CircleStaffTabsProps {
   circleId: string
   circleName: string
   circleType: CircleType
+  settings: LearningCircleSettings
+  sessionDate: string
+  todayState: TodaySessionState
   siteUrl: string
   students: StudentWithGuardianInfo[]
   invites: CircleInviteWithStudent[]
@@ -59,6 +68,9 @@ export function CircleStaffTabs({
   circleId,
   circleName,
   circleType,
+  settings,
+  sessionDate,
+  todayState,
   siteUrl,
   students,
   invites,
@@ -205,10 +217,23 @@ export function CircleStaffTabs({
       : t('detail.invites.whatsappGeneralText', { circle: circleName })
     : ''
 
+  const showTodayTab =
+    circleType === 'learning' && (settings.attendance || settings.progress)
+
   return (
     <>
-      <Tabs defaultValue={circleType === 'learning' ? 'students' : 'invites'} className="w-full">
-        <TabsList className="grid w-full max-w-sm grid-cols-2">
+      <Tabs
+        defaultValue={
+          showTodayTab ? 'today' : circleType === 'learning' ? 'students' : 'invites'
+        }
+        className="w-full"
+      >
+        <TabsList
+          className={`grid w-full max-w-md ${showTodayTab ? 'grid-cols-3' : 'grid-cols-2'}`}
+        >
+          {showTodayTab && (
+            <TabsTrigger value="today">{t('detail.tabs.today')}</TabsTrigger>
+          )}
           <TabsTrigger value="students">
             {t('detail.tabs.students')} ({students.length})
           </TabsTrigger>
@@ -216,6 +241,18 @@ export function CircleStaffTabs({
             {t('detail.tabs.invites')} ({invites.length})
           </TabsTrigger>
         </TabsList>
+
+        {showTodayTab && (
+          <TabsContent value="today" className="mt-4">
+            <TodaySessionForm
+              circleId={circleId}
+              sessionDate={sessionDate}
+              settings={settings}
+              students={students}
+              todayState={todayState}
+            />
+          </TabsContent>
+        )}
 
         {/* Students tab */}
         <TabsContent value="students" className="mt-4">

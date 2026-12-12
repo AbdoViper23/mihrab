@@ -1,8 +1,9 @@
 import Link from 'next/link'
-import { getTranslations } from 'next-intl/server'
-import { ChevronRight, Plus, Users } from 'lucide-react'
+import { getLocale, getTranslations } from 'next-intl/server'
+import { ChevronRight, MessageSquare, Plus, Users } from 'lucide-react'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import { getMyCircles } from '@/core/circles'
+import { formatSurahRange } from '@/core/progress'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -12,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
  */
 export async function MyCircles() {
   const t = await getTranslations('circles')
+  const locale = await getLocale()
 
   if (!isSupabaseConfigured()) {
     return (
@@ -70,16 +72,27 @@ export async function MyCircles() {
                   className="group flex items-center justify-between gap-2 text-start"
                 >
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span className="truncate text-sm font-medium text-foreground group-hover:text-primary">
                         {child.studentName}
                       </span>
                       <Badge variant="secondary" className="text-[11px]">
                         {t('roles.parent')}
                       </Badge>
+                      {child.unreadMessages > 0 && (
+                        <Badge variant="default" className="gap-1 text-[11px]">
+                          <MessageSquare className="size-3" />
+                          <span>{child.unreadMessages}</span>
+                        </Badge>
+                      )}
                     </div>
                     <p className="truncate text-xs text-muted-foreground">
                       {t('list.childInCircle', { circle: child.circleName })}
+                      {child.lastProgress
+                        ? ` · ${t('list.lastProgress', {
+                            range: formatSurahRange(child.lastProgress, locale),
+                          })}`
+                        : ''}
                     </p>
                   </div>
                   <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:text-primary rtl:rotate-180" />

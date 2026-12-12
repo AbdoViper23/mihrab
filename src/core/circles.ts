@@ -25,12 +25,24 @@ export interface MyCircleItem {
   mosqueSlug: string | null
 }
 
+export interface ChildLastProgress {
+  kind: Database['public']['Enums']['progress_kind']
+  surah_from: number
+  ayah_from: number
+  surah_to: number
+  ayah_to: number
+  tajweed_rating: number | null
+  created_at: string
+}
+
 export interface MyChildCircleItem {
   studentId: string
   studentName: string
   circleId: string
   circleName: string
   mosqueName: string | null
+  lastProgress: ChildLastProgress | null
+  unreadMessages: number
 }
 
 export interface MyCirclesResult {
@@ -130,14 +142,52 @@ export async function getMyCircles(db: DB, userId: string): Promise<MyCirclesRes
   const guardianStudentIds = (guardianLinks ?? []).map((g) => g.student_id)
 
   if (guardianStudentIds.length > 0) {
-    const { data: studentRows, error: studentErr } = await db
-      .from('students')
-      .select('id, display_name, circle_id')
-      .in('id', guardianStudentIds)
-      .order('display_name', { ascending: true })
+    const [{ data: studentRows, error: studentErr }, { data: progressRows }, { data: unreadNotifs }] =
+      await Promise.all([
+        db
+          .from('students')
+          .select('id, display_name, circle_id')
+          .in('id', guardianStudentIds)
+          .order('display_name', { ascending: true }),
+        db
+          .from('progress_entries')
+          .select('student_id, kind, surah_from, ayah_from, surah_to, ayah_to, tajweed_rating, created_at')
+          .in('student_id', guardianStudentIds)
+          .order('created_at', { ascending: false }),
+        db
+          .from('notifications')
+          .select('data')
+          .eq('type', 'message.new')
+          .is('read_at', null),
+      ])
 
     if (studentErr) {
       throw new Error(`Failed to fetch guardian students: ${studentErr.message}`)
+    }
+
+    const latestProgressByStudent = new Map<string, ChildLastProgress>()
+    for (const p of progressRows ?? []) {
+      if (!latestProgressByStudent.has(p.student_id)) {
+        latestProgressByStudent.set(p.student_id, {
+          kind: p.kind,
+          surah_from: p.surah_from,
+          ayah_from: p.ayah_from,
+          surah_to: p.surah_to,
+          ayah_to: p.ayah_to,
+          tajweed_rating: p.tajweed_rating,
+          created_at: p.created_at,
+        })
+      }
+    }
+
+    const unreadByStudent = new Map<string, number>()
+    for (const n of unreadNotifs ?? []) {
+      if (n.data && typeof n.data === 'object' && !Array.isArray(n.data)) {
+        const sid = (n.data as Record<string, unknown>).student_id
+        if (typeof sid === 'string') {
+          unreadByStudent.set(sid, (unreadByStudent.get(sid) ?? 0) + 1)
+        }
+      }
     }
 
     for (const s of studentRows ?? []) {
@@ -151,6 +201,8 @@ export async function getMyCircles(db: DB, userId: string): Promise<MyCirclesRes
         circleId: circle.id,
         circleName: circle.name,
         mosqueName: mosque?.name ?? null,
+        lastProgress: latestProgressByStudent.get(s.id) ?? null,
+        unreadMessages: unreadByStudent.get(s.id) ?? 0,
       })
     }
   }

@@ -1,14 +1,16 @@
 import Link from 'next/link'
-import { getTranslations } from 'next-intl/server'
-import { BookOpen, ChevronRight, Plus, Users } from 'lucide-react'
+import { getLocale, getTranslations } from 'next-intl/server'
+import { BookOpen, ChevronRight, MessageSquare, Plus, Users } from 'lucide-react'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import { getMyCircles } from '@/core/circles'
+import { formatSurahRange } from '@/core/progress'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 export default async function CirclesPage() {
   const t = await getTranslations('circles')
+  const locale = await getLocale()
 
   if (!isSupabaseConfigured()) {
     return (
@@ -138,8 +140,18 @@ export default async function CirclesPage() {
                     className="transition-colors hover:border-primary/40"
                   >
                     <CardHeader className="text-start">
-                      <div className="flex items-center justify-between gap-2">
-                        <Badge variant="secondary">{t('roles.parent')}</Badge>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Badge variant="secondary">{t('roles.parent')}</Badge>
+                          {child.unreadMessages > 0 && (
+                            <Badge variant="default" className="gap-1 text-[11px]">
+                              <MessageSquare className="size-3" />
+                              <span>
+                                {t('list.unreadMessages', { count: child.unreadMessages })}
+                              </span>
+                            </Badge>
+                          )}
+                        </div>
                         <BookOpen className="size-4 text-primary" aria-hidden="true" />
                       </div>
                       <CardTitle className="mt-2 text-base">
@@ -156,12 +168,21 @@ export default async function CirclesPage() {
                         {child.mosqueName ? ` · ${child.mosqueName}` : ''}
                       </CardDescription>
                     </CardHeader>
-                    <CardContent className="pt-0">
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={`/circles/${child.circleId}/students/${child.studentId}`}>
-                          {t('list.openChild')}
-                        </Link>
-                      </Button>
+                    <CardContent className="flex flex-col gap-3 pt-0 text-start">
+                      <p className="text-xs text-muted-foreground">
+                        {child.lastProgress
+                          ? t('list.lastProgress', {
+                              range: formatSurahRange(child.lastProgress, locale),
+                            })
+                          : t('list.noProgressYet')}
+                      </p>
+                      <div>
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/circles/${child.circleId}/students/${child.studentId}`}>
+                            {t('list.openChild')}
+                          </Link>
+                        </Button>
+                      </div>
                     </CardContent>
                   </Card>
                 ))}
