@@ -13,13 +13,14 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 import type { ReactNode } from 'react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Map, {
   AttributionControl,
   Marker,
   NavigationControl,
   Popup,
   type MapLayerMouseEvent,
+  type MapRef,
   type ViewStateChangeEvent,
 } from 'react-map-gl/maplibre';
 
@@ -75,7 +76,26 @@ export function MosqueMap({
   onMoveEnd,
   className,
 }: MosqueMapProps) {
+  const mapRef = useRef<MapRef | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const lastCenteredRef = useRef<{ lat: number; lng: number; zoom: number }>({
+    lat: center.lat,
+    lng: center.lng,
+    zoom,
+  });
+
+  useEffect(() => {
+    const prev = lastCenteredRef.current;
+    if (prev.lat === center.lat && prev.lng === center.lng && prev.zoom === zoom) {
+      return;
+    }
+    lastCenteredRef.current = { lat: center.lat, lng: center.lng, zoom };
+    mapRef.current?.flyTo({
+      center: [center.lng, center.lat],
+      zoom,
+      duration: 900,
+    });
+  }, [center.lat, center.lng, zoom]);
 
   const selectedMarker =
     selectedId !== null
@@ -116,6 +136,7 @@ export function MosqueMap({
       }
     >
       <Map
+        ref={mapRef}
         initialViewState={{
           latitude: center.lat,
           longitude: center.lng,
@@ -133,6 +154,7 @@ export function MosqueMap({
         {markers.map((marker) => {
           const { fill, stroke } = getMarkerColors(marker.status);
           const isSelected = marker.id === selectedId;
+          const isClaimed = marker.status !== 'unclaimed';
 
           return (
             <Marker
@@ -140,6 +162,7 @@ export function MosqueMap({
               latitude={marker.lat}
               longitude={marker.lng}
               anchor="bottom"
+              style={{ zIndex: isSelected ? 30 : isClaimed ? 20 : 1 }}
               onClick={(e) => {
                 e.originalEvent.stopPropagation();
                 setSelectedId(marker.id);

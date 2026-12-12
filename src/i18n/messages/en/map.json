@@ -1,0 +1,38 @@
+{
+  "title": "Mosque map",
+  "subtitle": "Explore mosques and upcoming lessons near you.",
+  "controls": {
+    "locateMe": "Locate me",
+    "locating": "Locating…",
+    "loadingMosques": "Loading mosques…",
+    "mosquesCount": "{count, plural, =0 {No mosques in view} one {1 mosque in view} other {# mosques in view}}",
+    "cityCairo": "Cairo",
+    "cityToronto": "Toronto",
+    "cityLondon": "London"
+  },
+  "legend": {
+    "claimed": "Active mosque",
+    "unclaimed": "Unclaimed — is this your mosque?"
+  },
+  "popup": {
+    "status": {
+      "verified": "Verified",
+      "claimed": "Claimed",
+      "unclaimed": "Unclaimed"
+    },
+    "nextLessons": "Next lessons",
+    "loadingLessons": "Loading lessons…",
+    "noLessons": "No upcoming lessons listed yet.",
+    "viewMosque": "View mosque",
+    "claimMosque": "Claim this mosque"
+  },
+  "notices": {
+    "locationDenied": "Location access was denied — centered on Cairo.",
+    "locationUnavailable": "Geolocation is not available in this browser — centered on Cairo.",
+    "loadError": "Could not load mosques for this area."
+  },
+  "notConfigured": {
+    "title": "Database connection required",
+    "description": "Configure Supabase environment variables to load mosques on the map."
+  }
+}
