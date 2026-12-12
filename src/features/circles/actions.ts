@@ -1,0 +1,289 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import {
+  acceptInvite,
+  createCircle,
+  createInvite,
+  getInvitePreview,
+  revokeInvite,
+  type CircleInviteRow,
+  type CircleRow,
+} from '@/core/circles'
+import {
+  addStudent,
+  getGuardianStudentInCircle,
+  removeStudent,
+  renameStudent,
+  type StudentRow,
+} from '@/core/students'
+import { isUuid } from '@/core/mosques'
+import {
+  acceptInviteSchema,
+  createCircleSchema,
+  createInviteSchema,
+  studentNameSchema,
+  type CreateCircleInput,
+  type CreateInviteInput,
+} from '@/core/schemas/circles'
+
+export type CircleActionResult<T = null> =
+  | { ok: true; data: T }
+  | {
+      ok: false
+      error: string
+      code?: 'UNAUTHENTICATED' | 'INVALID_CODE' | 'EXPIRED' | 'ALREADY_USED' | 'FORBIDDEN'
+    }
+
+export async function createCircleAction(
+  input: CreateCircleInput,
+): Promise<CircleActionResult<CircleRow>> {
+  const parsed = createCircleSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid circle details' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    const circle = await createCircle(supabase, parsed.data)
+    revalidatePath('/circles')
+    revalidatePath('/me')
+    return { ok: true, data: circle }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to create circle'
+    return { ok: false, error: message }
+  }
+}
+
+export async function addStudentAction(
+  circleId: string,
+  displayName: string,
+): Promise<CircleActionResult<StudentRow>> {
+  if (!isUuid(circleId)) {
+    return { ok: false, error: 'Invalid circle' }
+  }
+
+  const parsed = studentNameSchema.safeParse({ display_name: displayName })
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid student name' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    const student = await addStudent(supabase, circleId, parsed.data.display_name)
+    revalidatePath(`/circles/${circleId}`)
+    return { ok: true, data: student }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to add student'
+    return { ok: false, error: message }
+  }
+}
+
+export async function renameStudentAction(
+  circleId: string,
+  studentId: string,
+  displayName: string,
+): Promise<CircleActionResult<StudentRow>> {
+  if (!isUuid(circleId) || !isUuid(studentId)) {
+    return { ok: false, error: 'Invalid student' }
+  }
+
+  const parsed = studentNameSchema.safeParse({ display_name: displayName })
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid student name' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    const student = await renameStudent(supabase, studentId, parsed.data.display_name)
+    revalidatePath(`/circles/${circleId}`)
+    revalidatePath(`/circles/${circleId}/students/${studentId}`)
+    return { ok: true, data: student }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to rename student'
+    return { ok: false, error: message }
+  }
+}
+
+export async function removeStudentAction(
+  circleId: string,
+  studentId: string,
+): Promise<CircleActionResult<null>> {
+  if (!isUuid(circleId) || !isUuid(studentId)) {
+    return { ok: false, error: 'Invalid student' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    await removeStudent(supabase, studentId)
+    revalidatePath(`/circles/${circleId}`)
+    return { ok: true, data: null }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to remove student'
+    return { ok: false, error: message }
+  }
+}
+
+export async function createInviteAction(
+  input: CreateInviteInput,
+): Promise<CircleActionResult<CircleInviteRow>> {
+  const parsed = createInviteSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid invite' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    const invite = await createInvite(supabase, parsed.data)
+    revalidatePath(`/circles/${parsed.data.circle_id}`)
+    return { ok: true, data: invite }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to create invite'
+    return { ok: false, error: message }
+  }
+}
+
+export async function revokeInviteAction(
+  circleId: string,
+  code: string,
+): Promise<CircleActionResult<null>> {
+  if (!isUuid(circleId) || !code.trim()) {
+    return { ok: false, error: 'Invalid invite' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    await revokeInvite(supabase, code.trim())
+    revalidatePath(`/circles/${circleId}`)
+    return { ok: true, data: null }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to revoke invite'
+    return { ok: false, error: message }
+  }
+}
+
+export async function acceptInviteAction(
+  code: string,
+): Promise<CircleActionResult<{ circleId: string; redirectTo: string }>> {
+  const parsed = acceptInviteSchema.safeParse({ code })
+  if (!parsed.success) {
+    return { ok: false, error: 'Invalid invite code.', code: 'INVALID_CODE' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    const preview = await getInvitePreview(supabase, parsed.data.code)
+    const circleId = await acceptInvite(supabase, parsed.data.code)
+
+    let redirectTo = `/circles/${circleId}`
+    if (preview?.role === 'parent') {
+      const studentId = await getGuardianStudentInCircle(supabase, circleId, user.id)
+      if (studentId) {
+        redirectTo = `/circles/${circleId}/students/${studentId}`
+      }
+    }
+
+    revalidatePath('/circles')
+    revalidatePath('/me')
+    revalidatePath(`/circles/${circleId}`)
+
+    return { ok: true, data: { circleId, redirectTo } }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Could not accept invite'
+    if (/invalid code/i.test(message)) {
+      return { ok: false, error: message, code: 'INVALID_CODE' }
+    }
+    if (/expired/i.test(message)) {
+      return { ok: false, error: message, code: 'EXPIRED' }
+    }
+    if (/already used/i.test(message)) {
+      return { ok: false, error: message, code: 'ALREADY_USED' }
+    }
+    return { ok: false, error: message }
+  }
+}

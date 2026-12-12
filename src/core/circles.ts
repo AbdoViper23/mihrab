@@ -1,0 +1,390 @@
+import type { DB } from './client'
+import type { Database, Json } from './database.types'
+import { isUuid } from './mosques'
+import type { CreateCircleValues, CreateInviteValues } from './schemas/circles'
+
+export type CircleRow = Database['public']['Tables']['circles']['Row']
+export type CircleMemberRow = Database['public']['Tables']['circle_members']['Row']
+export type CircleInviteRow = Database['public']['Tables']['circle_invites']['Row']
+export type CircleType = Database['public']['Enums']['circle_type']
+export type CircleRole = Database['public']['Enums']['circle_role']
+export type InvitePreviewRow =
+  Database['public']['Functions']['invite_preview']['Returns'][number]
+
+export interface LearningCircleSettings {
+  attendance: boolean
+  progress: boolean
+  grades: boolean
+  parent_notes: boolean
+}
+
+export interface MyCircleItem {
+  circle: CircleRow
+  role: CircleRole
+  mosqueName: string | null
+  mosqueSlug: string | null
+}
+
+export interface MyChildCircleItem {
+  studentId: string
+  studentName: string
+  circleId: string
+  circleName: string
+  mosqueName: string | null
+}
+
+export interface MyCirclesResult {
+  teaching: MyCircleItem[]
+  children: MyChildCircleItem[]
+  member: MyCircleItem[]
+}
+
+export interface CircleTeacher {
+  user_id: string
+  role: CircleRole
+  display_name: string
+}
+
+export interface CircleDetail {
+  circle: CircleRow
+  myRole: CircleRole | null
+  isStaff: boolean
+  mosque: { id: string; name: string; slug: string } | null
+  teachers: CircleTeacher[]
+  myChildren: Array<{ id: string; display_name: string }>
+}
+
+export interface CircleInviteWithStudent extends CircleInviteRow {
+  student_name: string | null
+}
+
+export function parseLearningSettings(raw: Json): LearningCircleSettings {
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    const obj = raw as Record<string, unknown>
+    return {
+      attendance: obj.attendance !== false,
+      progress: obj.progress !== false,
+      grades: obj.grades === true,
+      parent_notes: obj.parent_notes !== false,
+    }
+  }
+  return {
+    attendance: true,
+    progress: true,
+    grades: false,
+    parent_notes: true,
+  }
+}
+
+export async function getMyCircles(db: DB, userId: string): Promise<MyCirclesResult> {
+  const { data: memberships, error: memError } = await db
+    .from('circle_members')
+    .select('circle_id, role, joined_at')
+    .eq('user_id', userId)
+    .order('joined_at', { ascending: false })
+
+  if (memError) {
+    throw new Error(`Failed to fetch circle memberships: ${memError.message}`)
+  }
+
+  const circleIds = (memberships ?? []).map((m) => m.circle_id)
+  let circlesById = new Map<string, CircleRow>()
+  let mosquesById = new Map<string, { name: string; slug: string }>()
+
+  if (circleIds.length > 0) {
+    const { data: circles, error: circlesError } = await db
+      .from('circles')
+      .select('*')
+      .in('id', circleIds)
+
+    if (circlesError) {
+      throw new Error(`Failed to fetch circles: ${circlesError.message}`)
+    }
+
+    circlesById = new Map((circles ?? []).map((c) => [c.id, c]))
+
+    const mosqueIds = Array.from(
+      new Set((circles ?? []).map((c) => c.mosque_id).filter((id): id is string => Boolean(id))),
+    )
+    if (mosqueIds.length > 0) {
+      const { data: mosques } = await db
+        .from('mosques')
+        .select('id, name, slug')
+        .in('id', mosqueIds)
+      mosquesById = new Map((mosques ?? []).map((m) => [m.id, { name: m.name, slug: m.slug }]))
+    }
+  }
+
+  // Guardian-linked children
+  const { data: guardianLinks, error: guardianErr } = await db
+    .from('student_guardians')
+    .select('student_id')
+    .eq('user_id', userId)
+
+  if (guardianErr) {
+    throw new Error(`Failed to fetch guardian links: ${guardianErr.message}`)
+  }
+
+  const children: MyChildCircleItem[] = []
+  const guardianCircleIds = new Set<string>()
+  const guardianStudentIds = (guardianLinks ?? []).map((g) => g.student_id)
+
+  if (guardianStudentIds.length > 0) {
+    const { data: studentRows, error: studentErr } = await db
+      .from('students')
+      .select('id, display_name, circle_id')
+      .in('id', guardianStudentIds)
+      .order('display_name', { ascending: true })
+
+    if (studentErr) {
+      throw new Error(`Failed to fetch guardian students: ${studentErr.message}`)
+    }
+
+    for (const s of studentRows ?? []) {
+      const circle = circlesById.get(s.circle_id)
+      if (!circle) continue
+      guardianCircleIds.add(circle.id)
+      const mosque = circle.mosque_id ? mosquesById.get(circle.mosque_id) : undefined
+      children.push({
+        studentId: s.id,
+        studentName: s.display_name,
+        circleId: circle.id,
+        circleName: circle.name,
+        mosqueName: mosque?.name ?? null,
+      })
+    }
+  }
+
+  const teaching: MyCircleItem[] = []
+  const member: MyCircleItem[] = []
+
+  for (const m of memberships ?? []) {
+    const circle = circlesById.get(m.circle_id)
+    if (!circle) continue
+    const mosque = circle.mosque_id ? mosquesById.get(circle.mosque_id) : undefined
+    const item: MyCircleItem = {
+      circle,
+      role: m.role,
+      mosqueName: mosque?.name ?? null,
+      mosqueSlug: mosque?.slug ?? null,
+    }
+
+    if (m.role === 'owner' || m.role === 'teacher') {
+      teaching.push(item)
+    } else if (m.role === 'parent' && guardianCircleIds.has(circle.id)) {
+      // Already represented under My children
+      continue
+    } else {
+      member.push(item)
+    }
+  }
+
+  return { teaching, children, member }
+}
+
+export async function getCircle(
+  db: DB,
+  circleId: string,
+  userId: string,
+): Promise<CircleDetail | null> {
+  if (!isUuid(circleId)) return null
+
+  const { data: circle, error: circleErr } = await db
+    .from('circles')
+    .select('*')
+    .eq('id', circleId)
+    .maybeSingle()
+
+  if (circleErr) {
+    throw new Error(`Failed to fetch circle "${circleId}": ${circleErr.message}`)
+  }
+  if (!circle) return null
+
+  const { data: members, error: membersErr } = await db
+    .from('circle_members')
+    .select('user_id, role')
+    .eq('circle_id', circleId)
+
+  if (membersErr) {
+    throw new Error(`Failed to fetch circle members: ${membersErr.message}`)
+  }
+
+  const myRow = (members ?? []).find((m) => m.user_id === userId) ?? null
+  const myRole = myRow?.role ?? null
+  const isStaff = myRole === 'owner' || myRole === 'teacher'
+
+  // Resolve teacher/owner profiles
+  const staffMembers = (members ?? []).filter(
+    (m) => m.role === 'owner' || m.role === 'teacher',
+  )
+  let profilesById = new Map<string, string>()
+  if (staffMembers.length > 0) {
+    const { data: profiles } = await db
+      .from('profiles')
+      .select('id, display_name')
+      .in(
+        'id',
+        staffMembers.map((m) => m.user_id),
+      )
+    profilesById = new Map((profiles ?? []).map((p) => [p.id, p.display_name]))
+  }
+
+  const teachers: CircleTeacher[] = staffMembers.map((m) => ({
+    user_id: m.user_id,
+    role: m.role,
+    display_name: profilesById.get(m.user_id) || 'Teacher',
+  }))
+
+  // Resolve linked mosque
+  let mosque: { id: string; name: string; slug: string } | null = null
+  if (circle.mosque_id) {
+    const { data: m } = await db
+      .from('mosques')
+      .select('id, name, slug')
+      .eq('id', circle.mosque_id)
+      .maybeSingle()
+    if (m) mosque = m
+  }
+
+  // Resolve caller's own guardian children in this circle (if any)
+  let myChildren: Array<{ id: string; display_name: string }> = []
+  if (!isStaff && myRole) {
+    const { data: visibleStudents } = await db
+      .from('students')
+      .select('id, display_name')
+      .eq('circle_id', circleId)
+      .order('display_name', { ascending: true })
+    myChildren = visibleStudents ?? []
+  }
+
+  return {
+    circle,
+    myRole,
+    isStaff,
+    mosque,
+    teachers,
+    myChildren,
+  }
+}
+
+export async function createCircle(
+  db: DB,
+  values: CreateCircleValues,
+): Promise<CircleRow> {
+  const settingsJson: Json | undefined =
+    values.type === 'learning' && values.settings
+      ? {
+          attendance: values.settings.attendance,
+          progress: values.settings.progress,
+          grades: values.settings.grades,
+          parent_notes: values.settings.parent_notes,
+        }
+      : undefined
+
+  const { data, error } = await db.rpc('create_circle', {
+    p_type: values.type,
+    p_name: values.name,
+    p_description: values.description ?? undefined,
+    p_mosque: values.mosque_id ?? undefined,
+    p_settings: settingsJson,
+    p_listed: Boolean(values.mosque_id && values.listed),
+  })
+
+  if (error) {
+    throw new Error(error.message)
+  }
+
+  return data
+}
+
+export async function createInvite(
+  db: DB,
+  values: CreateInviteValues,
+): Promise<CircleInviteRow> {
+  const expiresAt = values.expires_in_days
+    ? new Date(Date.now() + values.expires_in_days * 24 * 60 * 60 * 1000).toISOString()
+    : null
+
+  const { data, error } = await db
+    .from('circle_invites')
+    .insert({
+      circle_id: values.circle_id,
+      role: values.role,
+      student_id: values.role === 'parent' ? (values.student_id ?? null) : null,
+      expires_at: expiresAt,
+    })
+    .select('*')
+    .single()
+
+  if (error) {
+    throw new Error(`Failed to create invite: ${error.message}`)
+  }
+
+  return data
+}
+
+export async function listInvites(
+  db: DB,
+  circleId: string,
+): Promise<CircleInviteWithStudent[]> {
+  if (!isUuid(circleId)) return []
+
+  const { data: invites, error } = await db
+    .from('circle_invites')
+    .select('*')
+    .eq('circle_id', circleId)
+    .order('created_at', { ascending: false })
+
+  if (error) {
+    throw new Error(`Failed to list invites: ${error.message}`)
+  }
+
+  const studentIds = Array.from(
+    new Set((invites ?? []).map((i) => i.student_id).filter((id): id is string => Boolean(id))),
+  )
+
+  let namesById = new Map<string, string>()
+  if (studentIds.length > 0) {
+    const { data: students } = await db
+      .from('students')
+      .select('id, display_name')
+      .in('id', studentIds)
+    namesById = new Map((students ?? []).map((s) => [s.id, s.display_name]))
+  }
+
+  return (invites ?? []).map((inv) => ({
+    ...inv,
+    student_name: inv.student_id ? (namesById.get(inv.student_id) ?? null) : null,
+  }))
+}
+
+export async function revokeInvite(db: DB, code: string): Promise<void> {
+  const { error } = await db.from('circle_invites').delete().eq('code', code)
+  if (error) {
+    throw new Error(`Failed to revoke invite: ${error.message}`)
+  }
+}
+
+export async function getInvitePreview(
+  db: DB,
+  code: string,
+): Promise<InvitePreviewRow | null> {
+  const trimmed = code.trim()
+  if (!trimmed) return null
+
+  const { data, error } = await db.rpc('invite_preview', { p_code: trimmed })
+  if (error) {
+    throw new Error(`Failed to preview invite: ${error.message}`)
+  }
+
+  return data?.[0] ?? null
+}
+
+export async function acceptInvite(db: DB, code: string): Promise<string> {
+  const { data, error } = await db.rpc('accept_invite', { p_code: code.trim() })
+  if (error) {
+    throw new Error(error.message)
+  }
+
+  return data
+}
