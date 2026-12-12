@@ -10,7 +10,9 @@ import {
   removeMosqueAdmin,
   updateMosqueInfo,
   type MosqueRow,
+  type PostRow,
 } from '@/core/mosques'
+import { createPost, deletePost } from '@/core/posts'
 import {
   addMosqueAdminSchema,
   claimMosqueSchema,
@@ -21,6 +23,7 @@ import {
   type CreateMosqueInput,
   type UpdateMosqueInfoInput,
 } from '@/core/schemas/mosques'
+import { createPostSchema, type CreatePostInput } from '@/core/schemas/posts'
 
 export type MosqueActionResult<T = null> =
   | { ok: true; data: T }
@@ -185,6 +188,65 @@ export async function removeMosqueAdminAction(
     return { ok: true, data: null }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to remove admin'
+    return { ok: false, error: message }
+  }
+}
+
+export async function createPostAction(
+  mosqueId: string,
+  mosqueSlug: string,
+  input: CreatePostInput,
+): Promise<MosqueActionResult<PostRow>> {
+  if (!isUuid(mosqueId)) {
+    return { ok: false, error: 'Invalid mosque ID' }
+  }
+
+  const parsed = createPostSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid post details' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const created = await createPost(supabase, mosqueId, parsed.data)
+
+    revalidatePath(`/manage/mosques/${mosqueId}`)
+    revalidatePath(`/mosques/${mosqueSlug}`)
+
+    return { ok: true, data: created }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to publish post'
+    return { ok: false, error: message }
+  }
+}
+
+export async function deletePostAction(
+  postId: string,
+  mosqueId: string,
+  mosqueSlug: string,
+): Promise<MosqueActionResult<null>> {
+  if (!isUuid(postId) || !isUuid(mosqueId)) {
+    return { ok: false, error: 'Invalid identifier' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    await deletePost(supabase, postId)
+
+    revalidatePath(`/manage/mosques/${mosqueId}`)
+    revalidatePath(`/mosques/${mosqueSlug}`)
+
+    return { ok: true, data: null }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to delete post'
     return { ok: false, error: message }
   }
 }

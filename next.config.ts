@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
       allowedOrigins: ['*.replit.dev', '*.replit.app', 'localhost:3000', 'localhost:5000'],
+      bodySizeLimit: '25mb',
     },
   },
   webpack: (config, { dev }) => {

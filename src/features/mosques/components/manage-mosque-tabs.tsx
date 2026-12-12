@@ -1,16 +1,17 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import type { LessonSeriesRow, MosqueAdminMember, MosqueRow } from '@/core/mosques'
+import type { LessonSeriesRow, MosqueAdminMember, MosqueRow, PostRow } from '@/core/mosques'
 import { MosqueAdminsPanel } from '@/features/mosques/components/mosque-admins-panel'
 import { MosqueInfoForm } from '@/features/mosques/components/mosque-info-form'
+import { MosquePostsPanel } from '@/features/mosques/components/mosque-posts-panel'
 import { LessonSeriesManager } from '@/features/lessons/components/lesson-series-manager'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 interface ManageMosqueTabsProps {
   mosque: MosqueRow
   seriesList: LessonSeriesRow[]
+  posts: PostRow[]
   admins: MosqueAdminMember[]
   isOwner: boolean
 }
@@ -18,6 +19,7 @@ interface ManageMosqueTabsProps {
 export function ManageMosqueTabs({
   mosque,
   seriesList,
+  posts,
   admins,
   isOwner,
 }: ManageMosqueTabsProps) {
@@ -45,14 +47,12 @@ export function ManageMosqueTabs({
       </TabsContent>
 
       <TabsContent value="posts" className="mt-4">
-        <Card>
-          <CardHeader className="text-start">
-            <CardTitle className="text-lg">{t('manage.posts.title')}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">{t('manage.posts.comingSoon')}</p>
-          </CardContent>
-        </Card>
+        <MosquePostsPanel
+          mosqueId={mosque.id}
+          mosqueSlug={mosque.slug}
+          mosqueTimezone={mosque.timezone}
+          posts={posts}
+        />
       </TabsContent>
 
       {isOwner && (

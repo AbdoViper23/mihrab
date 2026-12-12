@@ -117,7 +117,22 @@
     },
     "posts": {
       "title": "Announcements & events",
-      "comingSoon": "Publishing announcements and community events will be available in the next update."
+      "description": "Publish updates and upcoming events for your mosque. Followers are notified automatically.",
+      "newPost": "Publish post",
+      "kindLabel": "Type",
+      "titleLabel": "Title",
+      "titlePlaceholder": "e.g., Ramadan Taraweeh schedule",
+      "bodyLabel": "Details (optional)",
+      "bodyPlaceholder": "Share dates, times, or helpful notes for attendees.",
+      "startsAtLabel": "Starts at",
+      "endsAtLabel": "Ends at (optional)",
+      "publish": "Publish",
+      "publishing": "Publishing…",
+      "published": "Post published.",
+      "deleted": "Post deleted.",
+      "deleteButton": "Delete",
+      "viewAnchor": "View on mosque page",
+      "empty": "No announcements or events published yet."
     },
     "admins": {
       "title": "Administrators",

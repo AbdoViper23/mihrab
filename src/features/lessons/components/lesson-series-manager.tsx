@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Clock, ExternalLink, Pencil, Plus, Power, PowerOff } from 'lucide-react'
+import { Clock, ExternalLink, FolderOpen, Pencil, Plus, Power, PowerOff } from 'lucide-react'
 import { toast } from 'sonner'
 import type { LessonSeriesRow } from '@/core/mosques'
 import { toggleLessonSeriesActiveAction } from '@/features/lessons/actions'
@@ -110,6 +110,12 @@ export function LessonSeriesManager({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
+                      <Button asChild variant="secondary" size="sm">
+                        <Link href={`/manage/lessons/${series.id}`}>
+                          <FolderOpen className="size-4" />
+                          <span>{t('manage.manageSessions')}</span>
+                        </Link>
+                      </Button>
                       <Button asChild variant="ghost" size="sm">
                         <Link href={`/lessons/${series.id}`}>
                           <ExternalLink className="size-4" />

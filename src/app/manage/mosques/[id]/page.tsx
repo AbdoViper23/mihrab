@@ -10,6 +10,7 @@ import {
   isMosqueOwner,
 } from '@/core/mosques'
 import { listMosqueSeries } from '@/core/lessons'
+import { listMosquePosts } from '@/core/posts'
 import { ManageMosqueTabs } from '@/features/mosques/components/manage-mosque-tabs'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -47,8 +48,9 @@ export default async function ManageMosquePage({ params }: ManageMosquePageProps
     notFound()
   }
 
-  const [seriesList, owner] = await Promise.all([
+  const [seriesList, posts, owner] = await Promise.all([
     listMosqueSeries(supabase, mosque.id),
+    listMosquePosts(supabase, mosque.id),
     isMosqueOwner(supabase, mosque.id),
   ])
 
@@ -86,6 +88,7 @@ export default async function ManageMosquePage({ params }: ManageMosquePageProps
       <ManageMosqueTabs
         mosque={mosque}
         seriesList={seriesList}
+        posts={posts}
         admins={admins}
         isOwner={owner}
       />

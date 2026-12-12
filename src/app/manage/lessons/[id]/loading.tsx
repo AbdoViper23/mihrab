@@ -1,0 +1,15 @@
+import { Skeleton } from '@/components/ui/skeleton'
+
+export default function ManageLessonLoading() {
+  return (
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 py-4">
+      <Skeleton className="h-8 w-44" />
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-5 w-40" />
+        <Skeleton className="h-9 w-72" />
+      </div>
+      <Skeleton className="h-44 w-full rounded-xl" />
+      <Skeleton className="h-44 w-full rounded-xl" />
+    </div>
+  )
+}

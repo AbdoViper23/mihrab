@@ -1,0 +1,27 @@
+{
+  "title": "Library",
+  "subtitle": "Browse recordings, study files, and links shared by mosques across Mihrab.",
+  "searchPlaceholder": "Search by title, series, teacher, or mosque…",
+  "filters": {
+    "topic": "Topic",
+    "allTopics": "All topics",
+    "mosque": "Mosque",
+    "allMosques": "All mosques",
+    "teacher": "Teacher",
+    "teacherPlaceholder": "Filter by teacher name",
+    "apply": "Search",
+    "clear": "Clear"
+  },
+  "empty": "No recordings or files matched your search.",
+  "emptyHint": "Try clearing a filter or searching for a different keyword.",
+  "actions": {
+    "play": "Play recording",
+    "openFile": "Open file",
+    "openLink": "Open link",
+    "viewSeries": "View lesson"
+  },
+  "notConfigured": {
+    "title": "Database connection required",
+    "description": "Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in Secrets to browse the library."
+  }
+}
