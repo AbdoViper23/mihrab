@@ -43,5 +43,96 @@
   "notConfigured": {
     "title": "Database connection required",
     "description": "Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in Secrets to load live mosque pages."
+  },
+  "create": {
+    "title": "Add a mosque",
+    "subtitle": "Create a page for your mosque so the community can follow its lessons and schedule.",
+    "submit": "Create mosque",
+    "submitting": "Creating…",
+    "success": "Mosque created! You can now add lessons and details.",
+    "mapTodo": "Map pin picker will be enabled here once the shared map component is available. Enter latitude and longitude below, or use your current location.",
+    "useMyLocation": "Use my location",
+    "locationDenied": "Could not access your location. Enter coordinates manually."
+  },
+  "claim": {
+    "title": "Claim {name}",
+    "subtitle": "Confirm you represent this mosque to manage its schedule, lessons, and announcements.",
+    "messageLabel": "Short note (optional)",
+    "messagePlaceholder": "e.g., I am the imam or community coordinator at this mosque.",
+    "submit": "Claim mosque",
+    "submitting": "Claiming…",
+    "success": "Mosque claimed! Redirecting to your management dashboard.",
+    "alreadyClaimedTitle": "Already claimed",
+    "alreadyClaimedDescription": "This mosque is already managed by an administrator.",
+    "alreadyClaimedToast": "This mosque has already been claimed by another administrator.",
+    "backToMosque": "Back to mosque page"
+  },
+  "fields": {
+    "name": "Mosque name",
+    "namePlaceholder": "e.g., Masjid Al-Noor",
+    "address": "Street address",
+    "addressPlaceholder": "e.g., 12 Tahrir Street",
+    "city": "City",
+    "cityPlaceholder": "e.g., Cairo",
+    "countryCode": "Country code (2 letters)",
+    "countryCodePlaceholder": "EG",
+    "timezone": "Time zone (IANA)",
+    "timezoneHint": "Pre-filled from your browser. Lesson times use this time zone.",
+    "lat": "Latitude",
+    "lng": "Longitude",
+    "description": "Description",
+    "descriptionPlaceholder": "Share a brief welcome, prayer or program notes, and parking info.",
+    "phone": "Phone",
+    "phonePlaceholder": "+20 100 000 0000",
+    "website": "Website",
+    "websitePlaceholder": "https://example.org",
+    "whatsappUrl": "WhatsApp group or contact URL",
+    "whatsappUrlPlaceholder": "https://chat.whatsapp.com/...",
+    "coverUrl": "Cover image URL",
+    "coverUrlPlaceholder": "https://..."
+  },
+  "manage": {
+    "hubTitle": "Manage mosques",
+    "hubSubtitle": "Mosques where you are an owner or administrator.",
+    "hubEmpty": "You do not manage any mosques yet.",
+    "createNew": "Add a mosque",
+    "viewPublic": "View public page",
+    "openDashboard": "Manage",
+    "role": {
+      "owner": "Owner",
+      "admin": "Admin"
+    },
+    "tabs": {
+      "info": "Info",
+      "lessons": "Lessons",
+      "posts": "Posts",
+      "admins": "Admins"
+    },
+    "info": {
+      "title": "Mosque details",
+      "description": "Update public information, location, and contact links.",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "saved": "Mosque information saved."
+    },
+    "posts": {
+      "title": "Announcements & events",
+      "comingSoon": "Publishing announcements and community events will be available in the next update."
+    },
+    "admins": {
+      "title": "Administrators",
+      "description": "People who can edit this mosque's details and publish lessons.",
+      "addTitle": "Add an administrator",
+      "addDescription": "Enter the email of an existing Mihrab user to grant admin access.",
+      "emailLabel": "User email",
+      "emailPlaceholder": "person@example.com",
+      "addButton": "Add admin",
+      "adding": "Adding…",
+      "added": "Administrator added.",
+      "removed": "Administrator removed.",
+      "removeButton": "Remove",
+      "userNotFound": "No Mihrab account found with that email address.",
+      "ownerOnly": "Only the mosque owner can add or remove administrators."
+    }
   }
 }

@@ -28,6 +28,15 @@
     "weekly": "Weekly",
     "once": "One-time"
   },
+  "days": {
+    "0": "Sun",
+    "1": "Mon",
+    "2": "Tue",
+    "3": "Wed",
+    "4": "Thu",
+    "5": "Fri",
+    "6": "Sat"
+  },
   "duration": "{minutes} min",
   "distanceKm": "{km} km away",
   "teacherBy": "With {teacher}",
@@ -64,5 +73,47 @@
   "notConfigured": {
     "title": "Database connection required",
     "description": "Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in Secrets to load live lesson pages."
+  },
+  "manage": {
+    "title": "Lesson series",
+    "subtitle": "Create and update recurring or one-time lessons for this mosque.",
+    "addSeries": "New lesson series",
+    "editSeries": "Edit lesson series",
+    "empty": "No lesson series created yet. Add your first lesson to publish it on the mosque page.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "edit": "Edit",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "viewPublic": "View page",
+    "created": "Lesson series created.",
+    "updated": "Lesson series updated.",
+    "deactivated": "Lesson series deactivated.",
+    "reactivated": "Lesson series reactivated.",
+    "save": "Save lesson",
+    "create": "Create lesson",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "backToMosque": "Back to manage mosque",
+    "fields": {
+      "title": "Lesson title",
+      "titlePlaceholder": "e.g., Tafsir Surah Yusuf",
+      "teacherName": "Teacher name",
+      "teacherNamePlaceholder": "e.g., Sheikh Ahmad",
+      "description": "Description",
+      "descriptionPlaceholder": "What will be covered in this lesson?",
+      "topic": "Topic",
+      "audience": "Audience",
+      "level": "Level",
+      "recurrence": "Schedule type",
+      "daysOfWeek": "Days of the week",
+      "startTime": "Start time (mosque local time)",
+      "durationMinutes": "Duration (minutes)",
+      "date": "Lesson date",
+      "startsOn": "Start date (optional)",
+      "endsOn": "End date (optional)",
+      "locationNote": "Location note",
+      "locationNotePlaceholder": "e.g., Main hall, sisters upstairs"
+    }
   }
 }

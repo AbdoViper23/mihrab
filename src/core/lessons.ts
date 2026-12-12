@@ -1,6 +1,7 @@
 import type { DB } from './client'
 import type { Database } from './database.types'
 import type { LessonSeriesRow, MosqueRow } from './mosques'
+import type { LessonSeriesValues } from './schemas/lessons'
 
 export type SearchLessonsRow = Database['public']['Functions']['search_lessons']['Returns'][number]
 export type LessonSessionRow = Database['public']['Tables']['lesson_sessions']['Row']
@@ -15,6 +16,106 @@ export interface SeriesDetail {
   mosque: MosqueRow
   sessions: LessonSessionWithResources[]
   unattachedResources: ResourceRow[]
+}
+
+export async function listMosqueSeries(db: DB, mosqueId: string): Promise<LessonSeriesRow[]> {
+  const { data, error } = await db
+    .from('lesson_series')
+    .select('*')
+    .eq('mosque_id', mosqueId)
+    .order('is_active', { ascending: false })
+    .order('created_at', { ascending: false })
+
+  if (error) {
+    throw new Error(`Failed to fetch lesson series for mosque "${mosqueId}": ${error.message}`)
+  }
+
+  return data ?? []
+}
+
+export async function createLessonSeries(
+  db: DB,
+  mosqueId: string,
+  values: LessonSeriesValues,
+): Promise<LessonSeriesRow> {
+  const { data, error } = await db
+    .from('lesson_series')
+    .insert({
+      mosque_id: mosqueId,
+      title: values.title,
+      description: values.description,
+      teacher_name: values.teacher_name,
+      topic: values.topic,
+      audience: values.audience,
+      level: values.level,
+      recurrence: values.recurrence,
+      days_of_week: values.recurrence === 'weekly' ? values.days_of_week : [],
+      start_time: values.start_time,
+      duration_minutes: values.duration_minutes,
+      starts_on: values.starts_on,
+      ends_on: values.ends_on,
+      location_note: values.location_note,
+    })
+    .select('*')
+    .single()
+
+  if (error) {
+    throw new Error(error.message)
+  }
+
+  return data
+}
+
+export async function updateLessonSeries(
+  db: DB,
+  seriesId: string,
+  values: LessonSeriesValues,
+): Promise<LessonSeriesRow> {
+  const { data, error } = await db
+    .from('lesson_series')
+    .update({
+      title: values.title,
+      description: values.description,
+      teacher_name: values.teacher_name,
+      topic: values.topic,
+      audience: values.audience,
+      level: values.level,
+      recurrence: values.recurrence,
+      days_of_week: values.recurrence === 'weekly' ? values.days_of_week : [],
+      start_time: values.start_time,
+      duration_minutes: values.duration_minutes,
+      starts_on: values.starts_on,
+      ends_on: values.ends_on,
+      location_note: values.location_note,
+    })
+    .eq('id', seriesId)
+    .select('*')
+    .single()
+
+  if (error) {
+    throw new Error(error.message)
+  }
+
+  return data
+}
+
+export async function setLessonSeriesActive(
+  db: DB,
+  seriesId: string,
+  isActive: boolean,
+): Promise<LessonSeriesRow> {
+  const { data, error } = await db
+    .from('lesson_series')
+    .update({ is_active: isActive })
+    .eq('id', seriesId)
+    .select('*')
+    .single()
+
+  if (error) {
+    throw new Error(error.message)
+  }
+
+  return data
 }
 
 export async function getSeries(db: DB, id: string): Promise<SeriesDetail | null> {
