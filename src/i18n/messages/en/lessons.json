@@ -1,0 +1,156 @@
+{
+  "topics": {
+    "quran": "Quran",
+    "tafsir": "Tafsir",
+    "hadith": "Hadith",
+    "fiqh": "Fiqh",
+    "aqeedah": "Aqeedah",
+    "seerah": "Seerah",
+    "tajweed": "Tajweed",
+    "arabic": "Arabic",
+    "family": "Family",
+    "general": "General"
+  },
+  "audiences": {
+    "everyone": "Everyone",
+    "men": "Men",
+    "women": "Women",
+    "youth": "Youth",
+    "kids": "Kids"
+  },
+  "levels": {
+    "all": "All levels",
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "recurrence": {
+    "weekly": "Weekly",
+    "once": "One-time"
+  },
+  "days": {
+    "0": "Sun",
+    "1": "Mon",
+    "2": "Tue",
+    "3": "Wed",
+    "4": "Thu",
+    "5": "Fri",
+    "6": "Sat"
+  },
+  "duration": "{minutes} min",
+  "distanceKm": "{km} km away",
+  "teacherBy": "With {teacher}",
+  "atMosque": "at {mosque}",
+  "locationNote": "Location note",
+  "nextOccurrences": {
+    "title": "Upcoming times",
+    "viewerTzNote": "Shown in your local time zone",
+    "empty": "No upcoming sessions scheduled."
+  },
+  "sessions": {
+    "title": "Sessions & recordings",
+    "empty": "No past sessions or recordings have been added yet.",
+    "seriesResources": "Series materials"
+  },
+  "resources": {
+    "recording": "Recording",
+    "file": "File",
+    "link": "Link",
+    "openLink": "Open",
+    "downloadFile": "Open file",
+    "providers": {
+      "youtube": "YouTube",
+      "soundcloud": "SoundCloud",
+      "drive": "Google Drive",
+      "telegram": "Telegram",
+      "other": "External link"
+    }
+  },
+  "share": {
+    "button": "Share to WhatsApp",
+    "lessonMessage": "{title} at {mosque}"
+  },
+  "notConfigured": {
+    "title": "Database connection required",
+    "description": "Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in Secrets to load live lesson pages."
+  },
+  "manage": {
+    "title": "Lesson series",
+    "subtitle": "Create and update recurring or one-time lessons for this mosque.",
+    "addSeries": "New lesson series",
+    "editSeries": "Edit lesson series",
+    "empty": "No lesson series created yet. Add your first lesson to publish it on the mosque page.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "edit": "Edit",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "viewPublic": "View page",
+    "created": "Lesson series created.",
+    "updated": "Lesson series updated.",
+    "deactivated": "Lesson series deactivated.",
+    "reactivated": "Lesson series reactivated.",
+    "save": "Save lesson",
+    "create": "Create lesson",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "backToMosque": "Back to manage mosque",
+    "manageSessions": "Sessions & files",
+    "sessionsManager": {
+      "title": "Sessions & materials",
+      "subtitle": "Add class sessions, attach recordings (notifies followers), and upload PDF/PPTX/DOCX files.",
+      "addSession": "Add session",
+      "editSession": "Edit session",
+      "deleteSession": "Delete session",
+      "sessionCreated": "Session added.",
+      "sessionUpdated": "Session updated.",
+      "sessionDeleted": "Session deleted.",
+      "empty": "No sessions recorded yet. Add your first session to attach recordings or study files.",
+      "dateLabel": "Session date",
+      "titleLabel": "Session title (optional)",
+      "titlePlaceholder": "e.g., Ep. 5 — Surah Yusuf 1–10",
+      "summaryLabel": "Summary (optional)",
+      "summaryPlaceholder": "Key points covered in this session",
+      "attachRecording": "Attach recording / link",
+      "uploadFile": "Upload file",
+      "resourceTitle": "Title",
+      "resourceTitlePlaceholder": "e.g., Session 5 Recording or Handout PDF",
+      "resourceUrl": "Link URL",
+      "resourceUrlPlaceholder": "https://youtube.com/watch?v=...",
+      "resourceKind": "Resource type",
+      "detectedProvider": "Detected provider: {provider}",
+      "recordingNotifyHint": "Saving as Recording automatically notifies followers of this mosque.",
+      "fileLabel": "File (PDF, PPTX, or DOCX · max 20 MB)",
+      "fileTooLarge": "File must be 20 MB or smaller.",
+      "fileTypeInvalid": "Only PDF, PPTX, and DOCX files are supported.",
+      "attachSubmit": "Save link",
+      "uploadSubmit": "Upload file",
+      "uploading": "Uploading…",
+      "resourceAdded": "Resource attached.",
+      "fileUploaded": "File uploaded.",
+      "resourceDeleted": "Resource deleted.",
+      "deleteResource": "Delete",
+      "noResources": "No recordings or files attached to this session yet."
+    },
+    "fields": {
+      "title": "Lesson title",
+      "titlePlaceholder": "e.g., Tafsir Surah Yusuf",
+      "teacherName": "Teacher name",
+      "teacherNamePlaceholder": "e.g., Sheikh Ahmad",
+      "description": "Description",
+      "descriptionPlaceholder": "What will be covered in this lesson?",
+      "topic": "Topic",
+      "audience": "Audience",
+      "level": "Level",
+      "recurrence": "Schedule type",
+      "daysOfWeek": "Days of the week",
+      "startTime": "Start time (mosque local time)",
+      "durationMinutes": "Duration (minutes)",
+      "date": "Lesson date",
+      "startsOn": "Start date (optional)",
+      "endsOn": "End date (optional)",
+      "locationNote": "Location note",
+      "locationNotePlaceholder": "e.g., Main hall, sisters upstairs"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+import type { NextConfig } from 'next'
+import createNextIntlPlugin from 'next-intl/plugin'
+
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
+
+const devDomain = process.env.REPLIT_DEV_DOMAIN
+
+const nextConfig: NextConfig = {
+  allowedDevOrigins: [
+    '127.0.0.1',
+    'localhost',
+    '*.replit.dev',
+    '*.repl.co',
+    '*.kira.replit.dev',
+    '*.picard.replit.dev',
+    '*.riker.replit.dev',
+    '*.kirk.replit.dev',
+    '*.spock.replit.dev',
+    '*.janeway.replit.dev',
+    ...(devDomain ? [devDomain] : []),
+  ],
+  experimental: {
+    serverActions: {
+      allowedOrigins: ['*.replit.dev', '*.replit.app', 'localhost:3000', 'localhost:5000'],
+      bodySizeLimit: '25mb',
+    },
+  },
+  webpack: (config, { dev }) => {
+    if (dev) {
+      config.watchOptions = {
+        ...config.watchOptions,
+        ignored: [
+          '**/node_modules/**',
+          '**/.git/**',
+          '**/.next/**',
+          '**/.local/**',
+          '**/.agents/**',
+          '**/.cache/**',
+          '**/attached_assets/**',
+          '**/supabase/**',
+        ],
+      }
+    }
+    return config
+  },
+}
+
+export default withNextIntl(nextConfig)

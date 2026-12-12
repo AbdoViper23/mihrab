@@ -1,0 +1,21 @@
+{
+  "discover": "استكشف الدروس",
+  "map": "خريطة المساجد",
+  "library": "المكتبة والتسجيلات",
+  "me": "مساحتي",
+  "myMosques": "مساجدي",
+  "notifications": "الإشعارات",
+  "mosque": "المسجد",
+  "claimMosque": "توثيق إدارة المسجد",
+  "lesson": "سلسلة الدروس",
+  "manage": "إدارة المساجد",
+  "newMosque": "إضافة مسجد",
+  "manageMosque": "إدارة المسجد",
+  "newLesson": "سلسلة دروس جديدة",
+  "manageLesson": "إدارة سلسلة الدروس",
+  "circles": "حلقات القرآن",
+  "newCircle": "إنشاء حلقة",
+  "circleDetail": "الحلقة",
+  "studentDetail": "تقدم الطالب",
+  "joinCircle": "الانضمام إلى حلقة"
+}

@@ -1,0 +1,156 @@
+{
+  "topics": {
+    "quran": "القرآن",
+    "tafsir": "التفسير",
+    "hadith": "الحديث",
+    "fiqh": "الفقه",
+    "aqeedah": "العقيدة",
+    "seerah": "السيرة",
+    "tajweed": "التجويد",
+    "arabic": "اللغة العربية",
+    "family": "الأسرة",
+    "general": "عام"
+  },
+  "audiences": {
+    "everyone": "للجميع",
+    "men": "للرجال",
+    "women": "للنساء",
+    "youth": "للشباب",
+    "kids": "للأطفال"
+  },
+  "levels": {
+    "all": "جميع المستويات",
+    "beginner": "مبتدئ",
+    "intermediate": "متوسط",
+    "advanced": "متقدم"
+  },
+  "recurrence": {
+    "weekly": "أسبوعي",
+    "once": "مرة واحدة"
+  },
+  "days": {
+    "0": "الأحد",
+    "1": "الإثنين",
+    "2": "الثلاثاء",
+    "3": "الأربعاء",
+    "4": "الخميس",
+    "5": "الجمعة",
+    "6": "السبت"
+  },
+  "duration": "{minutes} دقيقة",
+  "distanceKm": "يبعد {km} كم",
+  "teacherBy": "يقدمه {teacher}",
+  "atMosque": "في {mosque}",
+  "locationNote": "ملاحظة المكان",
+  "nextOccurrences": {
+    "title": "المواعيد القادمة",
+    "viewerTzNote": "تظهر حسب منطقتك الزمنية",
+    "empty": "لا توجد مواعيد قادمة مجدولة."
+  },
+  "sessions": {
+    "title": "الحلقات والتسجيلات",
+    "empty": "لم تُضف جلسات أو تسجيلات سابقة بعد.",
+    "seriesResources": "مرفقات السلسلة"
+  },
+  "resources": {
+    "recording": "تسجيل",
+    "file": "ملف",
+    "link": "رابط",
+    "openLink": "فتح",
+    "downloadFile": "فتح الملف",
+    "providers": {
+      "youtube": "يوتيوب",
+      "soundcloud": "ساوند كلاود",
+      "drive": "جوجل درايف",
+      "telegram": "تيليجرام",
+      "other": "رابط خارجي"
+    }
+  },
+  "share": {
+    "button": "مشاركة عبر واتساب",
+    "lessonMessage": "{title} في {mosque}"
+  },
+  "notConfigured": {
+    "title": "يلزم ربط قاعدة البيانات",
+    "description": "أضف NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY في الأسرار لعرض صفحات الدروس."
+  },
+  "manage": {
+    "title": "سلاسل الدروس",
+    "subtitle": "أنشئ وحدّث الدروس الأسبوعية أو الفردية لهذا المسجد.",
+    "addSeries": "سلسلة دروس جديدة",
+    "editSeries": "تعديل سلسلة الدروس",
+    "empty": "لم تُنشأ أي سلاسل دروس بعد. أضف أول درس ليظهر فوراً في صفحة المسجد.",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "edit": "تعديل",
+    "deactivate": "إيقاف",
+    "reactivate": "إعادة تفعيل",
+    "viewPublic": "عرض الصفحة",
+    "created": "تم إنشاء سلسلة الدروس.",
+    "updated": "تم تحديث سلسلة الدروس.",
+    "deactivated": "تم إيقاف سلسلة الدروس.",
+    "reactivated": "تمت إعادة تفعيل سلسلة الدروس.",
+    "save": "حفظ الدرس",
+    "create": "إنشاء الدرس",
+    "saving": "جارٍ الحفظ…",
+    "cancel": "إلغاء",
+    "backToMosque": "العودة لإدارة المسجد",
+    "manageSessions": "الحلقات والملفات",
+    "sessionsManager": {
+      "title": "الحلقات والمرفقات",
+      "subtitle": "أضف الحلقات وأرفق التسجيلات (تُرسل إشعاراً للمتابعين) وارفع ملفات PDF/PPTX/DOCX.",
+      "addSession": "إضافة حلقة",
+      "editSession": "تعديل الحلقة",
+      "deleteSession": "حذف الحلقة",
+      "sessionCreated": "تمت إضافة الحلقة.",
+      "sessionUpdated": "تم تحديث الحلقة.",
+      "sessionDeleted": "تم حذف الحلقة.",
+      "empty": "لم تُضف أي حلقات بعد. أضف أول حلقة لإرفاق التسجيلات أو الملفات الدراسية.",
+      "dateLabel": "تاريخ الحلقة",
+      "titleLabel": "عنوان الحلقة (اختياري)",
+      "titlePlaceholder": "مثال: الحلقة 5 — سورة يوسف 1–10",
+      "summaryLabel": "ملخص (اختياري)",
+      "summaryPlaceholder": "أبرز النقاط التي تم تناولها في الحلقة",
+      "attachRecording": "إرفاق تسجيل / رابط",
+      "uploadFile": "رفع ملف",
+      "resourceTitle": "العنوان",
+      "resourceTitlePlaceholder": "مثال: تسجيل الحلقة 5 أو ملخص PDF",
+      "resourceUrl": "الرابط",
+      "resourceUrlPlaceholder": "https://youtube.com/watch?v=...",
+      "resourceKind": "نوع المرفق",
+      "detectedProvider": "المنصّة المكتشفة: {provider}",
+      "recordingNotifyHint": "الحفظ كـ «تسجيل» يُرسل إشعاراً تلقائياً لمتابعي المسجد.",
+      "fileLabel": "الملف (PDF أو PPTX أو DOCX · بحد أقصى 20 ميجابايت)",
+      "fileTooLarge": "يجب ألا يتجاوز حجم الملف 20 ميجابايت.",
+      "fileTypeInvalid": "الملفات المدعومة هي PDF و PPTX و DOCX فقط.",
+      "attachSubmit": "حفظ الرابط",
+      "uploadSubmit": "رفع الملف",
+      "uploading": "جارٍ الرفع…",
+      "resourceAdded": "تم إرفاق المورد.",
+      "fileUploaded": "تم رفع الملف.",
+      "resourceDeleted": "تم حذف المورد.",
+      "deleteResource": "حذف",
+      "noResources": "لا توجد تسجيلات أو ملفات مرفقة بهذه الحلقة بعد."
+    },
+    "fields": {
+      "title": "عنوان الدرس",
+      "titlePlaceholder": "مثال: تفسير سورة يوسف",
+      "teacherName": "اسم المعلّم / الشيخ",
+      "teacherNamePlaceholder": "مثال: الشيخ أحمد",
+      "description": "الوصف",
+      "descriptionPlaceholder": "ما الذي سيتم تناوله في هذا الدرس؟",
+      "topic": "الموضوع",
+      "audience": "الفئة المستهدفة",
+      "level": "المستوى",
+      "recurrence": "نوع الجدول",
+      "daysOfWeek": "أيام الأسبوع",
+      "startTime": "وقت البدء (بتوقيت المسجد المحلي)",
+      "durationMinutes": "المدة (بالدقائق)",
+      "date": "تاريخ الدرس",
+      "startsOn": "تاريخ البدء (اختياري)",
+      "endsOn": "تاريخ الانتهاء (اختياري)",
+      "locationNote": "ملاحظة المكان",
+      "locationNotePlaceholder": "مثال: المصلى الرئيسي، مصلى النساء في الطابق العلوي"
+    }
+  }
+}

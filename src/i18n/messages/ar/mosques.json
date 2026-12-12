@@ -1,0 +1,163 @@
+{
+  "status": {
+    "verified": "مسجد موثّق",
+    "claimed": "مُدار",
+    "unclaimed": "غير مُوثّق بعد"
+  },
+  "followers": "{count, plural, =0 {لا يوجد متابعون بعد} =1 {متابع واحد} =2 {متابعان} few {# متابعين} other {# متابع}}",
+  "follow": "متابعة المسجد",
+  "following": "متابَع",
+  "unfollow": "إلغاء المتابعة",
+  "followedToast": "تمت متابعة المسجد. ستصلك التحديثات هنا.",
+  "unfollowedToast": "تم إلغاء متابعة المسجد.",
+  "followComingSoon": "ميزة متابعة المساجد والإشعارات المباشرة ستتوفر قريباً.",
+  "me": {
+    "myMosquesTitle": "مساجدي",
+    "myMosquesEmpty": "لا تدير أي مساجد بعد.",
+    "followedTitle": "المساجد التي أتابعها",
+    "followedEmpty": "لا تتابع أي مساجد بعد."
+  },
+  "claimCard": {
+    "title": "هل هذا مسجدك؟",
+    "description": "وثّق إدارة هذه الصفحة لنشر جداول الدروس والتسجيلات والإعلانات لمجتمع المسجد.",
+    "cta": "توثيق المسجد"
+  },
+  "sections": {
+    "thisWeek": "هذا الأسبوع",
+    "thisWeekEmpty": "لا توجد دروس مجدولة خلال الأيام السبعة القادمة.",
+    "series": "سلاسل الدروس",
+    "seriesEmpty": "لا توجد سلاسل دروس نشطة مضافة بعد.",
+    "announcements": "الإعلانات والفعاليات",
+    "announcementsEmpty": "لا توجد إعلانات منشورة بعد.",
+    "circles": "الحلقات المعلنة",
+    "circlesEmpty": "لا توجد حلقات معلنة لهذا المسجد."
+  },
+  "postKind": {
+    "announcement": "إعلان",
+    "event": "فعالية"
+  },
+  "circleType": {
+    "learning": "حلقة تعليمية",
+    "friends": "حلقة صحبة"
+  },
+  "contact": {
+    "website": "الموقع الإلكتروني",
+    "whatsapp": "واتساب",
+    "phone": "اتصال"
+  },
+  "share": {
+    "button": "مشاركة عبر واتساب",
+    "mosqueMessage": "{name} — الدروس والجدول على محراب"
+  },
+  "ogSubtitle": "الدروس والجدول على محراب",
+  "notConfigured": {
+    "title": "يلزم ربط قاعدة البيانات",
+    "description": "أضف NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY في الأسرار لعرض صفحات المساجد."
+  },
+  "create": {
+    "title": "إضافة مسجد",
+    "subtitle": "أنشئ صفحة لمسجدك ليتابع المجتمع دروسه وجدوله بسهولة.",
+    "submit": "إنشاء المسجد",
+    "submitting": "جارٍ الإنشاء…",
+    "success": "تم إنشاء المسجد! يمكنك الآن إضافة الدروس والتفاصيل.",
+    "mapTodo": "سيتم تفعيل اختيار الموقع على الخريطة هنا فور توفر مكوّن الخريطة المشترك. أدخل خط العرض والطول أدناه أو استخدم موقعك الحالي.",
+    "useMyLocation": "استخدام موقعي",
+    "locationDenied": "تعذّر الوصول إلى موقعك. أدخل الإحداثيات يدوياً."
+  },
+  "claim": {
+    "title": "توثيق {name}",
+    "subtitle": "أكّد أنك تمثّل هذا المسجد لإدارة جدوله ودروسه وإعلاناته.",
+    "messageLabel": "ملاحظة قصيرة (اختياري)",
+    "messagePlaceholder": "مثال: أنا إمام المسجد أو منسّق الأنشطة فيه.",
+    "submit": "توثيق المسجد",
+    "submitting": "جارٍ التوثيق…",
+    "success": "تم توثيق المسجد! جارٍ الانتقال إلى لوحة الإدارة.",
+    "alreadyClaimedTitle": "المسجد موثّق بالفعل",
+    "alreadyClaimedDescription": "هذا المسجد يُدار بالفعل من قِبل مشرف.",
+    "alreadyClaimedToast": "تم توثيق هذا المسجد مسبقاً من قِبل مشرف آخر.",
+    "backToMosque": "العودة لصفحة المسجد"
+  },
+  "fields": {
+    "name": "اسم المسجد",
+    "namePlaceholder": "مثال: مسجد النور",
+    "address": "العنوان",
+    "addressPlaceholder": "مثال: 12 شارع التحرير",
+    "city": "المدينة",
+    "cityPlaceholder": "مثال: القاهرة",
+    "countryCode": "رمز الدولة (حرفان)",
+    "countryCodePlaceholder": "EG",
+    "timezone": "المنطقة الزمنية (IANA)",
+    "timezoneHint": "تُعبَّأ تلقائياً من متصفحك. مواعيد الدروس تعتمد هذه المنطقة الزمنية.",
+    "lat": "خط العرض",
+    "lng": "خط الطول",
+    "description": "الوصف",
+    "descriptionPlaceholder": "اكتب نبذة مختصرة عن المسجد وبرامجه ومعلومات الوصول.",
+    "phone": "الهاتف",
+    "phonePlaceholder": "+20 100 000 0000",
+    "website": "الموقع الإلكتروني",
+    "websitePlaceholder": "https://example.org",
+    "whatsappUrl": "رابط مجموعة أو تواصل واتساب",
+    "whatsappUrlPlaceholder": "https://chat.whatsapp.com/...",
+    "coverUrl": "رابط صورة الغلاف",
+    "coverUrlPlaceholder": "https://..."
+  },
+  "manage": {
+    "hubTitle": "إدارة المساجد",
+    "hubSubtitle": "المساجد التي أنت مالكها أو مشرف فيها.",
+    "hubEmpty": "لا تدير أي مساجد بعد.",
+    "createNew": "إضافة مسجد",
+    "viewPublic": "عرض الصفحة العامة",
+    "openDashboard": "إدارة",
+    "role": {
+      "owner": "مالك",
+      "admin": "مشرف"
+    },
+    "tabs": {
+      "info": "المعلومات",
+      "lessons": "الدروس",
+      "posts": "الإعلانات",
+      "admins": "المشرفون"
+    },
+    "info": {
+      "title": "بيانات المسجد",
+      "description": "تحديث المعلومات العامة والموقع وروابط التواصل.",
+      "save": "حفظ التغييرات",
+      "saving": "جارٍ الحفظ…",
+      "saved": "تم حفظ بيانات المسجد."
+    },
+    "posts": {
+      "title": "الإعلانات والفعاليات",
+      "description": "انشر التحديثات والفعاليات القادمة لمسجدك. يصل إشعار تلقائي لمتابعي المسجد.",
+      "newPost": "نشر إعلان أو فعالية",
+      "kindLabel": "النوع",
+      "titleLabel": "العنوان",
+      "titlePlaceholder": "مثال: جدول صلاة التراويح في رمضان",
+      "bodyLabel": "التفاصيل (اختياري)",
+      "bodyPlaceholder": "أضف المواعيد أو الملاحظات المهمة للحضور.",
+      "startsAtLabel": "يبدأ في",
+      "endsAtLabel": "ينتهي في (اختياري)",
+      "publish": "نشر",
+      "publishing": "جارٍ النشر…",
+      "published": "تم نشر المنشور.",
+      "deleted": "تم حذف المنشور.",
+      "deleteButton": "حذف",
+      "viewAnchor": "عرض في صفحة المسجد",
+      "empty": "لم تُنشر أي إعلانات أو فعاليات بعد."
+    },
+    "admins": {
+      "title": "المشرفون",
+      "description": "الأشخاص الذين يمكنهم تعديل بيانات هذا المسجد ونشر الدروس.",
+      "addTitle": "إضافة مشرف",
+      "addDescription": "أدخل البريد الإلكتروني لمستخدم مسجّل في محراب لمنحه صلاحية الإشراف.",
+      "emailLabel": "البريد الإلكتروني",
+      "emailPlaceholder": "person@example.com",
+      "addButton": "إضافة مشرف",
+      "adding": "جارٍ الإضافة…",
+      "added": "تمت إضافة المشرف.",
+      "removed": "تمت إزالة المشرف.",
+      "removeButton": "إزالة",
+      "userNotFound": "لا يوجد حساب في محراب بهذا البريد الإلكتروني.",
+      "ownerOnly": "مالك المسجد فقط يمكنه إضافة أو إزالة المشرفين."
+    }
+  }
+}

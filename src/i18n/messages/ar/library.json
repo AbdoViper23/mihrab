@@ -1,0 +1,27 @@
+{
+  "title": "المكتبة",
+  "subtitle": "تصفّح التسجيلات والملفات الدراسية والروابط التي تنشرها المساجد على محراب.",
+  "searchPlaceholder": "ابحث بالعنوان أو السلسلة أو المعلّم أو المسجد…",
+  "filters": {
+    "topic": "الموضوع",
+    "allTopics": "كل المواضيع",
+    "mosque": "المسجد",
+    "allMosques": "كل المساجد",
+    "teacher": "المعلّم",
+    "teacherPlaceholder": "تصفية باسم المعلّم",
+    "apply": "بحث",
+    "clear": "مسح"
+  },
+  "empty": "لم تُعثر على تسجيلات أو ملفات مطابقة لبحثك.",
+  "emptyHint": "جرّب مسح أحد الفلاتر أو البحث بكلمة مختلفة.",
+  "actions": {
+    "play": "تشغيل التسجيل",
+    "openFile": "فتح الملف",
+    "openLink": "فتح الرابط",
+    "viewSeries": "عرض الدرس"
+  },
+  "notConfigured": {
+    "title": "يلزم ربط قاعدة البيانات",
+    "description": "أضف NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY في الأسرار لتصفح المكتبة."
+  }
+}

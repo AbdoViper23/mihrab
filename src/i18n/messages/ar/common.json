@@ -1,0 +1,24 @@
+{
+  "appName": "محراب",
+  "tagline": "المساجد والدروس وحلقات القرآن بالقرب منك",
+  "nav": {
+    "discover": "استكشف",
+    "map": "الخريطة",
+    "library": "المكتبة",
+    "myStuff": "مساحتي",
+    "notifications": "الإشعارات",
+    "manageMosques": "إدارة المساجد",
+    "circles": "الحلقات",
+    "signIn": "تسجيل الدخول",
+    "signUp": "إنشاء حساب",
+    "signOut": "تسجيل الخروج",
+    "switchLanguage": "تبديل اللغة",
+    "accountMenu": "قائمة الحساب"
+  },
+  "states": {
+    "comingSoon": "قريباً",
+    "comingSoonDesc": "هذا القسم قيد التطوير وسيكون متاحاً قريباً.",
+    "loading": "جارٍ التحميل…",
+    "backToDiscover": "العودة إلى الاستكشاف"
+  }
+}

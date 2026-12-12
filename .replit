@@ -6,10 +6,47 @@ channel = "stable-25_05"
 [agent]
 expertMode = true
 
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Start application"
+
+[[workflows.workflow]]
+name = "Start application"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx next dev -H 0.0.0.0 -p 5000"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[[ports]]
+localPort = 5001
+externalPort = 3000
+
+[deployment]
+deploymentTarget = "autoscale"
+run = ["node", "./node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0", "-p", "5000"]
+build = ["npm", "run", "build"]
+
 [userenv]
 
 [userenv.shared]
-NEXT_PUBLIC_SUPABASE_URL = "https://pzwsbzfxdwfonwkppugl.supabase.co"
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HM7chEaYsajLLOKA80a0GQ_mempWoOX"
-NEXT_PUBLIC_SITE_URL = "https://al-mihrab.replit.app"
 NEXT_PUBLIC_DEMO_MODE = "true"
+NEXT_PUBLIC_SITE_URL = "https://al-mihrab.replit.app"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HM7chEaYsajLLOKA80a0GQ_mempWoOX"
+NEXT_PUBLIC_SUPABASE_URL = "https://pzwsbzfxdwfonwkppugl.supabase.co"
