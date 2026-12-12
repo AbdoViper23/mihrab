@@ -1,0 +1,38 @@
+{
+  "title": "خريطة المساجد",
+  "subtitle": "استكشف المساجد والدروس القادمة بالقرب منك.",
+  "controls": {
+    "locateMe": "موقعي",
+    "locating": "جاري تحديد الموقع…",
+    "loadingMosques": "جاري تحميل المساجد…",
+    "mosquesCount": "{count, plural, =0 {لا مساجد في النطاق} one {مسجد واحد في النطاق} two {مسجدان في النطاق} few {# مساجد في النطاق} other {# مسجداً في النطاق}}",
+    "cityCairo": "القاهرة",
+    "cityToronto": "تورونتو",
+    "cityLondon": "لندن"
+  },
+  "legend": {
+    "claimed": "مسجد نشط",
+    "unclaimed": "غير مُوثّق — هل هذا مسجدك؟"
+  },
+  "popup": {
+    "status": {
+      "verified": "موثّق",
+      "claimed": "مُدار",
+      "unclaimed": "غير مُوثّق"
+    },
+    "nextLessons": "الدروس القادمة",
+    "loadingLessons": "جاري تحميل الدروس…",
+    "noLessons": "لا توجد دروس قادمة مضافة بعد.",
+    "viewMosque": "عرض المسجد",
+    "claimMosque": "توثيق هذا المسجد"
+  },
+  "notices": {
+    "locationDenied": "تعذّر الوصول إلى موقعك — تم التمركز على القاهرة.",
+    "locationUnavailable": "تحديد الموقع غير مدعوم في هذا المتصفح — تم التمركز على القاهرة.",
+    "loadError": "تعذّر تحميل المساجد في هذه المنطقة."
+  },
+  "notConfigured": {
+    "title": "يلزم الاتصال بقاعدة البيانات",
+    "description": "أضف متغيرات Supabase لعرض المساجد على الخريطة."
+  }
+}

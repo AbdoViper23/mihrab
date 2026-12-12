@@ -1,0 +1,43 @@
+{
+  "hero": {
+    "title": "ابحث عن الدروس في المساجد القريبة منك",
+    "subtitle": "تصفّح دروس التفسير والتجويد والفقه وحلقات المجتمع حسب الموضوع واليوم والمسافة.",
+    "openMap": "استكشف الخريطة"
+  },
+  "filters": {
+    "searchPlaceholder": "ابحث عن درس أو شيخ أو مسجد…",
+    "searchLabel": "البحث في الدروس",
+    "searchButton": "بحث",
+    "clearSearch": "مسح البحث",
+    "allTopics": "كل المواضيع",
+    "dayLabel": "اليوم",
+    "anyDay": "أي يوم",
+    "today": "اليوم",
+    "tomorrow": "غداً",
+    "audienceLabel": "الفئة",
+    "allAudiences": "كل الفئات",
+    "nearMe": "بالقرب مني",
+    "nearMeActive": "بالقرب مني",
+    "nearMeLoading": "جاري تحديد الموقع…",
+    "nearMeFallbackNotice": "تعذّر الوصول إلى موقعك — نعرض الدروس القريبة من القاهرة.",
+    "nearMeUnavailable": "المتصفح لا يدعم تحديد الموقع — نعرض الدروس القريبة من القاهرة.",
+    "nearMeActiveNotice": "مرتّبة حسب الأقرب لموقعك.",
+    "reset": "إعادة ضبط الفلاتر"
+  },
+  "results": {
+    "count": "{count, plural, =0 {لم يُعثر على دروس} one {درس واحد} two {درسان} few {# دروس} other {# درساً}}",
+    "emptyTitle": "لا توجد دروس مطابقة",
+    "emptyDescription": "جرّب إزالة أحد الفلاتر أو اختيار يوم آخر أو تصفّح أحد هذه الاقتراحات:",
+    "suggestionTafsirThursday": "التفسير · الخميس",
+    "suggestionQuran": "القرآن",
+    "suggestionTajweed": "التجويد",
+    "suggestionAll": "عرض كل الدروس"
+  },
+  "errors": {
+    "loadFailed": "تعذّر تحميل الدروس حالياً. يرجى المحاولة لاحقاً."
+  },
+  "notConfigured": {
+    "title": "يلزم الاتصال بقاعدة البيانات",
+    "description": "أضف متغيرات Supabase لعرض الدروس المباشرة."
+  }
+}
