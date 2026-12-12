@@ -10,7 +10,7 @@ export interface NotificationDataFields {
   student_name?: string
 }
 
-export function extractNotificationData(data: NotificationRow['data']): NotificationDataFields {
+export function extractNotificationData(data: NotificationRow['data'] | null): NotificationDataFields {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     return {}
   }
