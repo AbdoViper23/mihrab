@@ -3,6 +3,7 @@ import { Inter, IBM_Plex_Sans_Arabic } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages, getTranslations } from 'next-intl/server'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { unreadCount } from '@/core/notifications'
 import { AppNav, type ShellUser } from '@/components/shell/app-nav'
 import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
@@ -31,8 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-async function getCurrentUser(): Promise<ShellUser | null> {
-  if (!isSupabaseConfigured()) return null
+async function getShellSession(): Promise<{ user: ShellUser | null; unread: number }> {
+  if (!isSupabaseConfigured()) return { user: null, unread: 0 }
 
   try {
     const supabase = await createClient()
@@ -40,7 +41,7 @@ async function getCurrentUser(): Promise<ShellUser | null> {
       data: { user },
     } = await supabase.auth.getUser()
 
-    if (!user) return null
+    if (!user) return { user: null, unread: 0 }
 
     const meta = user.user_metadata as { display_name?: string; full_name?: string } | undefined
     const displayName =
@@ -49,13 +50,18 @@ async function getCurrentUser(): Promise<ShellUser | null> {
       user.email?.split('@')[0] ||
       'Member'
 
+    const unread = await unreadCount(supabase).catch(() => 0)
+
     return {
-      id: user.id,
-      email: user.email ?? '',
-      displayName,
+      user: {
+        id: user.id,
+        email: user.email ?? '',
+        displayName,
+      },
+      unread,
     }
   } catch {
-    return null
+    return { user: null, unread: 0 }
   }
 }
 
@@ -66,7 +72,7 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale()
   const messages = await getMessages()
-  const user = await getCurrentUser()
+  const { user, unread } = await getShellSession()
   const dir = locale === 'ar' ? 'rtl' : 'ltr'
 
   return (
@@ -78,7 +84,7 @@ export default async function RootLayout({
       <body className="min-h-dvh bg-background text-foreground">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <div className="flex min-h-dvh flex-col">
-            <AppNav user={user} />
+            <AppNav user={user} initialUnreadCount={unread} />
             <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-4 md:pb-10">
               {children}
             </main>

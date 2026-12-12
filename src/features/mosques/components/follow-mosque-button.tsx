@@ -1,33 +1,83 @@
 'use client'
 
+import { useState, useTransition } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { BellPlus } from 'lucide-react'
+import { BellPlus, BellRing } from 'lucide-react'
 import { toast } from 'sonner'
+import { toggleFollowMosqueAction } from '@/features/mosques/actions'
 import { Button } from '@/components/ui/button'
 
 interface FollowMosqueButtonProps {
   mosqueId: string
+  mosqueSlug?: string
+  initialFollowing?: boolean
+  isAuthenticated?: boolean
   size?: 'sm' | 'default'
 }
 
-/**
- * Stub button — Task A8 wires this to mosque_follows and live Realtime notifications.
- */
-export function FollowMosqueButton({ mosqueId, size = 'default' }: FollowMosqueButtonProps) {
+export function FollowMosqueButton({
+  mosqueId,
+  mosqueSlug,
+  initialFollowing = false,
+  isAuthenticated = false,
+  size = 'default',
+}: FollowMosqueButtonProps) {
+  const router = useRouter()
+  const pathname = usePathname()
   const t = useTranslations('mosques')
+  const [following, setFollowing] = useState(initialFollowing)
+  const [isPending, startTransition] = useTransition()
+
+  function handleClick() {
+    if (!isAuthenticated) {
+      const nextPath = pathname || '/'
+      router.push(`/login?next=${encodeURIComponent(nextPath)}`)
+      return
+    }
+
+    const nextFollowing = !following
+    setFollowing(nextFollowing)
+
+    startTransition(async () => {
+      const res = await toggleFollowMosqueAction(mosqueId, nextFollowing, mosqueSlug)
+      if (!res.ok) {
+        setFollowing(!nextFollowing)
+        if (res.code === 'UNAUTHENTICATED') {
+          const nextPath = pathname || '/'
+          router.push(`/login?next=${encodeURIComponent(nextPath)}`)
+          return
+        }
+        toast.error(res.error)
+        return
+      }
+
+      toast.success(nextFollowing ? t('followedToast') : t('unfollowedToast'))
+      router.refresh()
+    })
+  }
 
   return (
     <Button
       type="button"
-      variant="default"
+      variant={following ? 'secondary' : 'default'}
       size={size}
+      disabled={isPending}
       data-mosque-id={mosqueId}
-      onClick={() => {
-        toast.info(t('followComingSoon'))
-      }}
+      aria-pressed={following}
+      onClick={handleClick}
     >
-      <BellPlus className="size-4" />
-      <span>{t('follow')}</span>
+      {following ? (
+        <>
+          <BellRing className="size-4 text-primary" />
+          <span>{t('following')}</span>
+        </>
+      ) : (
+        <>
+          <BellPlus className="size-4" />
+          <span>{t('follow')}</span>
+        </>
+      )}
     </Button>
   )
 }

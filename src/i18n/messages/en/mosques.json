@@ -6,7 +6,17 @@
   },
   "followers": "{count, plural, =0 {No followers yet} =1 {1 follower} other {# followers}}",
   "follow": "Follow mosque",
+  "following": "Following",
+  "unfollow": "Unfollow",
+  "followedToast": "Following this mosque. You will receive updates here.",
+  "unfollowedToast": "Unfollowed this mosque.",
   "followComingSoon": "Following mosques and live notifications are coming soon.",
+  "me": {
+    "myMosquesTitle": "My mosques",
+    "myMosquesEmpty": "You do not manage any mosques yet.",
+    "followedTitle": "Followed mosques",
+    "followedEmpty": "You are not following any mosques yet."
+  },
   "claimCard": {
     "title": "Is this your mosque?",
     "description": "Claim this page to publish lesson schedules, recordings, and announcements for your community.",

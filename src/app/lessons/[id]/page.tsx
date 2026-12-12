@@ -6,6 +6,7 @@ import { BookOpen, Calendar, Clock, MapPin, Navigation, User } from 'lucide-reac
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import { absoluteUrl } from '@/lib/site-url'
 import { getLessonFilePublicUrl, getSeries, type ResourceRow } from '@/core/lessons'
+import { isFollowingMosque } from '@/core/mosques'
 import { formatOccurrence, nextOccurrences } from '@/core/schedule'
 import { FollowMosqueButton } from '@/features/mosques/components/follow-mosque-button'
 import { NextOccurrencesList } from '@/features/lessons/components/occurrence-display'
@@ -87,6 +88,12 @@ export default async function LessonPage({ params }: LessonPageProps) {
   }
 
   const { series, mosque, sessions, unattachedResources } = detail
+  const {
+    data: { user: currentUser },
+  } = await supabase.auth.getUser()
+  const following = currentUser
+    ? await isFollowingMosque(supabase, mosque.id, currentUser.id)
+    : false
 
   const scheduleInput = {
     recurrence: series.recurrence,
@@ -153,7 +160,13 @@ export default async function LessonPage({ params }: LessonPageProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <FollowMosqueButton mosqueId={mosque.id} size="sm" />
+              <FollowMosqueButton
+                mosqueId={mosque.id}
+                mosqueSlug={mosque.slug}
+                initialFollowing={following}
+                isAuthenticated={Boolean(currentUser)}
+                size="sm"
+              />
               <WhatsAppShareButton
                 text={shareText}
                 url={shareUrl}

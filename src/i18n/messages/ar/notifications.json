@@ -1,0 +1,23 @@
+{
+  "title": "الإشعارات",
+  "subtitle": "آخر التحديثات من المساجد التي تتابعها وحلقاتك التعليمية.",
+  "markAllRead": "تحديد الكل كمقروء",
+  "markedAllRead": "تم تحديد جميع الإشعارات كمقروءة.",
+  "empty": "لا توجد إشعارات جديدة.",
+  "emptyHint": "تابع مسجداً لتصلك إشعارات الدروس الجديدة والتسجيلات والإعلانات.",
+  "today": "اليوم",
+  "yesterday": "أمس",
+  "open": "فتح",
+  "unread": "غير مقروء",
+  "types": {
+    "lesson.new": "درس جديد في {mosque}",
+    "post.new": "{mosque}: {title}",
+    "recording.new": "تسجيل جديد: {series}",
+    "progress.new": "تقدّم جديد للطالب {student}",
+    "message.new": "رسالة جديدة بخصوص {student}"
+  },
+  "notConfigured": {
+    "title": "يلزم ربط قاعدة البيانات",
+    "description": "أضف NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY في الأسرار لعرض الإشعارات."
+  }
+}

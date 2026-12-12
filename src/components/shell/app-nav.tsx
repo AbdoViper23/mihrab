@@ -3,9 +3,10 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Bell, BookOpen, Compass, LogOut, MapPin, Settings, User } from 'lucide-react'
+import { BookOpen, Compass, LogOut, MapPin, Settings, User } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { logoutAction } from '@/features/auth/actions'
+import { NotificationBell } from '@/features/notifications/components/notification-bell'
 import { LocaleSwitcher } from './locale-switcher'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -26,6 +27,7 @@ export interface ShellUser {
 
 interface AppNavProps {
   user: ShellUser | null
+  initialUnreadCount?: number
 }
 
 const NAV_ITEMS = [
@@ -47,7 +49,7 @@ function initialsFrom(name: string): string {
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
 }
 
-export function AppNav({ user }: AppNavProps) {
+export function AppNav({ user, initialUnreadCount = 0 }: AppNavProps) {
   const pathname = usePathname()
   const t = useTranslations('common')
 
@@ -100,20 +102,10 @@ export function AppNav({ user }: AppNavProps) {
           <div className="flex items-center gap-1.5">
             <LocaleSwitcher />
 
-            <Button
-              variant="ghost"
-              size="icon"
-              asChild
-              aria-label={t('nav.notifications')}
-              className={cn(
-                'relative text-muted-foreground hover:text-foreground',
-                isActivePath(pathname, '/notifications') && 'bg-primary/10 text-primary',
-              )}
-            >
-              <Link href="/notifications">
-                <Bell className="size-4" />
-              </Link>
-            </Button>
+            <NotificationBell
+              userId={user?.id ?? null}
+              initialUnreadCount={initialUnreadCount}
+            />
 
             {user ? (
               <DropdownMenu>

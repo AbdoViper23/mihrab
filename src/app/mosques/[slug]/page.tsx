@@ -18,7 +18,12 @@ import {
 } from 'lucide-react'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import { absoluteUrl } from '@/lib/site-url'
-import { getMosqueBySlug, getMosqueWeek, type MosqueRow } from '@/core/mosques'
+import {
+  getMosqueBySlug,
+  getMosqueWeek,
+  isFollowingMosque,
+  type MosqueRow,
+} from '@/core/mosques'
 import { nextOccurrences } from '@/core/schedule'
 import { FollowMosqueButton } from '@/features/mosques/components/follow-mosque-button'
 import { OccurrenceTime } from '@/features/lessons/components/occurrence-display'
@@ -127,7 +132,15 @@ export default async function MosquePage({ params }: MosquePageProps) {
     notFound()
   }
 
-  const { series, posts, circles } = await getMosqueWeek(supabase, mosque.id)
+  const [weekData, authResult] = await Promise.all([
+    getMosqueWeek(supabase, mosque.id),
+    supabase.auth.getUser(),
+  ])
+  const { series, posts, circles } = weekData
+  const currentUser = authResult.data.user
+  const following = currentUser
+    ? await isFollowingMosque(supabase, mosque.id, currentUser.id)
+    : false
 
   const now = new Date()
   const weekEndMs = now.getTime() + 7 * 24 * 60 * 60 * 1000
@@ -182,7 +195,13 @@ export default async function MosquePage({ params }: MosquePageProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <FollowMosqueButton mosqueId={mosque.id} size="sm" />
+              <FollowMosqueButton
+                mosqueId={mosque.id}
+                mosqueSlug={mosque.slug}
+                initialFollowing={following}
+                isAuthenticated={Boolean(currentUser)}
+                size="sm"
+              />
               <WhatsAppShareButton
                 text={shareText}
                 url={shareUrl}

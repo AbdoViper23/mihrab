@@ -241,6 +241,81 @@ export async function removeMosqueAdmin(db: DB, mosqueId: string, userId: string
   }
 }
 
+export async function isFollowingMosque(
+  db: DB,
+  mosqueId: string,
+  userId: string,
+): Promise<boolean> {
+  const { data, error } = await db
+    .from('mosque_follows')
+    .select('mosque_id')
+    .eq('mosque_id', mosqueId)
+    .eq('user_id', userId)
+    .maybeSingle()
+
+  if (error) {
+    throw new Error(`Failed to check follow status: ${error.message}`)
+  }
+
+  return Boolean(data)
+}
+
+export async function getFollowedMosques(db: DB, userId: string): Promise<MosqueRow[]> {
+  const { data: follows, error: followError } = await db
+    .from('mosque_follows')
+    .select('mosque_id, created_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+
+  if (followError) {
+    throw new Error(`Failed to fetch followed mosques: ${followError.message}`)
+  }
+
+  if (!follows || follows.length === 0) {
+    return []
+  }
+
+  const mosqueIds = follows.map((f) => f.mosque_id)
+  const { data: mosques, error: mosquesError } = await db
+    .from('mosques')
+    .select('*')
+    .in('id', mosqueIds)
+
+  if (mosquesError) {
+    throw new Error(`Failed to load followed mosques: ${mosquesError.message}`)
+  }
+
+  const byId = new Map((mosques ?? []).map((m) => [m.id, m]))
+  const ordered: MosqueRow[] = []
+  for (const f of follows) {
+    const mosque = byId.get(f.mosque_id)
+    if (mosque) ordered.push(mosque)
+  }
+  return ordered
+}
+
+export async function followMosque(db: DB, mosqueId: string, userId: string): Promise<void> {
+  const { error } = await db
+    .from('mosque_follows')
+    .upsert({ mosque_id: mosqueId, user_id: userId }, { onConflict: 'mosque_id,user_id', ignoreDuplicates: true })
+
+  if (error) {
+    throw new Error(error.message)
+  }
+}
+
+export async function unfollowMosque(db: DB, mosqueId: string, userId: string): Promise<void> {
+  const { error } = await db
+    .from('mosque_follows')
+    .delete()
+    .eq('mosque_id', mosqueId)
+    .eq('user_id', userId)
+
+  if (error) {
+    throw new Error(error.message)
+  }
+}
+
 export async function getMosqueWeek(db: DB, mosqueId: string): Promise<MosqueWeekData> {
   const [seriesResult, postsResult, circlesResult] = await Promise.all([
     db

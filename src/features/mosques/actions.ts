@@ -6,8 +6,10 @@ import {
   addMosqueAdmin,
   claimMosque,
   createMosque,
+  followMosque,
   isUuid,
   removeMosqueAdmin,
+  unfollowMosque,
   updateMosqueInfo,
   type MosqueRow,
   type PostRow,
@@ -247,6 +249,47 @@ export async function deletePostAction(
     return { ok: true, data: null }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to delete post'
+    return { ok: false, error: message }
+  }
+}
+
+export async function toggleFollowMosqueAction(
+  mosqueId: string,
+  follow: boolean,
+  mosqueSlug?: string,
+): Promise<MosqueActionResult<{ following: boolean }>> {
+  if (!isUuid(mosqueId)) {
+    return { ok: false, error: 'Invalid mosque ID' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    if (follow) {
+      await followMosque(supabase, mosqueId, user.id)
+    } else {
+      await unfollowMosque(supabase, mosqueId, user.id)
+    }
+
+    revalidatePath('/me')
+    if (mosqueSlug) {
+      revalidatePath(`/mosques/${mosqueSlug}`)
+    }
+
+    return { ok: true, data: { following: follow } }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to update follow status'
     return { ok: false, error: message }
   }
 }
