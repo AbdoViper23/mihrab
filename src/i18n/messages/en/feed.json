@@ -1,0 +1,70 @@
+{
+  "title": "Home",
+  "topbar": {
+    "map": "Map",
+    "mapLabel": "Mosques near you on the map",
+    "saved": "Saved"
+  },
+  "stories": {
+    "label": "Mosques",
+    "nearby": "Nearby",
+    "nearbyLabel": "Find mosques near you on the map"
+  },
+  "tabs": {
+    "label": "Feed",
+    "following": "Following",
+    "forYou": "For you"
+  },
+  "kinds": {
+    "recording": "New recording",
+    "lesson": "New weekly lesson",
+    "lessonOnce": "New lesson",
+    "event": "Event",
+    "announcement": "Announcement"
+  },
+  "post": {
+    "watch": "Watch",
+    "watchLabel": "Watch: {title}",
+    "every": "Every {days} · {time}",
+    "once": "{days} · {time}",
+    "next": "Next",
+    "nextValue": "{weekday} {time} · {relative}",
+    "teacher": "Teacher",
+    "schedule": "Schedule"
+  },
+  "follow": {
+    "follow": "Follow",
+    "following": "Following",
+    "followedToast": "Following {name}. Their news will show in your feed.",
+    "unfollowedToast": "Unfollowed {name}.",
+    "failed": "Couldn’t update the follow. Please try again."
+  },
+  "guest": {
+    "title": "Make this feed yours",
+    "body": "Sign in to follow mosques and see their lessons, recordings and news in Following.",
+    "signIn": "Sign in",
+    "signUp": "Create account"
+  },
+  "empty": {
+    "followingTitle": "You’re not following any mosques yet",
+    "followingBody": "Follow mosques near you to see their lessons, recordings and news here.",
+    "followingQuietTitle": "Nothing new from your mosques",
+    "followingQuietBody": "The mosques you follow haven’t posted yet. See what’s new in For you.",
+    "forYouTitle": "Nothing here yet",
+    "forYouBody": "Mosques haven’t posted lessons or recordings yet. Check back soon.",
+    "explore": "Explore mosques",
+    "map": "Open the map",
+    "seeForYou": "See For you"
+  },
+  "errors": {
+    "loadFailed": "Couldn’t load the feed. Please try again."
+  },
+  "rail": {
+    "thisWeek": "This week",
+    "seeAll": "See all",
+    "nearMe": "Lessons near me",
+    "noLessons": "No lessons scheduled this week.",
+    "suggested": "Suggested mosques",
+    "openMap": "Find mosques on the map"
+  }
+}

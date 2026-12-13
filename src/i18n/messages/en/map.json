@@ -1,7 +1,15 @@
 {
   "title": "Mosque map",
-  "subtitle": "Explore mosques and upcoming lessons near you.",
+  "search": {
+    "placeholder": "Search mosques on the map",
+    "label": "Search mosques",
+    "clear": "Clear search",
+    "noMatches": "No mosque with that name in this area",
+    "lessons": "Search lessons for “{query}”"
+  },
   "controls": {
+    "back": "Back",
+    "cities": "Jump to a city",
     "locateMe": "Locate me",
     "locating": "Locating…",
     "loadingMosques": "Loading mosques…",
@@ -10,21 +18,20 @@
     "cityToronto": "Toronto",
     "cityLondon": "London"
   },
-  "legend": {
-    "claimed": "Active mosque",
-    "unclaimed": "Unclaimed — is this your mosque?"
-  },
-  "popup": {
+  "sheet": {
     "status": {
       "verified": "Verified",
       "claimed": "Claimed",
       "unclaimed": "Unclaimed"
     },
+    "unclaimedHint": "Not on Mihrab yet — is this your mosque?",
     "nextLessons": "Next lessons",
     "loadingLessons": "Loading lessons…",
     "noLessons": "No upcoming lessons listed yet.",
     "viewMosque": "View mosque",
-    "claimMosque": "Claim this mosque"
+    "claimMosque": "Claim this mosque",
+    "directions": "Directions",
+    "close": "Close"
   },
   "notices": {
     "locationDenied": "Location access was denied — centered on Cairo.",

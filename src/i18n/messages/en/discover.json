@@ -1,15 +1,16 @@
 {
-  "hero": {
-    "title": "Find lessons at mosques near you",
-    "subtitle": "Browse weekly tafsir, tajweed, fiqh, and community circles by topic, day, and distance.",
-    "openMap": "Explore on map",
-    "openLibrary": "Watch recorded lessons"
+  "title": "Explore",
+  "tiles": {
+    "map": "Map",
+    "mapBody": "Mosques near you",
+    "library": "Library",
+    "libraryBody": "Recorded lessons"
   },
   "filters": {
-    "searchPlaceholder": "Search lessons, teachers, or mosques…",
+    "searchPlaceholder": "Search lessons, mosques, teachers",
     "searchLabel": "Search lessons",
-    "searchButton": "Search",
     "clearSearch": "Clear search",
+    "topicsLabel": "Topics",
     "allTopics": "All topics",
     "dayLabel": "Day",
     "anyDay": "Any day",
@@ -18,21 +19,44 @@
     "audienceLabel": "Audience",
     "allAudiences": "All audiences",
     "nearMe": "Near me",
-    "nearMeActive": "Near me",
     "nearMeLoading": "Locating…",
     "nearMeFallbackNotice": "Location access was unavailable — showing lessons near Cairo.",
     "nearMeUnavailable": "Your browser does not support geolocation — showing lessons near Cairo.",
     "nearMeActiveNotice": "Sorted by distance from your location.",
-    "reset": "Reset filters"
+    "reset": "Reset"
   },
+  "topics": {
+    "quran": "Quran",
+    "tafsir": "Tafsir",
+    "hadith": "Hadith",
+    "fiqh": "Fiqh",
+    "aqeedah": "Aqeedah",
+    "seerah": "Seerah",
+    "tajweed": "Tajweed",
+    "arabic": "Arabic",
+    "family": "Family",
+    "general": "General"
+  },
+  "audiences": {
+    "everyone": "Everyone",
+    "men": "Men",
+    "women": "Women",
+    "youth": "Youth",
+    "kids": "Kids"
+  },
+  "suggested": "Suggested mosques",
   "results": {
+    "title": "Lessons",
     "count": "{count, plural, =0 {No lessons found} one {1 lesson found} other {# lessons found}}",
+    "distance": "{km} km",
+    "next": "Next: {weekday} {time}",
     "emptyTitle": "No matching lessons found",
-    "emptyDescription": "Try clearing a filter, picking another day, or exploring one of these popular searches:",
+    "emptyDescription": "Try clearing a filter, picking another day, or one of these searches.",
     "suggestionTafsirThursday": "Tafsir · Thursday",
     "suggestionQuran": "Quran",
     "suggestionTajweed": "Tajweed",
-    "suggestionAll": "Show all lessons"
+    "suggestionAll": "Show all lessons",
+    "openMap": "Find mosques on the map"
   },
   "errors": {
     "loadFailed": "Could not load lessons right now. Please try again."
