@@ -11,14 +11,14 @@ Built for the <strong>Ramadan Global Buildathon 2026</strong> (Moonshot track).<
 
 Mosques run their community on WhatsApp groups and paper schedules. Lesson times get lost in chat, recordings are buried in old messages, parents can't see how their child is doing in a Quran circle, and newcomers can't tell which lessons are near them.
 
-**Mihrab** puts this in one place. It's a community tool, not a social feed:
+**Mihrab** puts this in one place, in the shape people already know from social apps: a home feed from the mosques you follow, mosque profiles, an activity tab, and circles.
 
 | For… | Mihrab gives you |
 |---|---|
-| **Anyone (no account needed)** | Discover lessons by topic, day, audience, and distance. A live map of mosques (OpenStreetMap data for Cairo, London, Toronto). A searchable library of recorded lessons. |
-| **Followers** | Follow a mosque and get **real-time notifications** when it posts a new lesson, a recording, an announcement, or an event. |
+| **Anyone (no account needed)** | A home feed of recordings, new lessons, events and announcements. Explore lessons by topic, day, audience and distance, with "Near me". A full-screen map of mosques (OpenStreetMap data for Cairo, London, Toronto) with "Locate me" and directions. A video library of recorded lessons. |
+| **Followers** | Follow a mosque and get **real-time notifications** when it posts a new lesson, a recording, an announcement, or an event. Save posts, share them, and add a lesson to your calendar (a weekly event in the mosque's time zone). |
 | **Mosque admins** | Claim or create a mosque page, publish weekly lesson series, add sessions with recording links and PDFs, and post announcements and events. |
-| **Teachers** | Run a Quran circle: roster, today's attendance, per-student progress (surah/ayah range, tajweed and fluency scores), and invite links for parents and co-teachers. |
+| **Teachers & friends** | Create a circle: a **learning circle** (teacher ↔ students and parents, with attendance, Quran progress, optional grades and teacher ↔ parent chat) or a **friends circle**. Invite by link or WhatsApp. |
 | **Parents** | See each child's progress timeline and attendance, and message the teacher. |
 
 Times are always right: a lesson is stored in the **mosque's time zone** and shown in the **viewer's** ("Thu 19:30 Cairo time · in 2 days"). The app is fully bilingual, **English and Arabic with full RTL**, and works on a 375 px phone. It also installs as a PWA.
@@ -29,21 +29,23 @@ Open the deployed app, go to **Sign in**, and use the **"Try a demo account"** b
 
 | Account | Role | What to look at |
 |---|---|---|
-| `admin@mihrab.demo` | Admin of *Masjid Al-Noor* (Cairo) | Avatar menu → **Manage mosques** → *Masjid Al-Noor*: add a lesson series (Lessons tab) or an event (Posts tab). Followers are notified instantly. |
-| `teacher@mihrab.demo` | Teacher of *Kids Hifz — Saturdays* | **My stuff** → the circle: record today's session (attendance + progress) and invite a parent. |
-| `parent@mihrab.demo` | Parent of *Yusuf* | Yusuf's progress timeline, attendance, and the teacher thread. |
-| `user@mihrab.demo` | Member who follows 2 mosques | The **bell**: unread notifications, then open a lesson and play its recording. |
+| `admin@mihrab.demo` | Admin of *Masjid Al-Noor* (Cairo) | **Manage** (sidebar on desktop, **Me → Mosques you manage** on a phone) → *Masjid Al-Noor*: add a lesson series (Lessons tab) or an event (Posts tab). Followers are notified instantly. |
+| `teacher@mihrab.demo` | Teacher of *Kids Hifz — Saturdays* | **Circles** (sidebar, or **Me → My circles**) → the circle: record today's session (attendance + progress) and invite a parent. **Start a new circle** to see the friends / learning choice with its settings. |
+| `parent@mihrab.demo` | Parent of *Yusuf* | **Circles** → Yusuf: progress timeline, attendance, and the chat with the teacher. |
+| `user@mihrab.demo` | Member who follows 2 mosques | **Home** (Following feed), then **Activity** (the tab with the badge): unread notifications. Open a lesson and play its recording. |
 
 Use the demo buttons. The accounts' password is kept in the deployment's secrets (`DEMO_PASSWORD`), never in this repository.
 
-**A two-minute demo path:** sign in as `user@` in one browser and `admin@` in another. As admin, open *Manage mosques → Masjid Al-Noor → Lessons* and add a series. The member's bell updates without a refresh.
+**Navigation:** on a phone, the bottom bar has **Home · Explore · Activity · Me**; Map is one tap away from Home's top bar and Explore. On desktop, a sidebar lists Home, Explore, Map, Library, Circles, Activity, Me and Manage.
+
+**A two-minute demo path:** sign in as `user@` in one browser and `admin@` in another. As admin, open *Manage → Masjid Al-Noor → Lessons* and add a series. The member's **Activity** badge updates without a refresh, and the new lesson appears in their Home feed.
 
 ## Tech stack
 
 | Layer | Tools |
 |---|---|
 | App | **Next.js 15** (App Router, Server Components, Server Actions), **TypeScript** (strict), React 19 |
-| UI | **Tailwind CSS 4**, **shadcn/ui** (Radix), lucide-react icons, sonner toasts, IBM Plex Sans + IBM Plex Sans Arabic |
+| UI | **Tailwind CSS 4**, **shadcn/ui** (Radix), **Phosphor** icons, sonner toasts, **Readex Pro** (Latin + Arabic) |
 | i18n | **next-intl**, with English + Arabic (RTL) message files per feature |
 | Backend | **Supabase**: Postgres + **PostGIS**, Auth, Storage (`lesson-files`), **Realtime**. All access goes through **Row Level Security**. Notifications are created by database triggers. |
 | Maps | **MapLibre GL** (react-map-gl) with **OpenFreeMap** tiles and **OpenStreetMap** mosque data (Overpass API import) |
@@ -108,4 +110,4 @@ design/logo/kit/    logo, icons and brand guidelines
 
 ## Attribution
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL). Map tiles by [OpenFreeMap](https://openfreemap.org). Fonts: IBM Plex (SIL OFL).
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL). Map tiles by [OpenFreeMap](https://openfreemap.org). Font: Readex Pro (SIL OFL). Icons: Phosphor (MIT).

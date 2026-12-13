@@ -1,36 +1,30 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { ArrowLeft, ExternalLink } from 'lucide-react'
+import { ArrowSquareOutIcon, PlugsIcon } from '@phosphor-icons/react/dist/ssr'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import { getLessonFilePublicUrl, getSeries } from '@/core/lessons'
 import { isMosqueAdmin, isUuid } from '@/core/mosques'
+import { PageHeader, headerIconButton } from '@/components/shell/page-header'
+import { EmptyState } from '@/components/social/empty-state'
 import {
   LessonSessionsManager,
   type ManagedSession,
 } from '@/features/lessons/components/lesson-sessions-manager'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 interface ManageLessonPageProps {
   params: Promise<{ id: string }>
 }
 
 export default async function ManageLessonPage({ params }: ManageLessonPageProps) {
-  const { id } = await params
-  const t = await getTranslations('lessons')
+  const [{ id }, t] = await Promise.all([params, getTranslations('lessons')])
 
   if (!isSupabaseConfigured()) {
     return (
-      <section className="mx-auto flex w-full max-w-4xl flex-col gap-4 py-8">
-        <Card>
-          <CardHeader className="text-start">
-            <CardTitle>{t('notConfigured.title')}</CardTitle>
-            <CardDescription>{t('notConfigured.description')}</CardDescription>
-          </CardHeader>
-        </Card>
-      </section>
+      <>
+        <PageHeader back="/manage" title={t('manage.manageSessions')} />
+        <EmptyState icon={PlugsIcon} title={t('notConfigured.title')} body={t('notConfigured.description')} />
+      </>
     )
   }
 
@@ -62,43 +56,35 @@ export default async function ManageLessonPage({ params }: ManageLessonPageProps
   }))
 
   return (
-    <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 py-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button asChild variant="ghost" size="sm">
-          <Link href={`/manage/mosques/${mosque.id}`}>
-            <ArrowLeft className="size-4 rtl:rotate-180" />
-            <span>{t('manage.backToMosque')}</span>
+    <>
+      <PageHeader
+        back={`/manage/mosques/${mosque.id}`}
+        title={t('manage.manageSessions')}
+        end={
+          <Link href={`/lessons/${series.id}`} aria-label={t('manage.viewPublic')} className={headerIconButton}>
+            <ArrowSquareOutIcon />
           </Link>
-        </Button>
-
-        <Button asChild variant="outline" size="sm">
-          <Link href={`/lessons/${series.id}`}>
-            <ExternalLink className="size-4" />
-            <span>{t('manage.viewPublic')}</span>
-          </Link>
-        </Button>
-      </div>
-
-      <div className="flex flex-col gap-1.5 text-start">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="default">{t(`topics.${series.topic}`)}</Badge>
-          <Badge variant="secondary">{mosque.name}</Badge>
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          {series.title}
-        </h1>
-        {series.teacher_name && (
-          <p className="text-sm text-muted-foreground">
-            {t('teacherBy', { teacher: series.teacher_name })}
-          </p>
-        )}
-      </div>
-
-      <LessonSessionsManager
-        mosqueId={mosque.id}
-        seriesId={series.id}
-        sessions={managedSessions}
+        }
       />
-    </section>
+      <div className="mx-auto w-full max-w-[760px] px-4 pb-6 pt-4 md:pt-6">
+        <div className="border-b border-line pb-4">
+          <p className="text-meta text-ink-2">
+            {t(`topics.${series.topic}`)} · <bdi>{mosque.name}</bdi>
+          </p>
+          <h2 className="mt-0.5 text-title font-semibold leading-tight text-ink [overflow-wrap:anywhere]">
+            <bdi>{series.title}</bdi>
+          </h2>
+          {series.teacher_name && (
+            <p className="mt-1 text-small text-ink-2">
+              <bdi>{t('teacherBy', { teacher: series.teacher_name })}</bdi>
+            </p>
+          )}
+        </div>
+
+        <div className="pt-4">
+          <LessonSessionsManager mosqueId={mosque.id} seriesId={series.id} sessions={managedSessions} />
+        </div>
+      </div>
+    </>
   )
 }

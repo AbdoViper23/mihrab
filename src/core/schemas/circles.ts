@@ -10,8 +10,12 @@ export const learningSettingsSchema = z.object({
   parent_notes: z.boolean().default(true),
 })
 
-export const createCircleSchema = z.object({
-  type: circleTypeSchema,
+/** Friends circles: a group chat (the messages table ships in a later update). */
+export const friendsSettingsSchema = z.object({
+  chat: z.boolean().default(true),
+})
+
+const circleBaseFields = {
   name: z
     .string()
     .trim()
@@ -31,8 +35,25 @@ export const createCircleSchema = z.object({
     .nullable()
     .or(z.literal('').transform(() => null)),
   listed: z.boolean().default(false),
-  settings: learningSettingsSchema.optional(),
-})
+}
+
+/**
+ * Settings are discriminated by the circle type, so a friends circle's `{ chat }` is never
+ * parsed as (all-default) learning settings and learning keys never leak into a friends circle.
+ * Omitted settings fall back to the database defaults in `create_circle`.
+ */
+export const createCircleSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('learning'),
+    ...circleBaseFields,
+    settings: learningSettingsSchema.optional(),
+  }),
+  z.object({
+    type: z.literal('friends'),
+    ...circleBaseFields,
+    settings: friendsSettingsSchema.optional(),
+  }),
+])
 
 export const studentNameSchema = z.object({
   display_name: z

@@ -1,33 +1,28 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { Building2, ExternalLink, MapPin, Plus } from 'lucide-react'
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { ArrowSquareOutIcon, BuildingsIcon, PlugsIcon, PlusIcon } from '@phosphor-icons/react/dist/ssr'
+import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { getManagedMosques } from '@/core/mosques'
-import { Badge } from '@/components/ui/badge'
+import { PageHeader, headerIconButton } from '@/components/shell/page-header'
+import { EmptyState } from '@/components/social/empty-state'
+import { MosqueAvatar } from '@/components/social/mosque-avatar'
+import { VerifiedSeal } from '@/components/social/verified-seal'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 export default async function ManagePage() {
   const t = await getTranslations('mosques')
 
   if (!isSupabaseConfigured()) {
     return (
-      <section className="mx-auto flex w-full max-w-3xl flex-col gap-4 py-8">
-        <Card>
-          <CardHeader className="text-start">
-            <CardTitle>{t('notConfigured.title')}</CardTitle>
-            <CardDescription>{t('notConfigured.description')}</CardDescription>
-          </CardHeader>
-        </Card>
-      </section>
+      <>
+        <PageHeader back title={t('manage.hubTitle')} />
+        <EmptyState icon={PlugsIcon} title={t('notConfigured.title')} body={t('notConfigured.description')} />
+      </>
     )
   }
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const [supabase, user] = await Promise.all([createClient(), getSessionUser()])
 
   if (!user) {
     redirect('/login?next=/manage')
@@ -36,72 +31,72 @@ export default async function ManagePage() {
   const items = await getManagedMosques(supabase, user.id)
 
   return (
-    <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 py-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="text-start">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            {t('manage.hubTitle')}
-          </h1>
-          <p className="text-sm text-muted-foreground">{t('manage.hubSubtitle')}</p>
-        </div>
-
-        <Button asChild size="sm">
-          <Link href="/manage/mosques/new">
-            <Plus className="size-4" />
-            <span>{t('manage.createNew')}</span>
+    <>
+      <PageHeader
+        back
+        title={t('manage.hubTitle')}
+        end={
+          <Link href="/manage/mosques/new" aria-label={t('manage.createNew')} className={headerIconButton}>
+            <PlusIcon />
           </Link>
-        </Button>
-      </div>
+        }
+      />
+      <div className="mx-auto w-full max-w-[630px] px-4 pt-3 md:pt-5">
+        <p className="text-small text-ink-2">{t('manage.hubSubtitle')}</p>
 
-      {items.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-start gap-3 py-8 text-start">
-            <p className="text-sm text-muted-foreground">{t('manage.hubEmpty')}</p>
-            <Button asChild size="sm">
-              <Link href="/manage/mosques/new">
-                <Plus className="size-4" />
-                <span>{t('manage.createNew')}</span>
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {items.map(({ mosque, role }) => (
-            <Card key={mosque.id}>
-              <CardHeader className="gap-2 pb-3 text-start">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge variant={role === 'owner' ? 'default' : 'secondary'}>
-                    {t(`manage.role.${role}`)}
-                  </Badge>
-                  <Badge variant="outline">{t(`status.${mosque.status}`)}</Badge>
+        {items.length === 0 ? (
+          <EmptyState
+            icon={BuildingsIcon}
+            title={t('manage.hubEmpty')}
+            action={
+              <Button asChild>
+                <Link href="/manage/mosques/new">
+                  <PlusIcon />
+                  <span>{t('manage.createNew')}</span>
+                </Link>
+              </Button>
+            }
+          />
+        ) : (
+          <ul className="mt-2">
+            {items.map(({ mosque, role }) => (
+              <li key={mosque.id} className="flex items-center gap-3 border-b border-line py-3.5 last:border-b-0">
+                <MosqueAvatar name={mosque.name} size={48} />
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-1 text-name font-semibold text-ink">
+                    <bdi className="truncate">{mosque.name}</bdi>
+                    {mosque.status === 'verified' && <VerifiedSeal />}
+                  </p>
+                  <p className="truncate text-meta text-ink-2">
+                    {[t(`manage.role.${role}`), t(`status.${mosque.status}`), mosque.city]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
                 </div>
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <Building2 className="size-4 shrink-0 text-primary" />
-                  <span>{mosque.name}</span>
-                </CardTitle>
-                {(mosque.city || mosque.address) && (
-                  <CardDescription className="flex items-center gap-1">
-                    <MapPin className="size-3.5 shrink-0" />
-                    <span>{[mosque.address, mosque.city].filter(Boolean).join(' · ')}</span>
-                  </CardDescription>
-                )}
-              </CardHeader>
-              <CardContent className="flex flex-wrap items-center gap-2 pt-0">
-                <Button asChild size="sm">
-                  <Link href={`/manage/mosques/${mosque.id}`}>{t('manage.openDashboard')}</Link>
-                </Button>
-                <Button asChild variant="outline" size="sm">
-                  <Link href={`/mosques/${mosque.slug}`}>
-                    <ExternalLink className="size-3.5" />
-                    <span>{t('manage.viewPublic')}</span>
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
-    </section>
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button asChild size="sm">
+                    <Link href={`/manage/mosques/${mosque.id}`}>{t('manage.openDashboard')}</Link>
+                  </Button>
+                  <Button asChild size="icon-sm" variant="ghost">
+                    <Link href={`/mosques/${mosque.slug}`} aria-label={t('manage.viewPublic')}>
+                      <ArrowSquareOutIcon />
+                    </Link>
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {items.length > 0 && (
+          <Button asChild variant="secondary" className="mt-4 w-full">
+            <Link href="/manage/mosques/new">
+              <PlusIcon />
+              <span>{t('manage.createNew')}</span>
+            </Link>
+          </Button>
+        )}
+      </div>
+    </>
   )
 }

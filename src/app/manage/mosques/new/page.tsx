@@ -1,37 +1,35 @@
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { PlugsIcon } from '@phosphor-icons/react/dist/ssr'
+import { isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
+import { PageHeader } from '@/components/shell/page-header'
+import { EmptyState } from '@/components/social/empty-state'
 import { CreateMosqueForm } from '@/features/mosques/components/create-mosque-form'
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 export default async function NewMosquePage() {
   const t = await getTranslations('mosques')
 
   if (!isSupabaseConfigured()) {
     return (
-      <section className="mx-auto flex w-full max-w-2xl flex-col gap-4 py-8">
-        <Card>
-          <CardHeader className="text-start">
-            <CardTitle>{t('notConfigured.title')}</CardTitle>
-            <CardDescription>{t('notConfigured.description')}</CardDescription>
-          </CardHeader>
-        </Card>
-      </section>
+      <>
+        <PageHeader back="/manage" title={t('create.title')} />
+        <EmptyState icon={PlugsIcon} title={t('notConfigured.title')} body={t('notConfigured.description')} />
+      </>
     )
   }
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   if (!user) {
     redirect('/login?next=/manage/mosques/new')
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-2xl flex-col gap-6 py-4">
-      <CreateMosqueForm />
-    </section>
+    <>
+      <PageHeader back="/manage" title={t('create.title')} />
+      <div className="mx-auto w-full max-w-[630px] px-4 pb-6 pt-1 md:pt-3">
+        <CreateMosqueForm />
+      </div>
+    </>
   )
 }

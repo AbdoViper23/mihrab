@@ -17,5 +17,46 @@
   "newCircle": "Create a circle",
   "circleDetail": "Circle",
   "studentDetail": "Student progress",
-  "joinCircle": "Join circle"
+  "joinCircle": "Join circle",
+  "meScreen": {
+    "title": "Profile",
+    "followingCount": "<b>{count}</b> following",
+    "mosquesYouFollow": "Mosques you follow",
+    "followEmpty": "You don't follow any mosques yet",
+    "followEmptyBody": "Follow a mosque to see its lessons, recordings and news in your feed.",
+    "findMosques": "Find mosques",
+    "myCircles": "My circles",
+    "seeAll": "See all",
+    "circlesEmpty": "No circles yet",
+    "circlesEmptyBody": "Start a circle with friends or join your children's Quran class.",
+    "childIn": "{role} · {circle}",
+    "roles": {
+      "owner": "Owner",
+      "teacher": "Teacher",
+      "parent": "Parent",
+      "student": "Student",
+      "member": "Member",
+      "admin": "Admin"
+    },
+    "unreadMessages": "{count, plural, one {# new message} other {# new messages}}",
+    "saved": "Saved",
+    "savedHint": "Only on this device",
+    "savedEmpty": "Nothing saved yet",
+    "savedEmptyBody": "Tap the bookmark on a recording, lesson or post to keep it here.",
+    "kinds": {
+      "recording": "Recording",
+      "lesson": "Lesson",
+      "event": "Event",
+      "announcement": "Announcement"
+    },
+    "manage": "Mosques you manage",
+    "addMosque": "Add a mosque",
+    "addMosqueHint": "Register your mosque to post lessons and news",
+    "settings": "Settings",
+    "language": "Language",
+    "languageName": "English",
+    "signOut": "Sign out",
+    "loadError": "Some of your profile couldn't load. Please try again.",
+    "forMosques": "For mosque teams"
+  }
 }

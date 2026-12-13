@@ -51,6 +51,18 @@ export interface MosqueMapProps {
   renderPopup?: (id: string) => ReactNode;
   onMoveEnd?: (bounds: MosqueMapBounds) => void;
   className?: string;
+  /**
+   * Controlled selection (e.g. a bottom sheet outside the map). Leave undefined to let the
+   * map track the clicked marker itself.
+   */
+  selectedId?: string | null;
+  /** Zoom buttons (top-right). Default true. */
+  showNavigation?: boolean;
+  /**
+   * Bump to fly to `center`/`zoom` again even when they haven't changed (e.g. tapping
+   * the same city twice after panning away).
+   */
+  recenterKey?: number;
 }
 
 // The bundled MapLibre can't find its worker (webpack turns import.meta.url into
@@ -80,27 +92,38 @@ export function MosqueMap({
   renderPopup,
   onMoveEnd,
   className,
+  selectedId: controlledSelectedId,
+  showNavigation = true,
+  recenterKey = 0,
 }: MosqueMapProps) {
   const mapRef = useRef<MapRef | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const lastCenteredRef = useRef<{ lat: number; lng: number; zoom: number }>({
+  const [internalSelectedId, setSelectedId] = useState<string | null>(null);
+  const selectedId =
+    controlledSelectedId !== undefined ? controlledSelectedId : internalSelectedId;
+  const lastCenteredRef = useRef<{ lat: number; lng: number; zoom: number; key: number }>({
     lat: center.lat,
     lng: center.lng,
     zoom,
+    key: recenterKey,
   });
 
   useEffect(() => {
     const prev = lastCenteredRef.current;
-    if (prev.lat === center.lat && prev.lng === center.lng && prev.zoom === zoom) {
+    if (
+      prev.lat === center.lat &&
+      prev.lng === center.lng &&
+      prev.zoom === zoom &&
+      prev.key === recenterKey
+    ) {
       return;
     }
-    lastCenteredRef.current = { lat: center.lat, lng: center.lng, zoom };
+    lastCenteredRef.current = { lat: center.lat, lng: center.lng, zoom, key: recenterKey };
     mapRef.current?.flyTo({
       center: [center.lng, center.lat],
       zoom,
       duration: 900,
     });
-  }, [center.lat, center.lng, zoom]);
+  }, [center.lat, center.lng, zoom, recenterKey]);
 
   const selectedMarker =
     selectedId !== null
@@ -153,7 +176,7 @@ export function MosqueMap({
         onMoveEnd={handleMoveEnd}
         style={{ width: '100%', height: '100%' }}
       >
-        <NavigationControl position="top-right" />
+        {showNavigation ? <NavigationControl position="top-right" /> : null}
         <AttributionControl compact={false} position="bottom-right" />
 
         {markers.map((marker) => {

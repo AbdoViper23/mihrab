@@ -22,6 +22,7 @@ const eslintConfig = [
       'attached_assets/**',
       'next-env.d.ts',
       'public/vendor/**',
+      '.claude/**',
     ],
   },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),

@@ -5,11 +5,10 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { useTranslations } from 'next-intl'
-import { AlertCircle, ShieldCheck } from 'lucide-react'
+import { ShieldCheckIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { claimMosqueAction } from '@/features/mosques/actions'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -53,33 +52,33 @@ export function ClaimMosqueForm({ mosqueId, mosqueName, mosqueSlug }: ClaimMosqu
 
   if (alreadyClaimed) {
     return (
-      <Card className="border-amber-300/70">
-        <CardHeader className="text-start">
-          <div className="flex items-center gap-2 text-amber-700">
-            <AlertCircle className="size-5 shrink-0" />
-            <CardTitle className="text-lg">{t('claim.alreadyClaimedTitle')}</CardTitle>
+      <section className="border-b border-line last:border-b-0">
+        <div className="flex flex-col gap-1 py-4 text-start">
+          <div className="flex items-center gap-2 text-ink">
+            <WarningCircleIcon className="size-5 shrink-0" />
+            <h3 className="text-heading font-semibold leading-snug text-ink">{t('claim.alreadyClaimedTitle')}</h3>
           </div>
-          <CardDescription>{t('claim.alreadyClaimedDescription')}</CardDescription>
-        </CardHeader>
-        <CardContent>
+          <p className="text-small text-ink-2">{t('claim.alreadyClaimedDescription')}</p>
+        </div>
+        <div className="pb-5">
           <Button asChild variant="outline">
             <Link href={`/mosques/${mosqueSlug}`}>{t('claim.backToMosque')}</Link>
           </Button>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     )
   }
 
   return (
-    <Card>
-      <CardHeader className="text-start">
-        <div className="flex items-center gap-2 text-primary">
-          <ShieldCheck className="size-5 shrink-0" />
-          <CardTitle className="text-xl">{t('claim.title', { name: mosqueName })}</CardTitle>
-        </div>
-        <CardDescription>{t('claim.subtitle')}</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <section className="border-b border-line last:border-b-0">
+      <div className="flex flex-col gap-1 py-4 text-start">
+        <h2 className="sr-only">{t('claim.title', { name: mosqueName })}</h2>
+        <p className="flex items-start gap-2 text-small text-ink-2">
+          <ShieldCheckIcon aria-hidden="true" className="mt-0.5 size-[18px] shrink-0 text-ink" />
+          <span>{t('claim.subtitle')}</span>
+        </p>
+      </div>
+      <div className="pb-5">
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="claim-message">{t('claim.messageLabel')}</Label>
@@ -100,7 +99,7 @@ export function ClaimMosqueForm({ mosqueId, mosqueName, mosqueSlug }: ClaimMosqu
             </Button>
           </div>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   )
 }

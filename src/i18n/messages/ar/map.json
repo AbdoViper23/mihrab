@@ -1,7 +1,15 @@
 {
   "title": "خريطة المساجد",
-  "subtitle": "استكشف المساجد والدروس القادمة بالقرب منك.",
+  "search": {
+    "placeholder": "ابحث عن مسجد على الخريطة",
+    "label": "البحث عن المساجد",
+    "clear": "مسح البحث",
+    "noMatches": "لا يوجد مسجد بهذا الاسم في هذه المنطقة",
+    "lessons": "ابحث عن دروس «{query}»"
+  },
   "controls": {
+    "back": "رجوع",
+    "cities": "انتقل إلى مدينة",
     "locateMe": "موقعي",
     "locating": "جاري تحديد الموقع…",
     "loadingMosques": "جاري تحميل المساجد…",
@@ -10,21 +18,20 @@
     "cityToronto": "تورونتو",
     "cityLondon": "لندن"
   },
-  "legend": {
-    "claimed": "مسجد نشط",
-    "unclaimed": "غير مُوثّق — هل هذا مسجدك؟"
-  },
-  "popup": {
+  "sheet": {
     "status": {
       "verified": "موثّق",
       "claimed": "مُدار",
       "unclaimed": "غير مُوثّق"
     },
+    "unclaimedHint": "غير موجود على محراب بعد — هل هذا مسجدك؟",
     "nextLessons": "الدروس القادمة",
     "loadingLessons": "جاري تحميل الدروس…",
     "noLessons": "لا توجد دروس قادمة مضافة بعد.",
     "viewMosque": "عرض المسجد",
-    "claimMosque": "توثيق هذا المسجد"
+    "claimMosque": "توثيق هذا المسجد",
+    "directions": "الاتجاهات",
+    "close": "إغلاق"
   },
   "notices": {
     "locationDenied": "تعذّر الوصول إلى موقعك — تم التمركز على القاهرة.",

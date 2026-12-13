@@ -1,23 +1,22 @@
 import Link from 'next/link'
-import { getLocale, getTranslations } from 'next-intl/server'
+import { getTranslations } from 'next-intl/server'
 import {
-  BookOpen,
-  Calendar,
-  ExternalLink,
-  FileText,
-  Link2,
-  MapPin,
-  PlayCircle,
-  User,
-} from 'lucide-react'
+  ArrowSquareOutIcon,
+  FileTextIcon,
+  FilmStripIcon,
+  LinkSimpleIcon,
+  PlayIcon,
+  PlugsIcon,
+} from '@phosphor-icons/react/dist/ssr'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import { listLibraryMosques, searchLibrary, type LessonTopic } from '@/core/library'
 import { LESSON_TOPICS } from '@/core/schemas/lessons'
 import { isUuid } from '@/core/mosques'
-import { LibraryFilters } from '@/features/library/components/library-filters'
-import { Badge } from '@/components/ui/badge'
+import { PageHeader } from '@/components/shell/page-header'
+import { EmptyState } from '@/components/social/empty-state'
+import { MediaThumb } from '@/components/social/media-thumb'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { LibraryFilters } from '@/features/library/components/library-filters'
 
 interface LibraryPageProps {
   searchParams: Promise<{
@@ -33,10 +32,11 @@ function isLessonTopic(value: string | undefined): value is LessonTopic {
 }
 
 export default async function LibraryPage({ searchParams }: LibraryPageProps) {
-  const params = await searchParams
-  const locale = await getLocale()
-  const t = await getTranslations('library')
-  const tLessons = await getTranslations('lessons')
+  const [params, t, tLessons] = await Promise.all([
+    searchParams,
+    getTranslations('library'),
+    getTranslations('lessons'),
+  ])
 
   const q = params.q?.trim() ?? ''
   const topic = isLessonTopic(params.topic) ? params.topic : undefined
@@ -45,14 +45,10 @@ export default async function LibraryPage({ searchParams }: LibraryPageProps) {
 
   if (!isSupabaseConfigured()) {
     return (
-      <section className="mx-auto flex w-full max-w-4xl flex-col gap-4 py-8">
-        <Card>
-          <CardHeader className="text-start">
-            <CardTitle>{t('notConfigured.title')}</CardTitle>
-            <CardDescription>{t('notConfigured.description')}</CardDescription>
-          </CardHeader>
-        </Card>
-      </section>
+      <>
+        <PageHeader back title={t('title')} />
+        <EmptyState icon={PlugsIcon} title={t('notConfigured.title')} body={t('notConfigured.description')} />
+      </>
     )
   }
 
@@ -62,122 +58,128 @@ export default async function LibraryPage({ searchParams }: LibraryPageProps) {
     listLibraryMosques(supabase),
   ])
 
+  const recordings = items.filter((item) => item.kind === 'recording')
+  const others = items.filter((item) => item.kind !== 'recording' && item.public_url)
+  const filtered = Boolean(q || topic || mosqueId || teacher)
+
   return (
-    <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 py-4">
-      <div className="flex flex-col gap-1 text-start">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          {t('title')}
-        </h1>
-        <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
-      </div>
+    <>
+      <PageHeader back title={t('title')} />
+      <div className="mx-auto w-full max-w-[935px] pt-3 md:pt-5">
+        <p className="px-4 pb-3 text-small text-ink-2">{t('subtitle')}</p>
 
-      <LibraryFilters
-        mosques={mosques}
-        initialQ={q}
-        initialTopic={topic ?? ''}
-        initialMosqueId={mosqueId ?? ''}
-        initialTeacher={teacher}
-      />
+        <LibraryFilters
+          // Remount when the URL changes so the inputs show the applied filters.
+          key={`${q}|${topic ?? ''}|${mosqueId ?? ''}|${teacher}`}
+          mosques={mosques}
+          initialQ={q}
+          initialTopic={topic ?? ''}
+          initialMosqueId={mosqueId ?? ''}
+          initialTeacher={teacher}
+        />
 
-      {items.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col gap-1 py-10 text-start">
-            <p className="font-medium text-foreground">{t('empty')}</p>
-            <p className="text-sm text-muted-foreground">{t('emptyHint')}</p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {items.map((item) => {
-            const Icon =
-              item.kind === 'recording'
-                ? PlayCircle
-                : item.kind === 'file'
-                  ? FileText
-                  : Link2
-            const actionLabel =
-              item.kind === 'recording'
-                ? t('actions.play')
-                : item.kind === 'file'
-                  ? t('actions.openFile')
-                  : t('actions.openLink')
-
-            const formattedDate = new Intl.DateTimeFormat(locale, {
-              dateStyle: 'medium',
-            }).format(new Date(item.created_at))
-
-            return (
-              <Card key={item.id}>
-                <CardHeader className="gap-3 pb-3 text-start">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant="default">{tLessons(`topics.${item.topic}`)}</Badge>
-                        <Badge variant="secondary">{tLessons(`resources.${item.kind}`)}</Badge>
-                        {item.provider && (
-                          <Badge variant="outline">
-                            {tLessons(`resources.providers.${item.provider}`)}
-                          </Badge>
-                        )}
-                      </div>
-
-                      <CardTitle className="flex items-center gap-2 text-base">
-                        <Icon className="size-4 shrink-0 text-primary" />
-                        <span>{item.title}</span>
-                      </CardTitle>
-
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                        <Link
-                          href={`/lessons/${item.series_id}`}
-                          className="inline-flex items-center gap-1 font-medium text-foreground hover:text-primary hover:underline"
-                        >
-                          <BookOpen className="size-3.5 text-primary" />
-                          <span>{item.series_title}</span>
-                        </Link>
-                        {item.teacher_name && (
-                          <span className="inline-flex items-center gap-1">
-                            <User className="size-3.5" />
-                            <span>{item.teacher_name}</span>
+        {items.length === 0 ? (
+          <EmptyState
+            icon={FilmStripIcon}
+            title={t('empty')}
+            body={t('emptyHint')}
+            action={
+              <Button asChild variant="secondary">
+                <Link href={filtered ? '/library' : '/explore'}>
+                  {filtered ? t('filters.clear') : t('explore')}
+                </Link>
+              </Button>
+            }
+          />
+        ) : (
+          <>
+            {recordings.length > 0 && (
+              <section aria-labelledby="lib-recordings" className="pt-4">
+                <div className="flex items-baseline justify-between px-4 pb-3">
+                  <h2 id="lib-recordings" className="text-heading font-semibold text-ink">
+                    {t('recordings')}
+                  </h2>
+                  <span className="text-small text-ink-2">{t('count', { count: recordings.length })}</span>
+                </div>
+                <ul className="grid grid-cols-2 gap-x-3 gap-y-5 px-4 md:grid-cols-4 md:gap-x-4">
+                  {recordings.map((item) => (
+                    <li key={item.id} className="min-w-0">
+                      <Link href={`/lessons/${item.series_id}?r=${item.id}`} className="group block">
+                        <span className="relative block overflow-hidden rounded-[8px]">
+                          <MediaThumb
+                            url={item.public_url}
+                            alt=""
+                            sizes="(min-width: 768px) 220px, 50vw"
+                            className="transition-transform duration-300 group-hover:scale-[1.03]"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-0 m-auto grid size-9 place-items-center rounded-full bg-[rgb(16_22_36/0.42)] text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.28)] backdrop-blur-md"
+                          >
+                            <PlayIcon weight="fill" className="size-4" />
                           </span>
-                        )}
-                        <Link
-                          href={`/mosques/${item.mosque_slug}`}
-                          className="inline-flex items-center gap-1 text-primary hover:underline"
-                        >
-                          <MapPin className="size-3.5" />
-                          <span>{item.mosque_name}</span>
-                        </Link>
-                        <span className="inline-flex items-center gap-1">
-                          <Calendar className="size-3.5" />
-                          <span>{formattedDate}</span>
                         </span>
-                      </div>
-                    </div>
+                        <p className="mt-2 text-meta text-ink-2">{tLessons(`topics.${item.topic}`)}</p>
+                        <h3 className="mt-0.5 line-clamp-2 text-name font-semibold leading-snug text-ink group-hover:underline group-hover:underline-offset-2 rtl:leading-normal">
+                          <bdi>{item.title}</bdi>
+                        </h3>
+                        <p className="mt-0.5 truncate text-meta text-ink-2">
+                          <bdi>{item.mosque_name}</bdi>
+                        </p>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      {item.public_url && (
-                        <Button asChild size="sm">
+            {others.length > 0 && (
+              <section aria-labelledby="lib-files" className="pt-7">
+                <h2 id="lib-files" className="px-4 pb-1 text-heading font-semibold text-ink">
+                  {t('filesAndLinks')}
+                </h2>
+                <ul className="px-4">
+                  {others.map((item) => {
+                    const Icon = item.kind === 'file' ? FileTextIcon : LinkSimpleIcon
+                    return (
+                      <li key={item.id} className="flex items-center gap-3 border-b border-line py-3 last:border-b-0">
+                        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-[8px] bg-fill text-ink">
+                          <Icon className="size-[22px]" />
+                        </span>
+                        <span className="min-w-0 flex-1">
                           <a
-                            href={item.public_url}
+                            href={item.public_url ?? undefined}
                             target="_blank"
                             rel="noopener noreferrer"
+                            className="block truncate text-name font-semibold text-ink hover:underline"
                           >
-                            <ExternalLink className="size-3.5" />
-                            <span>{actionLabel}</span>
+                            <bdi>{item.title}</bdi>
                           </a>
-                        </Button>
-                      )}
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={`/lessons/${item.series_id}`}>{t('actions.viewSeries')}</Link>
-                      </Button>
-                    </div>
-                  </div>
-                </CardHeader>
-              </Card>
-            )
-          })}
-        </div>
-      )}
-    </section>
+                          <Link
+                            href={`/lessons/${item.series_id}`}
+                            className="block truncate text-meta text-ink-2 hover:text-ink"
+                          >
+                            <bdi>{item.series_title}</bdi> · <bdi>{item.mosque_name}</bdi>
+                          </Link>
+                        </span>
+                        <a
+                          href={item.public_url ?? undefined}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={item.kind === 'file' ? t('actions.openFile') : t('actions.openLink')}
+                          className="grid size-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-black/5 hover:text-ink"
+                        >
+                          <ArrowSquareOutIcon className="size-5" />
+                        </a>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </>
   )
 }

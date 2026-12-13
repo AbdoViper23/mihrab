@@ -4,13 +4,12 @@ import { useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { useTranslations } from 'next-intl'
-import { Shield, Trash2, UserPlus } from 'lucide-react'
+import { ShieldIcon, TrashIcon, UserPlusIcon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import type { MosqueAdminMember } from '@/core/mosques'
 import { addMosqueAdminAction, removeMosqueAdminAction } from '@/features/mosques/actions'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
@@ -65,15 +64,15 @@ export function MosqueAdminsPanel({ mosqueId, admins, isOwner }: MosqueAdminsPan
 
   return (
     <div className="flex flex-col gap-4">
-      <Card>
-        <CardHeader className="text-start">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Shield className="size-5 text-primary" />
+      <section className="border-b border-line last:border-b-0">
+        <div className="flex flex-col gap-1 py-4 text-start">
+          <h3 className="text-heading font-semibold leading-snug text-ink flex items-center gap-2">
+            <ShieldIcon className="size-5 text-primary" />
             <span>{t('manage.admins.title')}</span>
-          </CardTitle>
-          <CardDescription>{t('manage.admins.description')}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2">
+          </h3>
+          <p className="text-small text-ink-2">{t('manage.admins.description')}</p>
+        </div>
+        <div className="pb-5 flex flex-col gap-2">
           {admins.map((member) => (
             <div
               key={member.user_id}
@@ -94,25 +93,25 @@ export function MosqueAdminsPanel({ mosqueId, admins, isOwner }: MosqueAdminsPan
                   onClick={() => onRemove(member.user_id)}
                   className="text-destructive hover:text-destructive"
                 >
-                  <Trash2 className="size-4" />
+                  <TrashIcon className="size-4" />
                   <span>{t('manage.admins.removeButton')}</span>
                 </Button>
               )}
             </div>
           ))}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {isOwner ? (
-        <Card>
-          <CardHeader className="text-start">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <UserPlus className="size-4 text-primary" />
+        <section className="border-b border-line last:border-b-0">
+          <div className="flex flex-col gap-1 py-4 text-start">
+            <h3 className="text-heading font-semibold leading-snug text-ink flex items-center gap-2">
+              <UserPlusIcon className="size-4 text-primary" />
               <span>{t('manage.admins.addTitle')}</span>
-            </CardTitle>
-            <CardDescription>{t('manage.admins.addDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent>
+            </h3>
+            <p className="text-small text-ink-2">{t('manage.admins.addDescription')}</p>
+          </div>
+          <div className="pb-5">
             <form
               onSubmit={handleSubmit(onAdd)}
               className="flex flex-col gap-3 sm:flex-row sm:items-end"
@@ -130,8 +129,8 @@ export function MosqueAdminsPanel({ mosqueId, admins, isOwner }: MosqueAdminsPan
                 {isPending ? t('manage.admins.adding') : t('manage.admins.addButton')}
               </Button>
             </form>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       ) : (
         <p className="text-sm text-muted-foreground">{t('manage.admins.ownerOnly')}</p>
       )}

@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import type { DB } from '@/core/client'
@@ -40,3 +41,34 @@ export async function createClient(): Promise<DB> {
     },
   }) as unknown as DB
 }
+
+export interface SessionUser {
+  id: string
+  email: string
+  user_metadata: Record<string, unknown>
+}
+
+/**
+ * The signed-in user for rendering, read from the session JWT.
+ *
+ * getClaims() verifies the token's signature locally (ES256 key, cached), so this
+ * costs no request to Supabase Auth — unlike getUser(), which did one per page.
+ * Wrapped in React cache() so layout, page and metadata share one lookup per request.
+ * Server Actions that write data keep using getUser() for a server-side check.
+ */
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
+  if (!isSupabaseConfigured()) return null
+  try {
+    const supabase = await createClient()
+    const { data, error } = await supabase.auth.getClaims()
+    const claims = data?.claims
+    if (error || !claims?.sub) return null
+    return {
+      id: claims.sub,
+      email: typeof claims.email === 'string' ? claims.email : '',
+      user_metadata: (claims.user_metadata as Record<string, unknown> | undefined) ?? {},
+    }
+  } catch {
+    return null
+  }
+})

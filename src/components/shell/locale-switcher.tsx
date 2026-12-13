@@ -30,7 +30,7 @@ export function LocaleSwitcher() {
       disabled={isPending}
       onClick={handleToggle}
       aria-label={t('switchLanguage')}
-      className="h-8 min-w-10 px-2.5 font-semibold text-foreground"
+      className="h-9 min-w-10 px-3 font-semibold"
     >
       {locale === 'en' ? 'ع' : 'EN'}
     </Button>

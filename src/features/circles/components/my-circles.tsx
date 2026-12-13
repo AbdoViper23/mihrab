@@ -1,155 +1,110 @@
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
-import { ChevronRight, MessageSquare, Plus, Users } from 'lucide-react'
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { CaretRightIcon, ChatsCircleIcon, PlusIcon } from '@phosphor-icons/react/dist/ssr'
+import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { getMyCircles } from '@/core/circles'
 import { formatSurahRange } from '@/core/progress'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { CircleAvatar, SectionHeading } from './circle-ui'
+
+const row =
+  'flex min-h-16 items-center gap-3 px-4 py-2 transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
 
 /**
- * Compact circles summary for /me (owned by Track B).
+ * "My circles" section for /me (concept-final `screen=me` rows): children first, then
+ * circles you teach, then circles you're in, and a "New circle" row.
  */
 export async function MyCircles() {
   const t = await getTranslations('circles')
-  const locale = await getLocale()
 
   if (!isSupabaseConfigured()) {
     return (
-      <Card>
-        <CardHeader className="text-start">
-          <CardTitle>{t('myCirclesTitle')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">{t('notConfigured.description')}</p>
-        </CardContent>
-      </Card>
+      <section>
+        <SectionHeading>{t('myCirclesTitle')}</SectionHeading>
+        <p className="px-4 text-start text-small text-ink-2">{t('notConfigured.description')}</p>
+      </section>
     )
   }
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
+  const user = await getSessionUser()
   if (!user) {
     return null
   }
 
+  const [supabase, locale] = await Promise.all([createClient(), getLocale()])
   const { teaching, children, member } = await getMyCircles(supabase, user.id)
   const isEmpty = teaching.length === 0 && children.length === 0 && member.length === 0
+  const chevron = <CaretRightIcon aria-hidden="true" className="size-5 shrink-0 text-ink-2 rtl:-scale-x-100" />
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-2 text-start">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Users className="size-4 text-primary" />
-          <span>{t('myCirclesTitle')}</span>
-        </CardTitle>
-        <div className="flex items-center gap-1.5">
-          <Button asChild variant="ghost" size="sm" className="h-8 px-2 text-xs">
-            <Link href="/circles">{t('viewAll')}</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm" className="h-8 px-2.5 text-xs">
-            <Link href="/circles/new">
-              <Plus className="size-3.5" />
-              <span>{t('createCircle')}</span>
+    <section aria-labelledby="me-circles">
+      <SectionHeading
+        id="me-circles"
+        aside={
+          !isEmpty && (
+            <Link href="/circles" className="text-small font-medium text-ink hover:underline">
+              {t('viewAll')}
             </Link>
-          </Button>
-        </div>
-      </CardHeader>
+          )
+        }
+      >
+        {t('myCirclesTitle')}
+      </SectionHeading>
 
-      <CardContent className="flex flex-col gap-3">
-        {isEmpty ? (
-          <p className="text-start text-sm text-muted-foreground">{t('stubEmpty')}</p>
-        ) : (
-          <ul className="flex flex-col divide-y">
-            {children.map((child) => (
-              <li key={`child-${child.studentId}`} className="py-2.5 first:pt-0 last:pb-0">
-                <Link
-                  href={`/circles/${child.circleId}/students/${child.studentId}`}
-                  className="group flex items-center justify-between gap-2 text-start"
-                >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="truncate text-sm font-medium text-foreground group-hover:text-primary">
-                        {child.studentName}
-                      </span>
-                      <Badge variant="secondary" className="text-[11px]">
-                        {t('roles.parent')}
-                      </Badge>
-                      {child.unreadMessages > 0 && (
-                        <Badge variant="default" className="gap-1 text-[11px]">
-                          <MessageSquare className="size-3" />
-                          <span>{child.unreadMessages}</span>
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {t('list.childInCircle', { circle: child.circleName })}
-                      {child.lastProgress
-                        ? ` · ${t('list.lastProgress', {
-                            range: formatSurahRange(child.lastProgress, locale),
-                          })}`
-                        : ''}
-                    </p>
-                  </div>
-                  <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:text-primary rtl:rotate-180" />
-                </Link>
-              </li>
-            ))}
+      {isEmpty && <p className="px-4 pb-1 text-start text-small text-ink-2">{t('stubEmpty')}</p>}
 
-            {teaching.map((item) => (
-              <li key={`teach-${item.circle.id}`} className="py-2.5 first:pt-0 last:pb-0">
-                <Link
-                  href={`/circles/${item.circle.id}`}
-                  className="group flex items-center justify-between gap-2 text-start"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="truncate text-sm font-medium text-foreground group-hover:text-primary">
-                        {item.circle.name}
-                      </span>
-                      <Badge variant="default" className="text-[11px]">
-                        {t(`roles.${item.role}`)}
-                      </Badge>
-                    </div>
-                    {item.mosqueName && (
-                      <p className="truncate text-xs text-muted-foreground">{item.mosqueName}</p>
-                    )}
-                  </div>
-                  <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:text-primary rtl:rotate-180" />
-                </Link>
-              </li>
-            ))}
+      <ul>
+        {children.map((child) => (
+          <li key={`child-${child.studentId}`}>
+            <Link href={`/circles/${child.circleId}/students/${child.studentId}`} className={row}>
+              <CircleAvatar name={child.studentName} size={44} ring="fresh" />
+              <span className="min-w-0 flex-1 text-start">
+                <span className="flex items-center gap-1.5">
+                  <span className="truncate text-name font-semibold text-ink">{child.studentName}</span>
+                  {child.unreadMessages > 0 && (
+                    <span className="inline-flex h-5 shrink-0 items-center gap-1 rounded-full bg-gold px-1.5 text-[11px] font-semibold text-ink">
+                      <ChatsCircleIcon weight="fill" aria-hidden="true" className="size-3" />
+                      {child.unreadMessages}
+                      <span className="sr-only">{t('list.unreadMessages', { count: child.unreadMessages })}</span>
+                    </span>
+                  )}
+                </span>
+                <span className="block truncate text-meta text-ink-2">
+                  {child.lastProgress
+                    ? t('list.lastProgress', { range: formatSurahRange(child.lastProgress, locale) })
+                    : t('list.childInCircle', { circle: child.circleName })}
+                </span>
+              </span>
+              {chevron}
+            </Link>
+          </li>
+        ))}
 
-            {member.map((item) => (
-              <li key={`member-${item.circle.id}`} className="py-2.5 first:pt-0 last:pb-0">
-                <Link
-                  href={`/circles/${item.circle.id}`}
-                  className="group flex items-center justify-between gap-2 text-start"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="truncate text-sm font-medium text-foreground group-hover:text-primary">
-                        {item.circle.name}
-                      </span>
-                      <Badge variant="outline" className="text-[11px]">
-                        {t(`roles.${item.role}`)}
-                      </Badge>
-                    </div>
-                    {item.mosqueName && (
-                      <p className="truncate text-xs text-muted-foreground">{item.mosqueName}</p>
-                    )}
-                  </div>
-                  <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:text-primary rtl:rotate-180" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
+        {[...teaching, ...member].map((item) => (
+          <li key={`circle-${item.circle.id}`}>
+            <Link href={`/circles/${item.circle.id}`} className={row}>
+              <CircleAvatar name={item.circle.name} size={44} />
+              <span className="min-w-0 flex-1 text-start">
+                <span className="block truncate text-name font-semibold text-ink">{item.circle.name}</span>
+                <span className="block truncate text-meta text-ink-2">
+                  {t(`roles.${item.role}`)} · {t(`types.${item.circle.type}`)}
+                </span>
+              </span>
+              {chevron}
+            </Link>
+          </li>
+        ))}
+
+        <li>
+          <Link href="/circles/new" className={row}>
+            <span className="grid size-11 shrink-0 place-items-center rounded-full border border-dashed border-seen text-ink">
+              <PlusIcon aria-hidden="true" className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1 text-start text-name font-semibold text-ink">
+              {t('createCircle')}
+            </span>
+          </Link>
+        </li>
+      </ul>
+    </section>
   )
 }

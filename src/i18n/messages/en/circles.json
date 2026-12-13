@@ -1,11 +1,15 @@
 {
   "myCirclesTitle": "My circles",
   "stubEmpty": "You haven't joined or created any circles yet.",
-  "viewAll": "View all",
+  "viewAll": "See all",
   "createCircle": "New circle",
   "types": {
     "learning": "Learning circle",
     "friends": "Friends circle"
+  },
+  "typesShort": {
+    "learning": "Learning",
+    "friends": "Friends"
   },
   "roles": {
     "owner": "Owner",
@@ -14,74 +18,125 @@
     "student": "Student",
     "member": "Member"
   },
+  "features": {
+    "attendance": "Attendance",
+    "progress": "Quran progress",
+    "grades": "Grades",
+    "parentChat": "Teacher ↔ parent chat",
+    "groupChat": "Group chat",
+    "nextUpdate": "Next update"
+  },
   "list": {
-    "title": "My circles",
-    "subtitle": "Manage your learning circles, view your children's progress, and access circles you belong to.",
-    "signInTitle": "Sign in to view your circles",
-    "signInDescription": "Circles are private, invite-only groups for teachers, parents, and friends.",
+    "title": "Circles",
+    "newCircleTitle": "Start a new circle",
+    "newCircleBody": "With your friends, or with your students and their parents.",
+    "signInTitle": "Sign in to see your circles",
+    "signInDescription": "Circles are private, invite-only groups for teachers, parents and friends.",
     "signInButton": "Sign in",
     "emptyTitle": "No circles yet",
-    "emptyDescription": "Create a learning circle for your students or join one using an invite link.",
+    "emptyDescription": "Start a friends circle or a learning circle for your students, or open an invite link someone sent you.",
     "groups": {
-      "teaching": "Teaching",
+      "teaching": "Circles you teach",
       "children": "My children",
-      "member": "Member"
+      "member": "Circles you're in"
     },
     "childInCircle": "In {circle}",
     "openChild": "View progress",
     "lastProgress": "Last: {range}",
     "noProgressYet": "No progress recorded yet",
-    "unreadMessages": "{count, plural, one {1 unread message} other {# unread messages}}"
+    "unreadMessages": "{count, plural, one {1 new message} other {# new messages}}",
+    "openCircle": "Open {name}"
   },
   "new": {
-    "title": "Create a circle",
-    "subtitle": "Start a private, invite-only learning circle or friends circle.",
-    "backToCircles": "Back to circles",
+    "title": "New circle",
+    "step": "Step {step} of 2",
+    "typeQuestion": "Who is this circle for?",
+    "typeHelp": "You can invite people with a link once it's created.",
+    "continue": "Continue",
+    "change": "Change",
+    "detailsTitle": "Details",
+    "friends": {
+      "title": "Friends circle",
+      "tagline": "You and your friends: do good deeds together.",
+      "point1": "Invite friends with one link",
+      "point2": "Everyone in the circle sees each other",
+      "point3": "Group chat (opens in the next update)"
+    },
+    "learning": {
+      "title": "Learning circle",
+      "tagline": "You as the teacher, with your students and their parents.",
+      "point1": "A roster of your students",
+      "point2": "Attendance, Quran progress and grades",
+      "point3": "Private chat with each student's parents"
+    },
     "fields": {
-      "type": "Circle type",
-      "typeLearning": "Learning circle",
-      "typeLearningHint": "For teachers, students, and parents: roster, attendance, Quran progress, and notes.",
-      "typeFriends": "Friends circle",
-      "typeFriendsHint": "A small private group of friends.",
       "name": "Circle name",
-      "namePlaceholder": "e.g., Kids Hifz — Saturdays",
+      "namePlaceholderLearning": "e.g., Kids Hifz — Saturdays",
+      "namePlaceholderFriends": "e.g., Fajr friends",
       "description": "Description (optional)",
-      "descriptionPlaceholder": "Schedule, age group, or goals for this circle",
+      "descriptionPlaceholder": "Schedule, age group or goals",
       "mosque": "Link to my mosque (optional)",
       "mosqueNone": "Standalone (not linked to a mosque)",
-      "listed": "Show on mosque page",
-      "listedHint": "Visitors can see this circle exists on the mosque page, while joining stays invite-only.",
-      "settingsTitle": "Learning features",
-      "attendance": "Attendance",
-      "attendanceHint": "Record present, absent, late, or excused per session.",
-      "progress": "Quran progress",
-      "progressHint": "Track memorization and revision by surah and ayah range.",
-      "grades": "Numeric grades",
-      "gradesHint": "Add an optional score alongside tajweed and fluency ratings.",
-      "parentNotes": "Parent notes & messages",
-      "parentNotesHint": "Share notes and private messages with each child's parent."
+      "listed": "Show on the mosque page",
+      "listedHint": "Visitors see that the circle exists; joining stays invite-only."
+    },
+    "settingsTitleLearning": "What this circle tracks",
+    "settingsTitleFriends": "Settings",
+    "settings": {
+      "attendanceHint": "Mark present, late, absent or excused each session.",
+      "progressHint": "Record memorization and revision by surah and ayah.",
+      "gradesHint": "Give a score out of 100 alongside the tajweed and fluency stars.",
+      "parentChatHint": "Each child's parents can message you privately and see your notes.",
+      "groupChatHint": "Group chat opens in the next update; your choice is saved now."
     },
     "submit": "Create circle",
     "submitting": "Creating…",
     "created": "Circle created."
   },
   "detail": {
-    "backToCircles": "Back to circles",
+    "studentsCount": "{count, plural, one {1 student} other {# students}}",
+    "teachersCount": "{count, plural, one {1 teacher} other {# teachers}}",
+    "membersCount": "{count, plural, one {1 member} other {# members}}",
+    "youAre": "You're a {role}",
     "teachersTitle": "Teachers",
-    "overviewTitle": "Circle overview",
-    "overviewReadOnly": "You are a member of this circle.",
+    "membersTitle": "Members",
     "yourChildrenTitle": "Your children in this circle",
+    "openChildChat": "Progress & chat",
+    "memberNote": "Only the teachers can see the whole roster. You see your own child's progress and messages.",
+    "inviteOnly": "This circle is private. To join, ask its teacher for an invite link.",
     "tabs": {
-      "today": "Today's session",
-      "students": "Students",
-      "invites": "Invites"
+      "today": "Today",
+      "roster": "Roster",
+      "members": "Members",
+      "progress": "Progress",
+      "chat": "Chat",
+      "invite": "Invite"
+    },
+    "groupChat": {
+      "title": "Group chat is coming",
+      "body": "Group chat for friends circles opens in the next update. For now, invite your friends and share the circle link.",
+      "offTitle": "Group chat is off",
+      "offBody": "This circle was created without a group chat."
+    },
+    "progressTab": {
+      "intro": "Open a student to see their full timeline of attendance and progress.",
+      "today": "Today: {status}",
+      "notMarked": "Not marked today",
+      "empty": "No students yet. Add them in the Roster tab."
+    },
+    "chatTab": {
+      "intro": "Each student has a private thread between the teachers and that student's parents.",
+      "parents": "{count, plural, one {1 parent in the chat} other {# parents in the chat}}",
+      "noParent": "No parent yet",
+      "openChat": "Open chat",
+      "empty": "No students yet. Add them in the Roster tab, then invite their parents."
     },
     "session": {
       "title": "Today's session",
-      "subtitle": "Record attendance and Quran progress for {date}.",
+      "subtitle": "Attendance and Quran progress for {date}.",
       "sessionTitleLabel": "Session title (optional)",
       "sessionTitlePlaceholder": "e.g., Week 4 — Surah An-Naba",
-      "noStudents": "Add students in the Students tab first to record a session.",
+      "noStudents": "Add students in the Roster tab first to record a session.",
       "attendance": {
         "present": "Present",
         "late": "Late",
@@ -112,14 +167,17 @@
     },
     "students": {
       "title": "Student roster",
+      "nameLabel": "Student name",
       "addPlaceholder": "Student's name (e.g., Ali)",
-      "addButton": "Add student",
+      "addButton": "Add",
       "adding": "Adding…",
       "added": "Student added.",
-      "empty": "No students on the roster yet. Add your first student above.",
+      "emptyTitle": "No students yet",
+      "empty": "Add your first student above, then invite their parents.",
       "parentLinked": "{count, plural, one {1 parent linked} other {# parents linked}}",
       "noParentYet": "No parent linked",
       "inviteParent": "Invite parent",
+      "more": "More for {name}",
       "rename": "Rename",
       "renameTitle": "Rename student",
       "renameSave": "Save name",
@@ -127,18 +185,17 @@
       "remove": "Remove",
       "removed": "Student removed.",
       "removeConfirm": "Remove {name} from this circle? Their attendance and progress history will also be removed.",
-      "cancel": "Cancel",
-      "viewStudent": "Open page"
+      "cancel": "Cancel"
     },
     "invites": {
-      "title": "Invite links",
-      "subtitle": "Generate private links to invite co-teachers, adult students, or members.",
-      "createTeacher": "Invite co-teacher",
-      "createStudent": "Invite adult student",
-      "createMember": "Invite friend",
-      "creating": "Creating…",
+      "title": "Invite people",
+      "subtitle": "Create a private link and send it on WhatsApp. Parents are invited from each student's row.",
+      "createTeacher": "Co-teacher",
+      "createStudent": "Adult student",
+      "createMember": "Invite friends",
       "created": "Invite link created.",
-      "empty": "No active invites yet.",
+      "listTitle": "Links you've created",
+      "empty": "No invite links yet.",
       "forStudent": "Parent of {student}",
       "used": "Used",
       "expired": "Expired",
@@ -148,15 +205,17 @@
       "revoke": "Revoke",
       "revoked": "Invite revoked.",
       "dialogTitle": "Share invite link",
-      "dialogParentDescription": "Send this one-time link to {student}'s parent. They will only see {student}'s progress and notes.",
+      "dialogParentDescription": "Send this one-time link to {student}'s parent. They will only see {student}'s progress and messages.",
       "dialogGeneralDescription": "Share this link with the person you want to invite to {circle}.",
+      "whatsapp": "Send on WhatsApp",
       "whatsappParentText": "Join {circle} on Mihrab to follow {student}'s Quran progress:",
       "whatsappGeneralText": "You're invited to join {circle} on Mihrab:"
     }
   },
   "join": {
+    "pageTitle": "Invitation",
     "title": "You're invited to join",
-    "asRole": "Role: {role}",
+    "asRole": "as {role}",
     "forChild": "Parent of {student}",
     "signInPrompt": "Sign in or create an account to accept this invite.",
     "signInButton": "Sign in to join",
@@ -170,25 +229,36 @@
     "expiredDescription": "Ask the circle teacher to send you a fresh invite link.",
     "usedTitle": "Invite link already used",
     "usedDescription": "This one-time invite has already been claimed. Ask the teacher for a new link if you still need access.",
-    "goHome": "Go to Discover"
+    "goHome": "Go to Home"
   },
   "studentPage": {
-    "backToCircle": "Back to circle",
     "inCircle": "Student in {circle}",
-    "attendanceSummary": "{present} of {total} sessions present",
+    "present": "Present",
+    "late": "Late",
+    "absent": "Absent",
+    "ofSessions": "{present} of {total}",
     "noAttendanceYet": "No attendance recorded yet",
-    "timelineTitle": "Progress & attendance",
-    "timelineEmpty": "No progress or attendance entries yet.",
-    "tajweedLabel": "Tajweed {stars}",
-    "fluencyLabel": "Fluency {stars}",
+    "tabs": {
+      "timeline": "Timeline",
+      "chat": "Chat"
+    },
+    "timelineEmpty": "No progress or attendance yet",
+    "timelineEmptyBody": "Entries appear here after each session.",
+    "tajweed": "Tajweed",
+    "fluency": "Fluency",
+    "stars": "{count} of 5",
     "gradeLabel": "Grade {grade}",
-    "messagesTitle": "Teacher & parent messages",
-    "messagesEmpty": "No messages yet. Start a conversation below.",
-    "messagePlaceholder": "Write a message or reply…",
+    "chatWith": "Teachers and {student}'s parents",
+    "chatPrivate": "Only the teachers and {student}'s parents can read this chat.",
+    "messagesEmpty": "No messages yet",
+    "messagesEmptyBody": "Say salam and start the conversation.",
+    "messagePlaceholder": "Write a message…",
     "sendMessage": "Send",
     "sendingMessage": "Sending…",
     "messageSent": "Message sent.",
-    "you": "You"
+    "you": "You",
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "notConfigured": {
     "title": "Database connection required",

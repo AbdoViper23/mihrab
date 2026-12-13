@@ -17,5 +17,46 @@
   "newCircle": "إنشاء حلقة",
   "circleDetail": "الحلقة",
   "studentDetail": "تقدم الطالب",
-  "joinCircle": "الانضمام إلى حلقة"
+  "joinCircle": "الانضمام إلى حلقة",
+  "meScreen": {
+    "title": "الملف الشخصي",
+    "followingCount": "تتابع <b>{count}</b>",
+    "mosquesYouFollow": "مساجد تتابعها",
+    "followEmpty": "لا تتابع أي مسجد بعد",
+    "followEmptyBody": "تابع مسجداً لتظهر دروسه وتسجيلاته وأخباره في صفحتك الرئيسية.",
+    "findMosques": "اعثر على مساجد",
+    "myCircles": "حلقاتي",
+    "seeAll": "عرض الكل",
+    "circlesEmpty": "لا توجد حلقات بعد",
+    "circlesEmptyBody": "أنشئ حلقة مع أصدقائك أو انضم إلى حلقة القرآن الخاصة بأبنائك.",
+    "childIn": "{role} · {circle}",
+    "roles": {
+      "owner": "المالك",
+      "teacher": "معلم",
+      "parent": "ولي أمر",
+      "student": "طالب",
+      "member": "عضو",
+      "admin": "مشرف"
+    },
+    "unreadMessages": "{count, plural, one {رسالة جديدة} two {رسالتان جديدتان} few {# رسائل جديدة} many {# رسالة جديدة} other {# رسالة جديدة}}",
+    "saved": "المحفوظات",
+    "savedHint": "على هذا الجهاز فقط",
+    "savedEmpty": "لم تحفظ شيئاً بعد",
+    "savedEmptyBody": "اضغط على علامة الحفظ في أي تسجيل أو درس أو منشور ليظهر هنا.",
+    "kinds": {
+      "recording": "تسجيل",
+      "lesson": "درس",
+      "event": "فعالية",
+      "announcement": "إعلان"
+    },
+    "manage": "مساجد تديرها",
+    "addMosque": "إضافة مسجد",
+    "addMosqueHint": "سجّل مسجدك لتنشر الدروس والأخبار",
+    "settings": "الإعدادات",
+    "language": "اللغة",
+    "languageName": "العربية",
+    "signOut": "تسجيل الخروج",
+    "loadError": "تعذّر تحميل جزء من ملفك. حاول مرة أخرى.",
+    "forMosques": "لفِرق المساجد"
+  }
 }

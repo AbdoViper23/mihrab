@@ -1,40 +1,53 @@
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
-import { listNotifications } from '@/core/notifications'
+import { BellSlashIcon } from '@phosphor-icons/react/dist/ssr'
+import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
+import { listNotifications, type NotificationRow } from '@/core/notifications'
+import {
+  EMPTY_ACTIVITY_CONTEXT,
+  getActivityContext,
+  type ActivityContext,
+} from '@/features/notifications/activity'
 import { NotificationsList } from '@/features/notifications/components/notifications-list'
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { PageHeader } from '@/components/shell/page-header'
+import { EmptyState } from '@/components/social/empty-state'
+
+export async function generateMetadata() {
+  const t = await getTranslations('notifications')
+  return { title: t('activity') }
+}
 
 export default async function NotificationsPage() {
   const t = await getTranslations('notifications')
 
   if (!isSupabaseConfigured()) {
     return (
-      <section className="mx-auto flex w-full max-w-3xl flex-col gap-4 py-8">
-        <Card>
-          <CardHeader className="text-start">
-            <CardTitle>{t('notConfigured.title')}</CardTitle>
-            <CardDescription>{t('notConfigured.description')}</CardDescription>
-          </CardHeader>
-        </Card>
-      </section>
+      <div className="mx-auto w-full max-w-[630px]">
+        <PageHeader title={t('activity')} />
+        <EmptyState
+          icon={BellSlashIcon}
+          title={t('notConfigured.title')}
+          body={t('notConfigured.description')}
+        />
+      </div>
     )
   }
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
+  const user = await getSessionUser()
   if (!user) {
     redirect('/login?next=/notifications')
   }
 
-  const items = await listNotifications(supabase, { limit: 50 })
+  const supabase = await createClient()
+  let items: NotificationRow[] = []
+  let context: ActivityContext = EMPTY_ACTIVITY_CONTEXT
+  let loadFailed = false
+  try {
+    items = await listNotifications(supabase, { limit: 50 })
+    context = await getActivityContext(supabase, items).catch(() => EMPTY_ACTIVITY_CONTEXT)
+  } catch {
+    loadFailed = true
+  }
 
-  return (
-    <section className="mx-auto flex w-full max-w-3xl flex-col gap-6 py-4">
-      <NotificationsList initialItems={items} />
-    </section>
-  )
+  return <NotificationsList initialItems={items} context={context} loadFailed={loadFailed} />
 }

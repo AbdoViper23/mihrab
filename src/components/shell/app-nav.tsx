@@ -1,24 +1,32 @@
 'use client'
 
+import { useTransition, type ReactNode } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { useTranslations } from 'next-intl'
-import { BookOpen, Compass, LogOut, MapPin, Settings, User } from 'lucide-react'
+import { usePathname, useRouter } from 'next/navigation'
+import { useLocale, useTranslations } from 'next-intl'
+import {
+  BellIcon,
+  BooksIcon,
+  GearSixIcon,
+  GlobeSimpleIcon,
+  HouseIcon,
+  MagnifyingGlassIcon,
+  MapTrifoldIcon,
+  SignInIcon,
+  SignOutIcon,
+  UserCircleIcon,
+  UsersThreeIcon,
+} from '@phosphor-icons/react/dist/ssr'
+import type { Icon } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import { logoutAction } from '@/features/auth/actions'
-import { NotificationBell } from '@/features/notifications/components/notification-bell'
-import { BrandSymbol } from './brand-mark'
-import { LocaleSwitcher } from './locale-switcher'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+  UnreadBadge,
+  useUnreadNotifications,
+} from '@/features/notifications/components/notification-bell'
+import { setLocaleAction } from '@/i18n/actions'
+import type { Locale } from '@/i18n/config'
+import { BrandSymbol } from './brand-mark'
 
 export interface ShellUser {
   id: string
@@ -31,169 +39,195 @@ interface AppNavProps {
   initialUnreadCount?: number
 }
 
-const NAV_ITEMS = [
-  { href: '/', key: 'discover' as const, icon: Compass },
-  { href: '/map', key: 'map' as const, icon: MapPin },
-  { href: '/library', key: 'library' as const, icon: BookOpen },
-  { href: '/me', key: 'myStuff' as const, icon: User },
-]
+type NavKey = 'home' | 'explore' | 'map' | 'library' | 'circles' | 'activity' | 'me' | 'manage'
 
 function isActivePath(pathname: string, href: string): boolean {
-  if (href === '/') return pathname === '/'
-  return pathname === href || pathname.startsWith(`${href}/`)
+  const path = href.split('?')[0]
+  if (path === '/') return pathname === '/'
+  return pathname === path || pathname.startsWith(`${path}/`)
 }
 
 function initialsFrom(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
   if (parts.length === 0) return 'M'
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+  if (parts.length === 1) return Array.from(parts[0]).slice(0, 2).join('').toUpperCase()
+  return `${Array.from(parts[0])[0]}${Array.from(parts[1])[0]}`.toUpperCase()
 }
 
+/** The signed-in user's monogram; navy ring when the Me tab is active (concept `.tab .av`). */
+function MeAvatar({ user, active, size }: { user: ShellUser; active: boolean; size: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'grid shrink-0 select-none place-items-center rounded-full bg-tint font-semibold leading-none text-ink transition-shadow',
+        active && 'shadow-[0_0_0_1.5px_var(--background),0_0_0_3px_var(--ink)]',
+      )}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}
+    >
+      {initialsFrom(user.displayName)}
+    </span>
+  )
+}
+
+/**
+ * App navigation.
+ * - Mobile: fixed bottom tab bar, icons only (Home, Explore, Activity, Me), 50px + safe area.
+ * - Desktop (md+): fixed start sidebar, 72px icon rail on md, 244px with labels on lg+.
+ * One realtime subscription feeds the Activity badge in both.
+ */
 export function AppNav({ user, initialUnreadCount = 0 }: AppNavProps) {
   const pathname = usePathname()
   const t = useTranslations('common')
+  const unread = useUnreadNotifications(user?.id ?? null, initialUnreadCount)
+  const meHref = user ? '/me' : '/login?next=%2Fme'
+
+  const sidebarItems: Array<{ key: NavKey; href: string; icon: Icon }> = [
+    { key: 'home', href: '/', icon: HouseIcon },
+    { key: 'explore', href: '/explore', icon: MagnifyingGlassIcon },
+    { key: 'map', href: '/map', icon: MapTrifoldIcon },
+    { key: 'library', href: '/library', icon: BooksIcon },
+    { key: 'circles', href: '/circles', icon: UsersThreeIcon },
+    { key: 'activity', href: '/notifications', icon: BellIcon },
+    { key: 'me', href: meHref, icon: UserCircleIcon },
+    ...(user ? [{ key: 'manage' as const, href: '/manage', icon: GearSixIcon }] : []),
+  ]
+
+  const tabItems = sidebarItems.filter((item) =>
+    (['home', 'explore', 'activity', 'me'] as NavKey[]).includes(item.key),
+  )
+
+  function renderIcon(key: NavKey, IconComponent: Icon, active: boolean, size: number): ReactNode {
+    if (key === 'me' && user) return <MeAvatar user={user} active={active} size={size} />
+    return (
+      <span className="relative grid place-items-center">
+        <IconComponent
+          weight={active ? 'fill' : 'regular'}
+          style={{ width: size, height: size }}
+        />
+        {key === 'activity' && <UnreadBadge count={unread} />}
+      </span>
+    )
+  }
 
   return (
     <>
-      <header className="on-navy sticky top-0 z-40 border-b border-white/10 bg-brand-navy">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-          {/* Brand + desktop nav */}
-          <div className="flex items-center gap-6">
-            <Link
-              href="/"
-              className="flex items-center gap-2.5 rounded-lg text-xl font-semibold tracking-tight text-brand-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <BrandSymbol tone="ivory" className="size-8" />
-              <span>{t('appName')}</span>
-            </Link>
-
-            <nav aria-label={t('appName')} className="hidden items-center gap-1 md:flex">
-              {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
-                const active = isActivePath(pathname, href)
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'relative inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                      active
-                        ? 'text-brand-ivory'
-                        : 'text-brand-ivory/65 hover:bg-white/5 hover:text-brand-ivory',
-                    )}
-                  >
-                    <Icon className="size-4" />
-                    <span>{t(`nav.${key}`)}</span>
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute -bottom-[9px] start-1/2 size-1.5 -translate-x-1/2 rounded-full bg-brand-gold rtl:translate-x-1/2"
-                      />
-                    )}
-                  </Link>
-                )
-              })}
-            </nav>
-          </div>
-
-          {/* Actions: locale switch, notifications bell, auth/avatar */}
-          <div className="flex items-center gap-1.5">
-            <LocaleSwitcher />
-
-            <NotificationBell
-              userId={user?.id ?? null}
-              initialUnreadCount={initialUnreadCount}
-            />
-
-            {user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t('nav.accountMenu')}
-                    className="rounded-full"
-                  >
-                    <Avatar className="size-8 ring-1 ring-white/20">
-                      <AvatarFallback className="bg-brand-gold text-xs font-semibold text-brand-navy">{initialsFrom(user.displayName)}</AvatarFallback>
-                    </Avatar>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-52">
-                  <DropdownMenuLabel className="flex flex-col gap-0.5 text-start">
-                    <span className="truncate text-sm font-medium text-foreground">
-                      {user.displayName}
-                    </span>
-                    <span className="truncate text-xs font-normal text-muted-foreground">
-                      {user.email}
-                    </span>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/me">
-                      <User className="size-4" />
-                      <span>{t('nav.myStuff')}</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/manage">
-                      <Settings className="size-4" />
-                      <span>{t('nav.manageMosques')}</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onSelect={() => {
-                      void logoutAction()
-                    }}
-                    className="text-destructive focus:text-destructive"
-                  >
-                    <LogOut className="size-4" />
-                    <span>{t('nav.signOut')}</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <Button asChild size="sm" variant="gold">
-                <Link href="/login">{t('nav.signIn')}</Link>
-              </Button>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile bottom tab bar */}
-      <nav
-        aria-label={t('appName')}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-[8px] bg-ink px-3 py-2 text-small font-semibold text-white focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
       >
-        <div className="grid h-16 grid-cols-4">
-          {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
+        {t('nav.skipToContent')}
+      </a>
+
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 start-0 z-40 hidden w-[72px] flex-col border-e border-line bg-background px-3 pb-5 pt-6 md:flex lg:w-[244px]">
+        <Link
+          href="/"
+          aria-label={t('appName')}
+          className="mb-6 flex h-12 items-center gap-2 rounded-[8px] px-2.5 text-ink focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          <BrandSymbol className="size-7" />
+          <span className="hidden text-[21px] font-semibold tracking-[-0.02em] lg:inline [html[lang=ar]_&]:text-[22px] [html[lang=ar]_&]:tracking-normal">
+            {t('appName')}
+          </span>
+        </Link>
+
+        <nav aria-label={t('nav.mainNav')} className="flex flex-col gap-1">
+          {sidebarItems.map(({ key, href, icon }) => {
             const active = isActivePath(pathname, href)
             return (
               <Link
-                key={href}
+                key={key}
                 href={href}
+                title={t(`nav.${key}`)}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'relative flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors',
-                  active ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
+                  'flex h-12 items-center gap-4 rounded-[8px] px-2.5 text-heading text-ink transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
+                  active ? 'font-semibold' : 'font-normal',
                 )}
               >
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-1.5 size-1.5 rounded-full bg-brand-gold"
-                  />
-                )}
-                <Icon className={cn('size-5', active && 'stroke-[2.25]')} />
-                <span className="truncate max-w-full px-1">{t(`nav.${key}`)}</span>
+                {renderIcon(key, icon, active, 26)}
+                <span className="sr-only lg:not-sr-only lg:truncate">{t(`nav.${key}`)}</span>
               </Link>
             )
           })}
+        </nav>
+
+        <div className="mt-auto flex flex-col gap-1">
+          <SidebarLocaleSwitch />
+          {user ? (
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                title={t('nav.signOut')}
+                className="flex h-12 w-full items-center gap-4 rounded-[8px] px-2.5 text-heading text-ink transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                <SignOutIcon className="size-[26px] shrink-0 rtl:-scale-x-100" />
+                <span className="sr-only lg:not-sr-only lg:truncate">{t('nav.signOut')}</span>
+              </button>
+            </form>
+          ) : (
+            <Link
+              href="/login"
+              title={t('nav.signIn')}
+              className="flex h-12 items-center gap-4 rounded-[8px] px-2.5 text-heading font-semibold text-ink transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <SignInIcon className="size-[26px] shrink-0 rtl:-scale-x-100" />
+              <span className="sr-only lg:not-sr-only lg:truncate">{t('nav.signIn')}</span>
+            </Link>
+          )}
         </div>
+      </aside>
+
+      {/* Mobile bottom tab bar */}
+      <nav
+        aria-label={t('nav.mainNav')}
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        {tabItems.map(({ key, href, icon }) => {
+          const active = isActivePath(pathname, href)
+          return (
+            <Link
+              key={key}
+              href={href}
+              aria-label={t(`nav.${key}`)}
+              aria-current={active ? 'page' : undefined}
+              className="grid h-[var(--tabbar-h)] place-items-center text-ink focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring"
+            >
+              {renderIcon(key, icon, active, 26)}
+            </Link>
+          )
+        })}
       </nav>
     </>
+  )
+}
+
+/** Language toggle row for the sidebar (the target language's own name, e.g. "العربية"). */
+function SidebarLocaleSwitch() {
+  const locale = useLocale() as Locale
+  const t = useTranslations('common.nav')
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
+  const next: Locale = locale === 'en' ? 'ar' : 'en'
+
+  return (
+    <button
+      type="button"
+      disabled={isPending}
+      title={t('switchLanguage')}
+      onClick={() =>
+        startTransition(async () => {
+          await setLocaleAction(next)
+          router.refresh()
+        })
+      }
+      className="flex h-12 w-full items-center gap-4 rounded-[8px] px-2.5 text-heading text-ink transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60"
+    >
+      <GlobeSimpleIcon className="size-[26px] shrink-0" />
+      <span lang={next} className="sr-only lg:not-sr-only lg:truncate">
+        {t('language')}
+      </span>
+    </button>
   )
 }

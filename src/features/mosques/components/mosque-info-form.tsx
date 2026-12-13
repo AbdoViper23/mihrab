@@ -8,7 +8,6 @@ import { toast } from 'sonner'
 import type { MosqueRow } from '@/core/mosques'
 import { updateMosqueInfoAction } from '@/features/mosques/actions'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { isValidTimeZone } from '@/core/schedule'
 import { TimezoneDatalist } from './timezone-datalist'
@@ -96,12 +95,12 @@ export function MosqueInfoForm({ mosque }: MosqueInfoFormProps) {
   }
 
   return (
-    <Card>
-      <CardHeader className="text-start">
-        <CardTitle className="text-lg">{t('manage.info.title')}</CardTitle>
-        <CardDescription>{t('manage.info.description')}</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <section className="border-b border-line last:border-b-0">
+      <div className="flex flex-col gap-1 py-4 text-start">
+        <h3 className="text-heading font-semibold leading-snug text-ink">{t('manage.info.title')}</h3>
+        <p className="text-small text-ink-2">{t('manage.info.description')}</p>
+      </div>
+      <div className="pb-5">
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="info-name">{t('fields.name')} *</Label>
@@ -234,7 +233,7 @@ export function MosqueInfoForm({ mosque }: MosqueInfoFormProps) {
             </Button>
           </div>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   )
 }

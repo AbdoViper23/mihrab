@@ -3,7 +3,7 @@
   "subtitle": "آخر التحديثات من المساجد التي تتابعها وحلقاتك التعليمية.",
   "markAllRead": "تحديد الكل كمقروء",
   "markedAllRead": "تم تحديد جميع الإشعارات كمقروءة.",
-  "empty": "لا توجد إشعارات جديدة.",
+  "empty": "لا جديد الآن",
   "emptyHint": "تابع مسجداً لتصلك إشعارات الدروس الجديدة والتسجيلات والإعلانات.",
   "today": "اليوم",
   "yesterday": "أمس",
@@ -29,5 +29,23 @@
   "notConfigured": {
     "title": "يلزم ربط قاعدة البيانات",
     "description": "أضف NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY في الأسرار لعرض الإشعارات."
-  }
+  },
+  "activity": "النشاط",
+  "newLabel": "جديد",
+  "earlier": "سابقاً",
+  "emptyAction": "اعثر على مساجد",
+  "loadError": "تعذّر تحميل نشاطك. حاول مرة أخرى.",
+  "rows": {
+    "lesson": "<b>{actor}</b> أضاف درساً جديداً: {title}",
+    "event": "<b>{actor}</b> أعلن عن فعالية: {title}",
+    "announcement": "<b>{actor}</b> نشر إعلاناً: {title}",
+    "recording": "<b>{actor}</b> نشر تسجيلاً جديداً: {title}",
+    "recordingInSeries": "تسجيل جديد في <b>{actor}</b>: {title}",
+    "progress": "<b>{actor}</b> سجّل تقدّم {student}",
+    "progressNoActor": "تقدّم جديد للطالب <b>{actor}</b>",
+    "message": "<b>{actor}</b> أرسل رسالة بخصوص {student}",
+    "messageNoActor": "رسالة جديدة بخصوص <b>{actor}</b>",
+    "other": "{text}"
+  },
+  "watch": "شاهد التسجيل"
 }

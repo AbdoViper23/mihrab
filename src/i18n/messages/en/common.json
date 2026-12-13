@@ -13,7 +13,16 @@
     "signUp": "Sign up",
     "signOut": "Sign out",
     "switchLanguage": "Switch language",
-    "accountMenu": "Account menu"
+    "accountMenu": "Account menu",
+    "home": "Home",
+    "explore": "Explore",
+    "activity": "Activity",
+    "me": "Me",
+    "manage": "Manage",
+    "language": "العربية",
+    "mainNav": "Main navigation",
+    "unread": "{count} unread",
+    "skipToContent": "Skip to content"
   },
   "states": {
     "comingSoon": "Coming soon",
@@ -36,5 +45,26 @@
     "description": "Try again. If it keeps happening, go back to Discover and open the page from there.",
     "retry": "Try again",
     "home": "Back to Discover"
+  },
+  "social": {
+    "verified": "Verified mosque",
+    "back": "Back",
+    "more": "More options",
+    "noPreview": "No preview"
+  },
+  "actions": {
+    "save": "Save",
+    "unsave": "Remove from saved",
+    "saved": "Saved",
+    "removedFromSaved": "Removed from saved",
+    "share": "Share",
+    "shareVia": "Share via",
+    "whatsapp": "WhatsApp",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "copyFailed": "Couldn’t copy the link",
+    "addToCalendar": "Add to calendar",
+    "calendarDownloaded": "Calendar file downloaded. Open it to add the lesson.",
+    "calendarFailed": "Couldn’t create the calendar file"
   }
 }

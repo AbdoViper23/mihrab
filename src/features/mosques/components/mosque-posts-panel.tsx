@@ -4,14 +4,13 @@ import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { Calendar, ExternalLink, Megaphone, Trash2 } from 'lucide-react'
+import { ArrowSquareOutIcon, CalendarBlankIcon, MegaphoneIcon, TrashIcon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import type { PostRow } from '@/core/mosques'
 import { safeTimeZone, zonedLocalToIso } from '@/core/schedule'
 import { createPostAction, deletePostAction } from '@/features/mosques/actions'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -93,15 +92,15 @@ export function MosquePostsPanel({
 
   return (
     <div className="flex flex-col gap-6">
-      <Card>
-        <CardHeader className="text-start">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Megaphone className="size-5 text-primary" />
+      <section className="border-b border-line last:border-b-0">
+        <div className="flex flex-col gap-1 py-4 text-start">
+          <h3 className="text-heading font-semibold leading-snug text-ink flex items-center gap-2">
+            <MegaphoneIcon className="size-5 text-primary" />
             <span>{t('manage.posts.newPost')}</span>
-          </CardTitle>
-          <CardDescription>{t('manage.posts.description')}</CardDescription>
-        </CardHeader>
-        <CardContent>
+          </h3>
+          <p className="text-small text-ink-2">{t('manage.posts.description')}</p>
+        </div>
+        <div className="pb-5">
           <form onSubmit={handlePublish} className="flex flex-col gap-4">
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="flex flex-col gap-1.5">
@@ -178,17 +177,17 @@ export function MosquePostsPanel({
               </Button>
             </div>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       <div className="flex flex-col gap-3">
         <h3 className="text-base font-semibold text-foreground">{t('manage.posts.title')}</h3>
         {posts.length === 0 ? (
-          <Card>
-            <CardContent className="py-6 text-sm text-muted-foreground">
+          <section className="border-b border-line last:border-b-0">
+            <div className="py-6 text-muted-foreground">
               {t('manage.posts.empty')}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
         ) : (
           posts.map((post) => {
             const dateText = new Intl.DateTimeFormat(locale, {
@@ -198,8 +197,8 @@ export function MosquePostsPanel({
             }).format(new Date(post.starts_at ?? post.created_at))
 
             return (
-              <Card key={post.id}>
-                <CardHeader className="gap-2 pb-3 text-start">
+              <section key={post.id} className="border-b border-line last:border-b-0">
+                <div className="flex flex-col py-4 text-start gap-2">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex flex-col gap-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -207,17 +206,17 @@ export function MosquePostsPanel({
                           {t(`postKind.${post.kind}`)}
                         </Badge>
                         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                          <Calendar className="size-3.5" />
+                          <CalendarBlankIcon className="size-3.5" />
                           <span>{dateText}</span>
                         </span>
                       </div>
-                      <CardTitle className="text-base">{post.title}</CardTitle>
+                      <h3 className="text-heading font-semibold leading-snug text-ink">{post.title}</h3>
                     </div>
 
                     <div className="flex items-center gap-1.5">
                       <Button asChild variant="ghost" size="sm">
                         <Link href={`/mosques/${mosqueSlug}#post-${post.id}`}>
-                          <ExternalLink className="size-3.5" />
+                          <ArrowSquareOutIcon className="size-3.5" />
                           <span>{t('manage.posts.viewAnchor')}</span>
                         </Link>
                       </Button>
@@ -229,18 +228,18 @@ export function MosquePostsPanel({
                         onClick={() => handleDelete(post.id)}
                         className="text-destructive hover:text-destructive"
                       >
-                        <Trash2 className="size-3.5" />
+                        <TrashIcon className="size-3.5" />
                         <span>{t('manage.posts.deleteButton')}</span>
                       </Button>
                     </div>
                   </div>
-                </CardHeader>
+                </div>
                 {post.body && (
-                  <CardContent className="pt-0 text-sm whitespace-pre-line text-muted-foreground">
+                  <div className="pb-5 whitespace-pre-line text-muted-foreground">
                     {post.body}
-                  </CardContent>
+                  </div>
                 )}
-              </Card>
+              </section>
             )
           })
         )}

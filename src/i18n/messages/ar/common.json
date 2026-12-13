@@ -13,7 +13,16 @@
     "signUp": "إنشاء حساب",
     "signOut": "تسجيل الخروج",
     "switchLanguage": "تبديل اللغة",
-    "accountMenu": "قائمة الحساب"
+    "accountMenu": "قائمة الحساب",
+    "home": "الرئيسية",
+    "explore": "استكشف",
+    "activity": "النشاط",
+    "me": "حسابي",
+    "manage": "الإدارة",
+    "language": "English",
+    "mainNav": "التنقل الرئيسي",
+    "unread": "{count} غير مقروء",
+    "skipToContent": "تخطَّ إلى المحتوى"
   },
   "states": {
     "comingSoon": "قريباً",
@@ -36,5 +45,26 @@
     "description": "حاول مرة أخرى. إذا تكرر الخطأ، ارجع إلى صفحة الاستكشاف وافتح الصفحة من هناك.",
     "retry": "حاول مرة أخرى",
     "home": "العودة إلى الاستكشاف"
+  },
+  "social": {
+    "verified": "مسجد موثّق",
+    "back": "رجوع",
+    "more": "خيارات أخرى",
+    "noPreview": "لا توجد معاينة"
+  },
+  "actions": {
+    "save": "حفظ",
+    "unsave": "إزالة من المحفوظات",
+    "saved": "تم الحفظ",
+    "removedFromSaved": "أُزيل من المحفوظات",
+    "share": "مشاركة",
+    "shareVia": "مشاركة عبر",
+    "whatsapp": "واتساب",
+    "copyLink": "نسخ الرابط",
+    "linkCopied": "تم نسخ الرابط",
+    "copyFailed": "تعذّر نسخ الرابط",
+    "addToCalendar": "أضف إلى التقويم",
+    "calendarDownloaded": "تم تنزيل ملف التقويم. افتحه لإضافة الدرس.",
+    "calendarFailed": "تعذّر إنشاء ملف التقويم"
   }
 }

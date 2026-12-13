@@ -152,5 +152,22 @@
       "locationNote": "ملاحظة المكان",
       "locationNotePlaceholder": "مثال: المصلى الرئيسي، مصلى النساء في الطابق العلوي"
     }
+  },
+  "page": {
+    "title": "درس",
+    "latestRecording": "أحدث تسجيل",
+    "nowPlaying": "يُعرض الآن",
+    "noRecording": "لا يوجد تسجيل بعد",
+    "noRecordingBody": "ستُعرض تسجيلات هذا الدرس هنا.",
+    "openRecording": "فتح التسجيل",
+    "play": "تشغيل {title}",
+    "schedule": "المواعيد",
+    "weeklyOn": "كل {days} · {time}",
+    "onceOn": "{date} · {time}",
+    "mosqueTime": "بتوقيت {city}",
+    "about": "عن الدرس",
+    "sessionsCount": "{count, plural, =0 {لا توجد جلسات بعد} =1 {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}",
+    "playing": "قيد التشغيل",
+    "materials": "المواد"
   }
 }

@@ -1,45 +1,40 @@
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
+import { PlugsIcon } from '@phosphor-icons/react/dist/ssr'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import { getMosqueById, isMosqueAdmin } from '@/core/mosques'
+import { PageHeader } from '@/components/shell/page-header'
+import { EmptyState } from '@/components/social/empty-state'
 import { NewLessonCard } from '@/features/lessons/components/new-lesson-card'
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 interface NewLessonPageProps {
   params: Promise<{ id: string }>
 }
 
 export default async function NewLessonPage({ params }: NewLessonPageProps) {
-  const { id } = await params
-  const t = await getTranslations('lessons')
+  const [{ id }, t] = await Promise.all([params, getTranslations('lessons')])
 
   if (!isSupabaseConfigured()) {
     return (
-      <section className="mx-auto flex w-full max-w-2xl flex-col gap-4 py-8">
-        <Card>
-          <CardHeader className="text-start">
-            <CardTitle>{t('notConfigured.title')}</CardTitle>
-            <CardDescription>{t('notConfigured.description')}</CardDescription>
-          </CardHeader>
-        </Card>
-      </section>
+      <>
+        <PageHeader back="/manage" title={t('manage.addSeries')} />
+        <EmptyState icon={PlugsIcon} title={t('notConfigured.title')} body={t('notConfigured.description')} />
+      </>
     )
   }
 
   const supabase = await createClient()
-  const admin = await isMosqueAdmin(supabase, id)
-  if (!admin) {
-    notFound()
-  }
-
-  const mosque = await getMosqueById(supabase, id)
-  if (!mosque) {
+  const [admin, mosque] = await Promise.all([isMosqueAdmin(supabase, id), getMosqueById(supabase, id)])
+  if (!admin || !mosque) {
     notFound()
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-2xl flex-col gap-6 py-4">
-      <NewLessonCard mosqueId={mosque.id} mosqueName={mosque.name} mosqueSlug={mosque.slug} />
-    </section>
+    <>
+      <PageHeader back={`/manage/mosques/${mosque.id}`} title={t('manage.addSeries')} />
+      <div className="mx-auto w-full max-w-[630px] px-4 pb-6 pt-4 md:pt-6">
+        <NewLessonCard mosqueId={mosque.id} mosqueName={mosque.name} mosqueSlug={mosque.slug} />
+      </div>
+    </>
   )
 }

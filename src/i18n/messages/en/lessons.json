@@ -152,5 +152,22 @@
       "locationNote": "Location note",
       "locationNotePlaceholder": "e.g., Main hall, sisters upstairs"
     }
+  },
+  "page": {
+    "title": "Lesson",
+    "latestRecording": "Latest recording",
+    "nowPlaying": "Now playing",
+    "noRecording": "No recording yet",
+    "noRecordingBody": "Recordings of this lesson will play here.",
+    "openRecording": "Open recording",
+    "play": "Play {title}",
+    "schedule": "Schedule",
+    "weeklyOn": "Every {days} · {time}",
+    "onceOn": "{date} · {time}",
+    "mosqueTime": "{city} time",
+    "about": "About",
+    "sessionsCount": "{count, plural, =0 {No sessions yet} =1 {1 session} other {# sessions}}",
+    "playing": "Playing",
+    "materials": "Materials"
   }
 }

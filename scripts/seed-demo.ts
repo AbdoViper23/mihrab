@@ -135,28 +135,41 @@ const MOSQUES: readonly MosqueSpec[] = [
   },
 ];
 
-// Real public YouTube Islamic lecture links
+// Real public YouTube lectures. Every id was checked against YouTube oEmbed (HTTP 200).
 const YT = {
-  tafsirYusuf1: 'https://www.youtube.com/watch?v=xQ622g20q2E',
-  tafsirYusuf2: 'https://www.youtube.com/watch?v=R6B3m5qV9yM',
-  tafsirYusuf3: 'https://www.youtube.com/watch?v=9xJ2y0xG2jQ',
-  tajweed1: 'https://www.youtube.com/watch?v=1aB5m0sR4lQ',
-  tajweed2: 'https://www.youtube.com/watch?v=7fK9eP2tR0A',
-  seerah1: 'https://www.youtube.com/watch?v=VOUp3ZZ9t3A',
-  seerah2: 'https://www.youtube.com/watch?v=8s0c8zK8J4I',
-  seerah3: 'https://www.youtube.com/watch?v=6R5Y4aJ4x2M',
-  hadith1: 'https://www.youtube.com/watch?v=4M8aP0r7n0U',
-  hadith2: 'https://www.youtube.com/watch?v=2kD5v3vF8nY',
-  fiqh1: 'https://www.youtube.com/watch?v=5nF9x1cL7kI',
-  fiqh2: 'https://www.youtube.com/watch?v=3pQ7m8rN1wE',
-  aqeedah1: 'https://www.youtube.com/watch?v=0dH4j2wK9zM',
-  aqeedah2: 'https://www.youtube.com/watch?v=6wL8k3pV5sQ',
-  arabic1: 'https://www.youtube.com/watch?v=9bT4x6yP2mC',
-  arabic2: 'https://www.youtube.com/watch?v=1eN7v5rH8qW',
-  family1: 'https://www.youtube.com/watch?v=8hG2m9kL4tP',
-  family2: 'https://www.youtube.com/watch?v=7cR3w1nJ6vB',
-  quran1: 'https://www.youtube.com/watch?v=2mP6k8sT4fD',
-  quran2: 'https://www.youtube.com/watch?v=4vN9b2jW7xR',
+  tafsirYusuf1: 'https://www.youtube.com/watch?v=r3ak4q52Cmg',
+  tafsirYusuf2: 'https://www.youtube.com/watch?v=WVYhlIjH7dc',
+  tafsirYusuf3: 'https://www.youtube.com/watch?v=5JAuXV-kXVs',
+  tajweed1: 'https://www.youtube.com/watch?v=-XqlPjTbwME',
+  tajweed2: 'https://www.youtube.com/watch?v=gbwEvXiDqtM',
+  seerah1: 'https://www.youtube.com/watch?v=nIpG-3Fvk4c',
+  seerah2: 'https://www.youtube.com/watch?v=_4VYHZ1vYZc',
+  seerah3: 'https://www.youtube.com/watch?v=VOUp3ZZ9t3A',
+  hadith1: 'https://www.youtube.com/watch?v=VYWlWSS8kYg',
+  hadith2: 'https://www.youtube.com/watch?v=YgOylIvf-QI',
+  fiqh1: 'https://www.youtube.com/watch?v=P29LMOHhpjE',
+  fiqh2: 'https://www.youtube.com/watch?v=2ZEmsdEOpbk',
+  aqeedah1: 'https://www.youtube.com/watch?v=DKMW5YcjsDs',
+  aqeedah2: 'https://www.youtube.com/watch?v=fiVuJXwitws',
+  arabic1: 'https://www.youtube.com/watch?v=9cG88mQDVBY',
+  arabic2: 'https://www.youtube.com/watch?v=kWUrA4Y5s4o',
+  family1: 'https://www.youtube.com/watch?v=dqQ_hTtIhQw',
+  family2: 'https://www.youtube.com/watch?v=GTHrhNvVZxs',
+  quran1: 'https://www.youtube.com/watch?v=A5oQnNP0DR8',
+  quran2: 'https://www.youtube.com/watch?v=oEbnnz0UHug',
+  juzDuhaa: 'https://www.youtube.com/watch?v=eOoCfnN3k5M',
+  juzAsr: 'https://www.youtube.com/watch?v=mHhcKzlM2vk',
+  kahf1: 'https://www.youtube.com/watch?v=1fgEjiJCI5E',
+  kahf2: 'https://www.youtube.com/watch?v=Jmok-FO2bVg',
+  kahf3: 'https://www.youtube.com/watch?v=e5n3X0nIQQ0',
+  kidsFil: 'https://www.youtube.com/watch?v=8Y4L77zwN4U',
+  kidsQuraysh: 'https://www.youtube.com/watch?v=zAM1-lHPXEQ',
+  seerahHijrah: 'https://www.youtube.com/watch?v=utKZzIWZ0I4',
+  seerahCharter: 'https://www.youtube.com/watch?v=VB7cY3ZGiqA',
+  transactions1: 'https://www.youtube.com/watch?v=jpvkZSHZYBY',
+  transactions2: 'https://www.youtube.com/watch?v=7l2WT8wm5zo',
+  adhkar: 'https://www.youtube.com/watch?v=TtPk9vJkrXo',
+  gratitude: 'https://www.youtube.com/watch?v=K4_HypaKssY',
 };
 
 const LESSON_SERIES: readonly SeriesSpec[] = [
@@ -363,14 +376,14 @@ const LESSON_SERIES: readonly SeriesSpec[] = [
         title: 'Surah Ad-Duhaa & Ash-Sharh',
         summary: 'Comfort, gratitude, and hope in times of difficulty.',
         recordingTitle: 'Juz Amma Tafsir — Ad-Duhaa',
-        recordingUrl: YT.tafsirYusuf1,
+        recordingUrl: YT.juzDuhaa,
       },
       {
         session_date: '2026-12-10',
         title: 'Surah Al-Asr — The Path to Success',
         summary: 'The four qualities that protect humanity from loss.',
         recordingTitle: 'Juz Amma Tafsir — Al-Asr',
-        recordingUrl: YT.tafsirYusuf2,
+        recordingUrl: YT.juzAsr,
       },
     ],
   },
@@ -481,21 +494,21 @@ const LESSON_SERIES: readonly SeriesSpec[] = [
         title: 'Part 1 — The Youth of the Cave',
         summary: 'Protecting faith in a challenging environment.',
         recordingTitle: 'Surah Al-Kahf — Part 1',
-        recordingUrl: YT.tafsirYusuf3,
+        recordingUrl: YT.kahf1,
       },
       {
         session_date: '2026-12-03',
         title: 'Part 2 — The Two Gardens',
         summary: 'Gratitude versus arrogance in blessings and wealth.',
         recordingTitle: 'Surah Al-Kahf — Part 2',
-        recordingUrl: YT.tafsirYusuf1,
+        recordingUrl: YT.kahf2,
       },
       {
         session_date: '2026-12-10',
         title: 'Part 3 — Musa and Al-Khidr',
         summary: 'Humility in seeking knowledge.',
         recordingTitle: 'Surah Al-Kahf — Part 3',
-        recordingUrl: YT.tafsirYusuf2,
+        recordingUrl: YT.kahf3,
       },
     ],
   },
@@ -517,14 +530,14 @@ const LESSON_SERIES: readonly SeriesSpec[] = [
         title: 'Surah Al-Fil & Story of the Elephant',
         summary: 'Memorization practice and storytelling.',
         recordingTitle: 'Kids Quran — Surah Al-Fil',
-        recordingUrl: YT.quran1,
+        recordingUrl: YT.kidsFil,
       },
       {
         session_date: '2026-12-05',
         title: 'Surah Quraysh & Gratitude',
         summary: 'Reviewing Surah Al-Fil and learning Surah Quraysh.',
         recordingTitle: 'Kids Quran — Surah Quraysh',
-        recordingUrl: YT.quran2,
+        recordingUrl: YT.kidsQuraysh,
       },
     ],
   },
@@ -546,14 +559,14 @@ const LESSON_SERIES: readonly SeriesSpec[] = [
         title: 'Building Community in Madinah',
         summary: 'The first steps of the Prophet upon arriving in Madinah.',
         recordingTitle: 'Living the Seerah — Madinah',
-        recordingUrl: YT.seerah2,
+        recordingUrl: YT.seerahHijrah,
       },
       {
         session_date: '2026-12-04',
         title: 'The Charter of Madinah',
         summary: 'Justice, neighborliness, and shared civic responsibility.',
         recordingTitle: 'Living the Seerah — Charter',
-        recordingUrl: YT.seerah3,
+        recordingUrl: YT.seerahCharter,
       },
     ],
   },
@@ -575,14 +588,14 @@ const LESSON_SERIES: readonly SeriesSpec[] = [
         title: 'Principles of Fair Trade in Islam',
         summary: 'Honesty, clarity, and mutual consent in contracts.',
         recordingTitle: 'Fiqh of Transactions — Ep. 1',
-        recordingUrl: YT.fiqh1,
+        recordingUrl: YT.transactions1,
       },
       {
         session_date: '2026-12-08',
         title: 'Common Modern Questions & Q&A',
         summary: 'Practical scenarios for professionals and small businesses.',
         recordingTitle: 'Fiqh of Transactions — Ep. 2',
-        recordingUrl: YT.fiqh2,
+        recordingUrl: YT.transactions2,
       },
     ],
   },
@@ -604,14 +617,14 @@ const LESSON_SERIES: readonly SeriesSpec[] = [
         title: 'Morning Adhkar & Barakah in Time',
         summary: 'Starting the week with prophetic supplications.',
         recordingTitle: 'Sunday Reflection — Morning Adhkar',
-        recordingUrl: YT.hadith1,
+        recordingUrl: YT.adhkar,
       },
       {
         session_date: '2026-12-06',
         title: 'Gratitude in Every Season',
         summary: 'Short reminder followed by community breakfast.',
         recordingTitle: 'Sunday Reflection — Gratitude',
-        recordingUrl: YT.hadith2,
+        recordingUrl: YT.gratitude,
       },
     ],
   },
@@ -964,7 +977,7 @@ async function main(): Promise<void> {
 
       const { data: existingRes, error: resFindErr } = await supabase
         .from('resources')
-        .select('id')
+        .select('id, url')
         .eq('series_id', seriesId)
         .eq('session_id', sessionId)
         .eq('title', sess.recordingTitle)
@@ -983,6 +996,15 @@ async function main(): Promise<void> {
         });
         if (resInsErr) {
           throw new Error(`Insert resource "${sess.recordingTitle}" failed: ${resInsErr.message}`);
+        }
+      } else if (existingRes.url !== sess.recordingUrl) {
+        // Earlier seeds used placeholder video ids that don't exist; repair them in place.
+        const { error: resUpdErr } = await supabase
+          .from('resources')
+          .update({ url: sess.recordingUrl, provider: 'youtube' })
+          .eq('id', existingRes.id);
+        if (resUpdErr) {
+          throw new Error(`Update resource "${sess.recordingTitle}" failed: ${resUpdErr.message}`);
         }
       }
     }

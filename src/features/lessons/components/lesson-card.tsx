@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { ChevronRight, Clock, MapPin, User } from 'lucide-react'
+import { CaretRightIcon, ClockIcon, MapPinIcon, UserIcon } from '@phosphor-icons/react'
 import type { SearchLessonsRow } from '@/core/lessons'
 import { nextOccurrences } from '@/core/schedule'
 import { OccurrenceTime } from '@/features/lessons/components/occurrence-display'
@@ -54,7 +54,7 @@ export function LessonCard({ lesson }: LessonCardProps) {
             className="group inline-flex items-center gap-1 text-foreground hover:text-primary"
           >
             <span>{lesson.title}</span>
-            <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:text-primary rtl:rotate-180" />
+            <CaretRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:text-primary rtl:rotate-180" />
           </Link>
         </CardTitle>
       </CardHeader>
@@ -62,13 +62,13 @@ export function LessonCard({ lesson }: LessonCardProps) {
       <CardContent className="flex flex-1 flex-col gap-2 text-sm text-muted-foreground">
         {lesson.teacher_name && (
           <div className="flex items-center gap-2">
-            <User className="size-4 shrink-0 text-primary/80" />
+            <UserIcon className="size-4 shrink-0 text-primary/80" />
             <span>{lesson.teacher_name}</span>
           </div>
         )}
 
         <div className="flex items-center gap-2">
-          <MapPin className="size-4 shrink-0 text-primary/80" />
+          <MapPinIcon className="size-4 shrink-0 text-primary/80" />
           <Link
             href={`/mosques/${lesson.mosque_slug}`}
             className="truncate hover:text-primary hover:underline"
@@ -79,7 +79,7 @@ export function LessonCard({ lesson }: LessonCardProps) {
 
         {nextDate && (
           <div className="mt-auto flex items-start gap-2 rounded-xl bg-secondary/70 px-3 py-2 font-medium text-foreground">
-            <Clock className="mt-0.5 size-4 shrink-0 text-primary" />
+            <ClockIcon className="mt-0.5 size-4 shrink-0 text-primary" />
             <OccurrenceTime
               isoDate={nextDate.toISOString()}
               mosqueTimezone={lesson.mosque_timezone}

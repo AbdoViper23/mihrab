@@ -118,6 +118,43 @@ export async function setLessonSeriesActive(
   return data
 }
 
+export interface SeriesSummary {
+  id: string
+  title: string
+  description: string | null
+  teacher_name: string | null
+  topic: LessonSeriesRow['topic']
+  mosque: { name: string; city: string | null } | null
+}
+
+/**
+ * One-query summary of a series (title, teacher, mosque name) for metadata and
+ * link previews. Next runs generateMetadata when it prefetches a link, so this
+ * must stay cheap: getSeries() below costs two round trips and four queries.
+ */
+export async function getSeriesSummary(db: DB, id: string): Promise<SeriesSummary | null> {
+  const { data, error } = await db
+    .from('lesson_series')
+    .select('id, title, description, teacher_name, topic, mosques(name, city)')
+    .eq('id', id)
+    .maybeSingle()
+
+  if (error) {
+    throw new Error(`Failed to fetch lesson series "${id}": ${error.message}`)
+  }
+  if (!data) return null
+
+  const mosque = Array.isArray(data.mosques) ? data.mosques[0] : data.mosques
+  return {
+    id: data.id,
+    title: data.title,
+    description: data.description,
+    teacher_name: data.teacher_name,
+    topic: data.topic,
+    mosque: mosque ? { name: mosque.name, city: mosque.city } : null,
+  }
+}
+
 export async function getSeries(db: DB, id: string): Promise<SeriesDetail | null> {
   const { data: series, error: seriesError } = await db
     .from('lesson_series')
@@ -217,6 +254,13 @@ export function extractYouTubeId(rawUrl: string): string | null {
 export function getYouTubeEmbedUrl(rawUrl: string): string | null {
   const id = extractYouTubeId(rawUrl)
   return id ? `https://www.youtube-nocookie.com/embed/${id}` : null
+}
+
+/** YouTube's 480×360 thumbnail for a recording link, or null when it isn't a YouTube URL. */
+export function youtubeThumbnail(url: string | null): string | null {
+  if (!url) return null
+  const id = extractYouTubeId(url)
+  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null
 }
 
 export function getLessonFilePublicUrl(db: DB, storagePath: string): string {

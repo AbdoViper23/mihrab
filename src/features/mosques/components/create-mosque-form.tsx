@@ -5,11 +5,10 @@ import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { useTranslations } from 'next-intl'
-import { Compass, MapPin } from 'lucide-react'
+import { CrosshairIcon, MapPinIcon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { createMosqueAction } from '@/features/mosques/actions'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { isValidTimeZone } from '@/core/schedule'
 import { TimezoneDatalist } from './timezone-datalist'
@@ -141,12 +140,11 @@ export function CreateMosqueForm() {
   }
 
   return (
-    <Card>
-      <CardHeader className="text-start">
-        <CardTitle className="text-xl">{t('create.title')}</CardTitle>
-        <CardDescription>{t('create.subtitle')}</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <section className="border-b border-line last:border-b-0">
+      <div className="flex flex-col gap-1 py-4 text-start">
+        <p className="text-small text-ink-2">{t('create.subtitle')}</p>
+      </div>
+      <div className="pb-5">
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="mosque-name">{t('fields.name')} *</Label>
@@ -214,7 +212,7 @@ export function CreateMosqueForm() {
           <div className="flex flex-col gap-3 rounded-xl border border-dashed border-border bg-secondary/40 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <MapPin className="size-4 text-primary" />
+                <MapPinIcon className="size-4 text-primary" />
                 <span>
                   {t('fields.lat')} / {t('fields.lng')}
                 </span>
@@ -226,7 +224,7 @@ export function CreateMosqueForm() {
                 onClick={handleUseMyLocation}
                 disabled={locating}
               >
-                <Compass className="size-4" />
+                <CrosshairIcon className="size-4" />
                 <span>{t('create.useMyLocation')}</span>
               </Button>
             </div>
@@ -278,7 +276,7 @@ export function CreateMosqueForm() {
             </Button>
           </div>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   )
 }
