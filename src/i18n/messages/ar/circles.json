@@ -7,6 +7,10 @@
     "learning": "حلقة تعليمية",
     "friends": "حلقة أصدقاء"
   },
+  "typesShort": {
+    "learning": "تعليمية",
+    "friends": "أصدقاء"
+  },
   "roles": {
     "owner": "المالك",
     "teacher": "معلم",
@@ -14,74 +18,125 @@
     "student": "طالب",
     "member": "عضو"
   },
+  "features": {
+    "attendance": "الحضور",
+    "progress": "تقدّم القرآن",
+    "grades": "الدرجات",
+    "parentChat": "محادثة المعلم وولي الأمر",
+    "groupChat": "محادثة جماعية",
+    "nextUpdate": "التحديث القادم"
+  },
   "list": {
-    "title": "حلقاتي",
-    "subtitle": "أدر حلقاتك التعليمية، وتابع تقدّم أبنائك، وتصفّح الحلقات التي تنتمي إليها.",
+    "title": "الحلقات",
+    "newCircleTitle": "ابدأ حلقة جديدة",
+    "newCircleBody": "مع أصدقائك، أو مع طلابك وأولياء أمورهم.",
     "signInTitle": "سجّل الدخول لعرض حلقاتك",
     "signInDescription": "الحلقات مجموعات خاصة بالدعوة فقط للمعلمين وأولياء الأمور والأصدقاء.",
     "signInButton": "تسجيل الدخول",
     "emptyTitle": "لا توجد حلقات بعد",
-    "emptyDescription": "أنشئ حلقة تعليمية لطلابك أو انضم إلى حلقة عبر رابط دعوة.",
+    "emptyDescription": "ابدأ حلقة أصدقاء أو حلقة تعليمية لطلابك، أو افتح رابط دعوة أُرسل إليك.",
     "groups": {
-      "teaching": "أُدرّس فيها",
+      "teaching": "حلقات تُدرّس فيها",
       "children": "أبنائي",
-      "member": "عضو فيها"
+      "member": "حلقات أنت فيها"
     },
     "childInCircle": "في {circle}",
     "openChild": "عرض التقدّم",
     "lastProgress": "آخر إنجاز: {range}",
     "noProgressYet": "لم يُسجّل تقدّم بعد",
-    "unreadMessages": "{count, plural, one {رسالة غير مقروءة} two {رسالتان غير مقروءتين} few {# رسائل غير مقروءة} other {# رسالة غير مقروءة}}"
+    "unreadMessages": "{count, plural, one {رسالة جديدة} two {رسالتان جديدتان} few {# رسائل جديدة} other {# رسالة جديدة}}",
+    "openCircle": "فتح {name}"
   },
   "new": {
-    "title": "إنشاء حلقة",
-    "subtitle": "ابدأ حلقة تعليمية خاصة بالدعوة أو حلقة أصدقاء.",
-    "backToCircles": "العودة إلى الحلقات",
+    "title": "حلقة جديدة",
+    "step": "الخطوة {step} من 2",
+    "typeQuestion": "لمن هذه الحلقة؟",
+    "typeHelp": "بعد إنشائها يمكنك دعوة الآخرين برابط.",
+    "continue": "متابعة",
+    "change": "تغيير",
+    "detailsTitle": "التفاصيل",
+    "friends": {
+      "title": "حلقة أصدقاء",
+      "tagline": "أنت وأصدقاؤك: تعاونوا على الخير معاً.",
+      "point1": "ادعُ أصدقاءك برابط واحد",
+      "point2": "يرى أعضاء الحلقة بعضهم بعضاً",
+      "point3": "محادثة جماعية (تُفتح في التحديث القادم)"
+    },
+    "learning": {
+      "title": "حلقة تعليمية",
+      "tagline": "أنت المعلم، مع طلابك وأولياء أمورهم.",
+      "point1": "قائمة بأسماء طلابك",
+      "point2": "الحضور وتقدّم القرآن والدرجات",
+      "point3": "محادثة خاصة مع ولي أمر كل طالب"
+    },
     "fields": {
-      "type": "نوع الحلقة",
-      "typeLearning": "حلقة تعليمية",
-      "typeLearningHint": "للمعلمين والطلاب وأولياء الأمور: قائمة الطلاب والحضور وتقدّم القرآن والملاحظات.",
-      "typeFriends": "حلقة أصدقاء",
-      "typeFriendsHint": "مجموعة خاصة صغيرة من الأصدقاء.",
       "name": "اسم الحلقة",
-      "namePlaceholder": "مثال: تحفيظ الأطفال — السبت",
+      "namePlaceholderLearning": "مثال: تحفيظ الأطفال — السبت",
+      "namePlaceholderFriends": "مثال: رفاق الفجر",
       "description": "الوصف (اختياري)",
-      "descriptionPlaceholder": "الموعد أو الفئة العمرية أو أهداف الحلقة",
+      "descriptionPlaceholder": "الموعد أو الفئة العمرية أو الأهداف",
       "mosque": "ربط بمسجدي (اختياري)",
       "mosqueNone": "مستقلة (غير مرتبطة بمسجد)",
       "listed": "إظهارها في صفحة المسجد",
-      "listedHint": "يظهر اسم الحلقة للزوار في صفحة المسجد، بينما يبقى الانضمام بالدعوة فقط.",
-      "settingsTitle": "ميزات الحلقة التعليمية",
-      "attendance": "الحضور والغياب",
-      "attendanceHint": "تسجيل الحضور والغياب والتأخر في كل حصة.",
-      "progress": "تقدّم القرآن",
-      "progressHint": "متابعة الحفظ والمراجعة بالسورة والآية.",
-      "grades": "الدرجات الرقمية",
-      "gradesHint": "إضافة درجة اختيارية إلى جانب تقييم التجويد والطلاقة.",
-      "parentNotes": "ملاحظات ورسائل أولياء الأمور",
-      "parentNotesHint": "مشاركة الملاحظات والرسائل الخاصة مع ولي أمر كل طالب."
+      "listedHint": "يرى الزوار أن الحلقة موجودة، ويبقى الانضمام بالدعوة فقط."
+    },
+    "settingsTitleLearning": "ما تتابعه الحلقة",
+    "settingsTitleFriends": "الإعدادات",
+    "settings": {
+      "attendanceHint": "سجّل الحضور أو التأخر أو الغياب أو العذر في كل حصة.",
+      "progressHint": "سجّل الحفظ والمراجعة بالسورة والآية.",
+      "gradesHint": "أعطِ درجة من 100 إلى جانب نجوم التجويد والطلاقة.",
+      "parentChatHint": "يراسلك ولي أمر كل طالب بشكل خاص ويرى ملاحظاتك.",
+      "groupChatHint": "تُفتح المحادثة الجماعية في التحديث القادم، ويُحفظ اختيارك الآن."
     },
     "submit": "إنشاء الحلقة",
     "submitting": "جاري الإنشاء…",
     "created": "تم إنشاء الحلقة."
   },
   "detail": {
-    "backToCircles": "العودة إلى الحلقات",
+    "studentsCount": "{count, plural, zero {لا طلاب} one {طالب واحد} two {طالبان} few {# طلاب} other {# طالباً}}",
+    "teachersCount": "{count, plural, one {معلم واحد} two {معلمان} few {# معلمين} other {# معلماً}}",
+    "membersCount": "{count, plural, one {عضو واحد} two {عضوان} few {# أعضاء} other {# عضواً}}",
+    "youAre": "دورك: {role}",
     "teachersTitle": "المعلمون",
-    "overviewTitle": "نظرة عامة على الحلقة",
-    "overviewReadOnly": "أنت عضو في هذه الحلقة.",
+    "membersTitle": "الأعضاء",
     "yourChildrenTitle": "أبناؤك في هذه الحلقة",
+    "openChildChat": "التقدّم والمحادثة",
+    "memberNote": "المعلمون فقط يرون قائمة الطلاب كاملة. أنت ترى تقدّم ابنك ورسائله.",
+    "inviteOnly": "هذه الحلقة خاصة. للانضمام اطلب رابط دعوة من معلمها.",
     "tabs": {
-      "today": "حصة اليوم",
-      "students": "الطلاب",
-      "invites": "الدعوات"
+      "today": "اليوم",
+      "roster": "الطلاب",
+      "members": "الأعضاء",
+      "progress": "التقدّم",
+      "chat": "المحادثة",
+      "invite": "الدعوة"
+    },
+    "groupChat": {
+      "title": "المحادثة الجماعية قادمة",
+      "body": "تُفتح المحادثة الجماعية لحلقات الأصدقاء في التحديث القادم. ادعُ أصدقاءك الآن وشارك رابط الحلقة.",
+      "offTitle": "المحادثة الجماعية متوقفة",
+      "offBody": "أُنشئت هذه الحلقة دون محادثة جماعية."
+    },
+    "progressTab": {
+      "intro": "افتح صفحة الطالب لترى سجلّ حضوره وتقدّمه كاملاً.",
+      "today": "اليوم: {status}",
+      "notMarked": "لم يُسجّل اليوم",
+      "empty": "لا يوجد طلاب بعد. أضفهم من تبويب الطلاب."
+    },
+    "chatTab": {
+      "intro": "لكل طالب محادثة خاصة بين المعلمين وولي أمره.",
+      "parents": "{count, plural, one {ولي أمر في المحادثة} two {وليا أمر في المحادثة} other {# أولياء أمور في المحادثة}}",
+      "noParent": "لا يوجد ولي أمر بعد",
+      "openChat": "فتح المحادثة",
+      "empty": "لا يوجد طلاب بعد. أضفهم من تبويب الطلاب ثم ادعُ أولياء أمورهم."
     },
     "session": {
       "title": "حصة اليوم",
-      "subtitle": "سجّل الحضور وتقدّم القرآن ليوم {date}.",
+      "subtitle": "الحضور وتقدّم القرآن ليوم {date}.",
       "sessionTitleLabel": "عنوان الحصة (اختياري)",
       "sessionTitlePlaceholder": "مثال: الأسبوع 4 — سورة النبأ",
-      "noStudents": "أضف طلاباً في تبويب الطلاب أولاً لتسجيل الحصة.",
+      "noStudents": "أضف طلاباً من تبويب الطلاب أولاً لتسجيل الحصة.",
       "attendance": {
         "present": "حاضر",
         "late": "متأخر",
@@ -112,14 +167,17 @@
     },
     "students": {
       "title": "قائمة الطلاب",
+      "nameLabel": "اسم الطالب",
       "addPlaceholder": "اسم الطالب (مثال: علي)",
-      "addButton": "إضافة طالب",
+      "addButton": "إضافة",
       "adding": "جاري الإضافة…",
       "added": "تمت إضافة الطالب.",
-      "empty": "لا يوجد طلاب في القائمة بعد. أضف أول طالب من الأعلى.",
+      "emptyTitle": "لا يوجد طلاب بعد",
+      "empty": "أضف أول طالب من الأعلى، ثم ادعُ ولي أمره.",
       "parentLinked": "{count, plural, one {ولي أمر مرتبط} two {وليا أمر مرتبطان} other {# أولياء أمور مرتبطون}}",
       "noParentYet": "لم يرتبط ولي أمر بعد",
       "inviteParent": "دعوة ولي الأمر",
+      "more": "المزيد لـ {name}",
       "rename": "تغيير الاسم",
       "renameTitle": "تغيير اسم الطالب",
       "renameSave": "حفظ الاسم",
@@ -127,18 +185,17 @@
       "remove": "حذف",
       "removed": "تم حذف الطالب.",
       "removeConfirm": "هل تريد حذف {name} من هذه الحلقة؟ سيُحذف أيضاً سجل حضوره وتقدّمه.",
-      "cancel": "إلغاء",
-      "viewStudent": "فتح الصفحة"
+      "cancel": "إلغاء"
     },
     "invites": {
-      "title": "روابط الدعوة",
-      "subtitle": "أنشئ روابط خاصة لدعوة معلم مساعد أو طالب بالغ أو صديق.",
-      "createTeacher": "دعوة معلم مساعد",
-      "createStudent": "دعوة طالب بالغ",
-      "createMember": "دعوة صديق",
-      "creating": "جاري الإنشاء…",
+      "title": "دعوة الآخرين",
+      "subtitle": "أنشئ رابطاً خاصاً وأرسله عبر واتساب. يُدعى أولياء الأمور من صف كل طالب.",
+      "createTeacher": "معلم مساعد",
+      "createStudent": "طالب بالغ",
+      "createMember": "دعوة الأصدقاء",
       "created": "تم إنشاء رابط الدعوة.",
-      "empty": "لا توجد دعوات حالياً.",
+      "listTitle": "الروابط التي أنشأتها",
+      "empty": "لا توجد روابط دعوة بعد.",
       "forStudent": "ولي أمر {student}",
       "used": "مُستخدم",
       "expired": "منتهي الصلاحية",
@@ -148,15 +205,17 @@
       "revoke": "إلغاء",
       "revoked": "تم إلغاء الدعوة.",
       "dialogTitle": "مشاركة رابط الدعوة",
-      "dialogParentDescription": "أرسل هذا الرابط لولي أمر {student} (يُستخدم مرة واحدة). سيرى تقدّم {student} وملاحظاته فقط.",
+      "dialogParentDescription": "أرسل هذا الرابط لولي أمر {student} (يُستخدم مرة واحدة). سيرى تقدّم {student} ورسائله فقط.",
       "dialogGeneralDescription": "شارك هذا الرابط مع الشخص الذي تريد دعوته إلى {circle}.",
+      "whatsapp": "إرسال عبر واتساب",
       "whatsappParentText": "انضم إلى حلقة {circle} على محراب لمتابعة تقدّم {student} في القرآن:",
       "whatsappGeneralText": "أنت مدعو للانضمام إلى حلقة {circle} على محراب:"
     }
   },
   "join": {
+    "pageTitle": "دعوة",
     "title": "أنت مدعو للانضمام إلى",
-    "asRole": "الدور: {role}",
+    "asRole": "بصفة {role}",
     "forChild": "ولي أمر {student}",
     "signInPrompt": "سجّل الدخول أو أنشئ حساباً لقبول هذه الدعوة.",
     "signInButton": "تسجيل الدخول للانضمام",
@@ -170,25 +229,36 @@
     "expiredDescription": "اطلب من معلم الحلقة إرسال رابط دعوة جديد.",
     "usedTitle": "تم استخدام رابط الدعوة مسبقاً",
     "usedDescription": "تم استخدام هذا الرابط من قبل. اطلب من المعلم رابطاً جديداً إذا كنت لا تزال بحاجة للوصول.",
-    "goHome": "العودة إلى استكشف"
+    "goHome": "الذهاب إلى الرئيسية"
   },
   "studentPage": {
-    "backToCircle": "العودة إلى الحلقة",
     "inCircle": "طالب في {circle}",
-    "attendanceSummary": "حضر {present} من {total} حصص",
+    "present": "حضور",
+    "late": "تأخر",
+    "absent": "غياب",
+    "ofSessions": "{present} من {total}",
     "noAttendanceYet": "لم يُسجّل حضور بعد",
-    "timelineTitle": "التقدّم والحضور",
-    "timelineEmpty": "لا توجد سجلات تقدّم أو حضور بعد.",
-    "tajweedLabel": "التجويد {stars}",
-    "fluencyLabel": "الطلاقة {stars}",
+    "tabs": {
+      "timeline": "السجلّ",
+      "chat": "المحادثة"
+    },
+    "timelineEmpty": "لا توجد سجلات تقدّم أو حضور بعد",
+    "timelineEmptyBody": "تظهر السجلات هنا بعد كل حصة.",
+    "tajweed": "التجويد",
+    "fluency": "الطلاقة",
+    "stars": "{count} من 5",
     "gradeLabel": "الدرجة {grade}",
-    "messagesTitle": "رسائل المعلم وولي الأمر",
-    "messagesEmpty": "لا توجد رسائل بعد. ابدأ المحادثة أدناه.",
-    "messagePlaceholder": "اكتب رسالة أو رداً…",
+    "chatWith": "المعلمون وولي أمر {student}",
+    "chatPrivate": "لا يقرأ هذه المحادثة إلا المعلمون وولي أمر {student}.",
+    "messagesEmpty": "لا توجد رسائل بعد",
+    "messagesEmptyBody": "ألقِ السلام وابدأ المحادثة.",
+    "messagePlaceholder": "اكتب رسالة…",
     "sendMessage": "إرسال",
     "sendingMessage": "جاري الإرسال…",
     "messageSent": "تم إرسال الرسالة.",
-    "you": "أنت"
+    "you": "أنت",
+    "today": "اليوم",
+    "yesterday": "أمس"
   },
   "notConfigured": {
     "title": "يلزم الاتصال بقاعدة البيانات",

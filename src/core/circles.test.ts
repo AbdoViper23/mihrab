@@ -53,6 +53,29 @@ describe('circles & students core helpers', () => {
     })
   })
 
+  it('passes a friends circle group-chat setting to create_circle', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: { id: 'c2', name: 'Quran buddies' }, error: null })
+    const db = { rpc } as unknown as DB
+
+    await createCircle(db, {
+      type: 'friends',
+      name: 'Quran buddies',
+      description: null,
+      mosque_id: null,
+      listed: false,
+      settings: { chat: false },
+    })
+
+    expect(rpc).toHaveBeenCalledWith('create_circle', {
+      p_type: 'friends',
+      p_name: 'Quran buddies',
+      p_description: undefined,
+      p_mosque: undefined,
+      p_settings: { chat: false, habit: null },
+      p_listed: false,
+    })
+  })
+
   it('calls invite_preview and accept_invite RPCs', async () => {
     const rpc = vi
       .fn()

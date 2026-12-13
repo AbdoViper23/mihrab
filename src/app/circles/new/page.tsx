@@ -1,54 +1,51 @@
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { ArrowLeft } from 'lucide-react'
+import { WarningCircleIcon } from '@phosphor-icons/react/dist/ssr'
 import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { getManagedMosques } from '@/core/mosques'
+import { PageHeader } from '@/components/shell/page-header'
+import { EmptyState } from '@/components/social/empty-state'
 import { NewCircleForm } from '@/features/circles/components/new-circle-form'
-import { Button } from '@/components/ui/button'
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
-export default async function NewCirclePage() {
+export default async function NewCirclePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ type?: string }>
+}) {
   const t = await getTranslations('circles')
 
   if (!isSupabaseConfigured()) {
     return (
-      <Card className="mx-auto max-w-xl">
-        <CardHeader className="text-start">
-          <CardTitle>{t('notConfigured.title')}</CardTitle>
-          <CardDescription>{t('notConfigured.description')}</CardDescription>
-        </CardHeader>
-      </Card>
+      <>
+        <PageHeader back="/circles" title={t('new.title')} />
+        <EmptyState
+          icon={WarningCircleIcon}
+          title={t('notConfigured.title')}
+          body={t('notConfigured.description')}
+        />
+      </>
     )
   }
 
-  const supabase = await createClient()
-  const user = await getSessionUser()
+  const [user, { type }] = await Promise.all([getSessionUser(), searchParams])
 
   if (!user) {
     redirect('/login?next=/circles/new')
   }
 
+  const supabase = await createClient()
   const managed = await getManagedMosques(supabase, user.id)
   const mosqueOptions = managed.map((item) => ({
     id: item.mosque.id,
     name: item.mosque.name,
   }))
 
-  return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
-      <div className="flex flex-col gap-2 text-start">
-        <Button asChild variant="ghost" size="sm" className="-ms-2 w-fit text-muted-foreground">
-          <Link href="/circles">
-            <ArrowLeft className="size-4 rtl:rotate-180" />
-            <span>{t('new.backToCircles')}</span>
-          </Link>
-        </Button>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">{t('new.title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('new.subtitle')}</p>
-      </div>
+  const initialType = type === 'learning' || type === 'friends' ? type : null
 
-      <NewCircleForm managedMosques={mosqueOptions} />
-    </div>
+  return (
+    <>
+      <PageHeader back="/circles" title={t('new.title')} />
+      <NewCircleForm managedMosques={mosqueOptions} initialType={initialType} />
+    </>
   )
 }

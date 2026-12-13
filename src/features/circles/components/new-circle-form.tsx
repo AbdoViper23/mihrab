@@ -1,15 +1,26 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useId, useState, useTransition, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
-import { BookOpen, Loader2, Users } from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
+import {
+  BookOpenTextIcon,
+  CalendarCheckIcon,
+  ChalkboardTeacherIcon,
+  ChatsCircleIcon,
+  CheckCircleIcon,
+  CheckIcon,
+  CircleIcon,
+  CircleNotchIcon,
+  ExamIcon,
+  StorefrontIcon,
+  UsersThreeIcon,
+  type Icon,
+} from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { createCircleAction } from '@/features/circles/actions'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -19,6 +30,7 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
 
 export interface AdminMosqueOption {
   id: string
@@ -27,238 +39,385 @@ export interface AdminMosqueOption {
 
 export interface NewCircleFormProps {
   managedMosques: AdminMosqueOption[]
+  /** Preselect a type and open step 2 (`/circles/new?type=learning`). */
+  initialType?: CircleKind | null
 }
 
-export function NewCircleForm({ managedMosques }: NewCircleFormProps) {
+type CircleKind = 'learning' | 'friends'
+
+const TYPE_ICON: Record<CircleKind, Icon> = {
+  friends: UsersThreeIcon,
+  learning: ChalkboardTeacherIcon,
+}
+
+/** A labelled switch with a one-line explanation (the whole row toggles). */
+function SettingRow({
+  id,
+  icon: RowIcon,
+  label,
+  hint,
+  badge,
+  checked,
+  onCheckedChange,
+}: {
+  id: string
+  icon: Icon
+  label: string
+  hint: string
+  badge?: ReactNode
+  checked: boolean
+  onCheckedChange: (next: boolean) => void
+}) {
+  return (
+    <div className="flex items-start gap-3 border-b border-line py-3.5 last:border-b-0">
+      <RowIcon aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-ink" />
+      <div className="min-w-0 flex-1 text-start">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <label htmlFor={id} className="cursor-pointer text-name font-semibold text-ink">
+            {label}
+          </label>
+          {badge}
+        </div>
+        <p id={`${id}-hint`} className="mt-0.5 text-small text-ink-2">
+          {hint}
+        </p>
+      </div>
+      <Switch
+        id={id}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        aria-describedby={`${id}-hint`}
+        className="mt-0.5"
+      />
+    </div>
+  )
+}
+
+export function NewCircleForm({ managedMosques, initialType = null }: NewCircleFormProps) {
   const router = useRouter()
-  const t = useTranslations('circles.new')
+  const t = useTranslations('circles')
+  const dir = useLocale().startsWith('ar') ? 'rtl' : 'ltr'
+  const uid = useId()
   const [isPending, startTransition] = useTransition()
 
-  const [type, setType] = useState<'learning' | 'friends'>('learning')
+  const [type, setType] = useState<CircleKind | null>(initialType)
+  const [step, setStep] = useState<1 | 2>(initialType ? 2 : 1)
+
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [mosqueId, setMosqueId] = useState<string>('none')
   const [listed, setListed] = useState(false)
 
+  // Learning circle settings (defaults = create_circle defaults)
   const [attendance, setAttendance] = useState(true)
   const [progress, setProgress] = useState(true)
   const [grades, setGrades] = useState(false)
   const [parentNotes, setParentNotes] = useState(true)
+  // Friends circle settings
+  const [chat, setChat] = useState(true)
+
+  const goTo = (next: 1 | 2) => {
+    setStep(next)
+    window.scrollTo({ top: 0 })
+  }
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (!type) return
+
+    const common = {
+      name,
+      description: description.trim() || null,
+      mosque_id: mosqueId === 'none' ? null : mosqueId,
+      listed: mosqueId !== 'none' && listed,
+    }
 
     startTransition(async () => {
-      const result = await createCircleAction({
-        type,
-        name,
-        description: description.trim() || null,
-        mosque_id: mosqueId === 'none' ? null : mosqueId,
-        listed: mosqueId !== 'none' && listed,
-        settings:
-          type === 'learning'
-            ? {
-                attendance,
-                progress,
-                grades,
-                parent_notes: parentNotes,
-              }
-            : undefined,
-      })
+      const result = await createCircleAction(
+        type === 'learning'
+          ? {
+              ...common,
+              type: 'learning',
+              settings: { attendance, progress, grades, parent_notes: parentNotes },
+            }
+          : { ...common, type: 'friends', settings: { chat } },
+      )
 
       if (!result.ok) {
         toast.error(result.error)
         return
       }
 
-      toast.success(t('created'))
+      toast.success(t('new.created'))
       router.push(`/circles/${result.data.id}`)
       router.refresh()
     })
   }
 
+  const stepBar = (
+    <div className="px-4 pt-4">
+      <div className="flex gap-1.5" aria-hidden="true">
+        <span className="h-1 flex-1 rounded-full bg-ink" />
+        <span className={cn('h-1 flex-1 rounded-full', step === 2 ? 'bg-ink' : 'bg-line')} />
+      </div>
+      <p className="mt-2 text-meta font-medium text-ink-2">{t('new.step', { step })}</p>
+    </div>
+  )
+
+  if (step === 1 || !type) {
+    const options: CircleKind[] = ['friends', 'learning']
+    return (
+      <div className="mx-auto w-full max-w-[680px] pb-8">
+        {stepBar}
+        <div className="px-4 pt-3 text-start">
+          <h2 id={`${uid}-type`} className="text-title font-semibold leading-tight text-ink">
+            {t('new.typeQuestion')}
+          </h2>
+          <p className="mt-1 text-small text-ink-2">{t('new.typeHelp')}</p>
+        </div>
+
+        <div
+          role="radiogroup"
+          aria-labelledby={`${uid}-type`}
+          className="grid grid-cols-1 gap-3 px-4 pt-5 sm:grid-cols-2"
+        >
+          {options.map((kind) => {
+            const KindIcon = TYPE_ICON[kind]
+            const selected = type === kind
+            return (
+              <button
+                key={kind}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setType(kind)}
+                className={cn(
+                  'flex flex-col gap-4 rounded-xl border p-5 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                  selected
+                    ? 'border-ink bg-[#f7f8fb] shadow-[inset_0_0_0_1px_var(--ink)]'
+                    : 'border-line hover:border-seen',
+                )}
+              >
+                <div className="flex items-start gap-4">
+                  <span
+                    className={cn(
+                      'grid size-14 shrink-0 place-items-center rounded-xl transition-colors',
+                      selected ? 'bg-ink text-white' : 'bg-tint text-ink',
+                    )}
+                  >
+                    <KindIcon aria-hidden="true" className="size-8" weight={selected ? 'fill' : 'regular'} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[18px] font-semibold leading-snug text-ink">
+                      {t(`new.${kind}.title`)}
+                    </span>
+                    <span className="mt-1 block text-small text-ink-2">{t(`new.${kind}.tagline`)}</span>
+                  </span>
+                  {selected ? (
+                    <CheckCircleIcon weight="fill" aria-hidden="true" className="size-6 shrink-0 text-ink" />
+                  ) : (
+                    <CircleIcon aria-hidden="true" className="size-6 shrink-0 text-seen" />
+                  )}
+                </div>
+                <ul className="flex flex-col gap-2 border-t border-line pt-4">
+                  {(['point1', 'point2', 'point3'] as const).map((p) => (
+                    <li key={p} className="flex items-start gap-2 text-small text-ink">
+                      <CheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-2" weight="bold" />
+                      <span>{t(`new.${kind}.${p}`)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="px-4 pt-6">
+          <Button
+            type="button"
+            size="lg"
+            className="w-full sm:ms-auto sm:flex sm:w-56"
+            disabled={!type}
+            onClick={() => goTo(2)}
+          >
+            {t('new.continue')}
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
+  const TypeIcon = TYPE_ICON[type]
+  const nextUpdate = (
+    <span className="inline-flex h-5 items-center rounded-full bg-gold px-2 text-[11px] font-semibold text-ink">
+      {t('features.nextUpdate')}
+    </span>
+  )
+
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-          {/* Circle type */}
-          <div className="flex flex-col gap-2 text-start">
-            <Label>{t('fields.type')}</Label>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => setType('learning')}
-                className={`flex flex-col gap-1.5 rounded-xl border p-4 text-start transition-colors ${
-                  type === 'learning'
-                    ? 'border-primary bg-primary/5'
-                    : 'border-border hover:border-primary/40'
-                }`}
-              >
-                <div className="flex items-center gap-2 font-medium text-foreground">
-                  <BookOpen className="size-4 text-primary" />
-                  <span>{t('fields.typeLearning')}</span>
-                </div>
-                <p className="text-xs text-muted-foreground">{t('fields.typeLearningHint')}</p>
-              </button>
+    <form onSubmit={handleSubmit} className="mx-auto w-full max-w-[680px] pb-8">
+      {stepBar}
 
-              <button
-                type="button"
-                onClick={() => setType('friends')}
-                className={`flex flex-col gap-1.5 rounded-xl border p-4 text-start transition-colors ${
-                  type === 'friends'
-                    ? 'border-primary bg-primary/5'
-                    : 'border-border hover:border-primary/40'
-                }`}
-              >
-                <div className="flex items-center gap-2 font-medium text-foreground">
-                  <Users className="size-4 text-primary" />
-                  <span>{t('fields.typeFriends')}</span>
-                </div>
-                <p className="text-xs text-muted-foreground">{t('fields.typeFriendsHint')}</p>
-              </button>
-            </div>
-          </div>
+      {/* Chosen type */}
+      <div className="mx-4 mt-3 flex items-center gap-3 rounded-xl border border-line p-3">
+        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-ink text-white">
+          <TypeIcon weight="fill" aria-hidden="true" className="size-6" />
+        </span>
+        <div className="min-w-0 flex-1 text-start">
+          <p className="text-name font-semibold text-ink">{t(`new.${type}.title`)}</p>
+          <p className="truncate text-meta text-ink-2">{t(`new.${type}.tagline`)}</p>
+        </div>
+        <Button type="button" variant="secondary" size="sm" onClick={() => goTo(1)}>
+          {t('new.change')}
+        </Button>
+      </div>
 
-          {/* Name */}
-          <div className="flex flex-col gap-2 text-start">
-            <Label htmlFor="circle-name">{t('fields.name')}</Label>
+      {/* Details */}
+      <section aria-labelledby={`${uid}-details`} className="px-4">
+        <h2 id={`${uid}-details`} className="pb-3 pt-6 text-heading font-semibold text-ink">
+          {t('new.detailsTitle')}
+        </h2>
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5 text-start">
+            <label htmlFor={`${uid}-name`} className="text-small font-medium text-ink">
+              {t('new.fields.name')}
+            </label>
             <Input
-              id="circle-name"
+              id={`${uid}-name`}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={t('fields.namePlaceholder')}
+              placeholder={t(
+                type === 'learning'
+                  ? 'new.fields.namePlaceholderLearning'
+                  : 'new.fields.namePlaceholderFriends',
+              )}
               required
               minLength={2}
               maxLength={120}
+              autoComplete="off"
             />
           </div>
 
-          {/* Description */}
-          <div className="flex flex-col gap-2 text-start">
-            <Label htmlFor="circle-description">{t('fields.description')}</Label>
+          <div className="flex flex-col gap-1.5 text-start">
+            <label htmlFor={`${uid}-description`} className="text-small font-medium text-ink">
+              {t('new.fields.description')}
+            </label>
             <Textarea
-              id="circle-description"
+              id={`${uid}-description`}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder={t('fields.descriptionPlaceholder')}
+              placeholder={t('new.fields.descriptionPlaceholder')}
               rows={3}
               maxLength={1000}
             />
           </div>
 
-          {/* Optional link to managed mosque */}
           {managedMosques.length > 0 && (
-            <div className="flex flex-col gap-4 rounded-xl border bg-muted/30 p-4 text-start">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="circle-mosque">{t('fields.mosque')}</Label>
-                <Select
-                  value={mosqueId}
-                  onValueChange={(value) => {
-                    setMosqueId(value)
-                    if (value === 'none') setListed(false)
-                  }}
-                >
-                  <SelectTrigger id="circle-mosque">
-                    <SelectValue placeholder={t('fields.mosqueNone')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">{t('fields.mosqueNone')}</SelectItem>
-                    {managedMosques.map((m) => (
-                      <SelectItem key={m.id} value={m.id}>
-                        {m.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
+            <div className="flex flex-col gap-1.5 text-start">
+              <label htmlFor={`${uid}-mosque`} className="text-small font-medium text-ink">
+                {t('new.fields.mosque')}
+              </label>
+              <Select
+                dir={dir}
+                value={mosqueId}
+                onValueChange={(value) => {
+                  setMosqueId(value)
+                  if (value === 'none') setListed(false)
+                }}
+              >
+                <SelectTrigger id={`${uid}-mosque`}>
+                  <SelectValue placeholder={t('new.fields.mosqueNone')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{t('new.fields.mosqueNone')}</SelectItem>
+                  {managedMosques.map((m) => (
+                    <SelectItem key={m.id} value={m.id}>
+                      {m.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {mosqueId !== 'none' && (
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex flex-col gap-0.5">
-                    <Label htmlFor="circle-listed" className="cursor-pointer">
-                      {t('fields.listed')}
-                    </Label>
-                    <p className="text-xs text-muted-foreground">{t('fields.listedHint')}</p>
-                  </div>
-                  <Switch
-                    id="circle-listed"
-                    checked={listed}
-                    onCheckedChange={setListed}
-                  />
-                </div>
+                <SettingRow
+                  id={`${uid}-listed`}
+                  icon={StorefrontIcon}
+                  label={t('new.fields.listed')}
+                  hint={t('new.fields.listedHint')}
+                  checked={listed}
+                  onCheckedChange={setListed}
+                />
               )}
             </div>
           )}
+        </div>
+      </section>
 
-          {/* Learning settings */}
-          {type === 'learning' && (
-            <div className="flex flex-col gap-4 rounded-xl border p-4 text-start">
-              <h2 className="text-sm font-semibold text-foreground">
-                {t('fields.settingsTitle')}
-              </h2>
-
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex flex-col gap-0.5">
-                  <Label htmlFor="setting-attendance" className="cursor-pointer">
-                    {t('fields.attendance')}
-                  </Label>
-                  <p className="text-xs text-muted-foreground">{t('fields.attendanceHint')}</p>
-                </div>
-                <Switch
-                  id="setting-attendance"
-                  checked={attendance}
-                  onCheckedChange={setAttendance}
-                />
-              </div>
-
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex flex-col gap-0.5">
-                  <Label htmlFor="setting-progress" className="cursor-pointer">
-                    {t('fields.progress')}
-                  </Label>
-                  <p className="text-xs text-muted-foreground">{t('fields.progressHint')}</p>
-                </div>
-                <Switch
-                  id="setting-progress"
-                  checked={progress}
-                  onCheckedChange={setProgress}
-                />
-              </div>
-
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex flex-col gap-0.5">
-                  <Label htmlFor="setting-grades" className="cursor-pointer">
-                    {t('fields.grades')}
-                  </Label>
-                  <p className="text-xs text-muted-foreground">{t('fields.gradesHint')}</p>
-                </div>
-                <Switch id="setting-grades" checked={grades} onCheckedChange={setGrades} />
-              </div>
-
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex flex-col gap-0.5">
-                  <Label htmlFor="setting-parent-notes" className="cursor-pointer">
-                    {t('fields.parentNotes')}
-                  </Label>
-                  <p className="text-xs text-muted-foreground">{t('fields.parentNotesHint')}</p>
-                </div>
-                <Switch
-                  id="setting-parent-notes"
-                  checked={parentNotes}
-                  onCheckedChange={setParentNotes}
-                />
-              </div>
-            </div>
-          )}
-
-          <div className="flex items-center justify-end gap-2">
-            <Button type="submit" disabled={isPending || name.trim().length < 2}>
-              {isPending && <Loader2 className="size-4 animate-spin" />}
-              <span>{isPending ? t('submitting') : t('submit')}</span>
-            </Button>
+      {/* Settings */}
+      <section aria-labelledby={`${uid}-settings`} className="px-4">
+        <h2 id={`${uid}-settings`} className="pb-1 pt-7 text-heading font-semibold text-ink">
+          {t(type === 'learning' ? 'new.settingsTitleLearning' : 'new.settingsTitleFriends')}
+        </h2>
+        {type === 'learning' ? (
+          <div>
+            <SettingRow
+              id={`${uid}-attendance`}
+              icon={CalendarCheckIcon}
+              label={t('features.attendance')}
+              hint={t('new.settings.attendanceHint')}
+              checked={attendance}
+              onCheckedChange={setAttendance}
+            />
+            <SettingRow
+              id={`${uid}-progress`}
+              icon={BookOpenTextIcon}
+              label={t('features.progress')}
+              hint={t('new.settings.progressHint')}
+              checked={progress}
+              onCheckedChange={setProgress}
+            />
+            <SettingRow
+              id={`${uid}-grades`}
+              icon={ExamIcon}
+              label={t('features.grades')}
+              hint={t('new.settings.gradesHint')}
+              checked={grades}
+              onCheckedChange={setGrades}
+            />
+            <SettingRow
+              id={`${uid}-parent-chat`}
+              icon={ChatsCircleIcon}
+              label={t('features.parentChat')}
+              hint={t('new.settings.parentChatHint')}
+              checked={parentNotes}
+              onCheckedChange={setParentNotes}
+            />
           </div>
-        </form>
-      </CardContent>
-    </Card>
+        ) : (
+          <div>
+            <SettingRow
+              id={`${uid}-chat`}
+              icon={ChatsCircleIcon}
+              label={t('features.groupChat')}
+              hint={t('new.settings.groupChatHint')}
+              badge={nextUpdate}
+              checked={chat}
+              onCheckedChange={setChat}
+            />
+          </div>
+        )}
+      </section>
+
+      <div className="px-4 pt-6">
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full sm:ms-auto sm:flex sm:w-56"
+          disabled={isPending || name.trim().length < 2}
+        >
+          {isPending && <CircleNotchIcon className="animate-spin" />}
+          {isPending ? t('new.submitting') : t('new.submit')}
+        </Button>
+      </div>
+    </form>
   )
 }

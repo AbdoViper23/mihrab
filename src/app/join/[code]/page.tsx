@@ -1,12 +1,18 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
-import { AlertCircle, Users } from 'lucide-react'
+import {
+  ClockCountdownIcon,
+  LinkBreakIcon,
+  LockSimpleIcon,
+  WarningCircleIcon,
+} from '@phosphor-icons/react/dist/ssr'
 import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { getInvitePreview } from '@/core/circles'
-import { AcceptInviteButton } from '@/features/circles/components/join-circle-card'
-import { Badge } from '@/components/ui/badge'
+import { PageHeader } from '@/components/shell/page-header'
+import { EmptyState, type PhosphorIcon } from '@/components/social/empty-state'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { AcceptInviteButton } from '@/features/circles/components/join-circle-card'
+import { CircleAvatar, MetaChip, TypeChip } from '@/features/circles/components/circle-ui'
 
 export default async function JoinCirclePage({
   params,
@@ -16,14 +22,16 @@ export default async function JoinCirclePage({
   const { code } = await params
   const t = await getTranslations('circles')
 
+  const shell = (children: React.ReactNode) => (
+    <>
+      <PageHeader title={t('join.pageTitle')} />
+      <div className="mx-auto flex w-full max-w-md flex-col px-4 py-8">{children}</div>
+    </>
+  )
+
   if (!isSupabaseConfigured()) {
-    return (
-      <Card className="mx-auto max-w-md">
-        <CardHeader className="text-start">
-          <CardTitle>{t('notConfigured.title')}</CardTitle>
-          <CardDescription>{t('notConfigured.description')}</CardDescription>
-        </CardHeader>
-      </Card>
+    return shell(
+      <EmptyState icon={WarningCircleIcon} title={t('notConfigured.title')} body={t('notConfigured.description')} />,
     )
   }
 
@@ -33,105 +41,68 @@ export default async function JoinCirclePage({
     getSessionUser(),
   ])
 
+  const problem = (icon: PhosphorIcon, title: string, body: string) =>
+    shell(
+      <EmptyState
+        icon={icon}
+        title={title}
+        body={body}
+        action={
+          <Button asChild variant="secondary">
+            <Link href="/">{t('join.goHome')}</Link>
+          </Button>
+        }
+      />,
+    )
+
   if (!preview) {
-    return (
-      <Card className="mx-auto max-w-md">
-        <CardHeader className="text-start">
-          <div className="flex items-center gap-2 text-destructive">
-            <AlertCircle className="size-5" />
-            <CardTitle className="text-lg">{t('join.invalidTitle')}</CardTitle>
-          </div>
-          <CardDescription>{t('join.invalidDescription')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button asChild variant="outline" className="w-full">
-            <Link href="/">{t('join.goHome')}</Link>
-          </Button>
-        </CardContent>
-      </Card>
-    )
+    return problem(LinkBreakIcon, t('join.invalidTitle'), t('join.invalidDescription'))
   }
-
   if (preview.expired) {
-    return (
-      <Card className="mx-auto max-w-md">
-        <CardHeader className="text-start">
-          <div className="flex items-center gap-2 text-destructive">
-            <AlertCircle className="size-5" />
-            <CardTitle className="text-lg">{t('join.expiredTitle')}</CardTitle>
-          </div>
-          <CardDescription>{t('join.expiredDescription')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button asChild variant="outline" className="w-full">
-            <Link href="/">{t('join.goHome')}</Link>
-          </Button>
-        </CardContent>
-      </Card>
-    )
+    return problem(ClockCountdownIcon, t('join.expiredTitle'), t('join.expiredDescription'))
   }
-
   if (preview.used) {
-    return (
-      <Card className="mx-auto max-w-md">
-        <CardHeader className="text-start">
-          <div className="flex items-center gap-2 text-destructive">
-            <AlertCircle className="size-5" />
-            <CardTitle className="text-lg">{t('join.usedTitle')}</CardTitle>
-          </div>
-          <CardDescription>{t('join.usedDescription')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button asChild variant="outline" className="w-full">
-            <Link href="/">{t('join.goHome')}</Link>
-          </Button>
-        </CardContent>
-      </Card>
-    )
+    return problem(LinkBreakIcon, t('join.usedTitle'), t('join.usedDescription'))
   }
 
   const nextParam = encodeURIComponent(`/join/${code}`)
 
-  return (
-    <Card className="mx-auto max-w-md">
-      <CardHeader className="text-start">
-        <div className="flex items-center gap-2 text-primary">
-          <Users className="size-5" />
-          <span className="text-xs font-semibold uppercase tracking-wide">
-            {t('join.title')}
-          </span>
-        </div>
-        <CardTitle className="mt-1 text-xl">{preview.circle_name}</CardTitle>
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <Badge variant="default">{t(`types.${preview.circle_type}`)}</Badge>
-          <Badge variant="secondary">
-            {t('join.asRole', { role: t(`roles.${preview.role}`) })}
-          </Badge>
-        </div>
-        {preview.student_name && (
-          <CardDescription className="pt-2 text-sm font-medium text-foreground">
-            {t('join.forChild', { student: preview.student_name })}
-          </CardDescription>
-        )}
-      </CardHeader>
+  return shell(
+    <div className="flex flex-col items-center rounded-2xl border border-line px-6 pb-6 pt-8 text-center">
+      <CircleAvatar name={preview.circle_name} size={88} ring="fresh" />
+      <p className="mt-5 text-small text-ink-2">{t('join.title')}</p>
+      <h2 className="mt-1 text-title font-semibold leading-tight text-ink">
+        <bdi>{preview.circle_name}</bdi>
+      </h2>
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+        <TypeChip type={preview.circle_type} label={t(`types.${preview.circle_type}`)} />
+        <MetaChip>{t('join.asRole', { role: t(`roles.${preview.role}`) })}</MetaChip>
+      </div>
+      {preview.student_name && (
+        <p className="mt-3 text-name font-semibold text-ink">
+          {t('join.forChild', { student: preview.student_name })}
+        </p>
+      )}
 
-      <CardContent className="flex flex-col gap-3">
+      <div className="mt-6 flex w-full flex-col gap-2">
         {user ? (
           <AcceptInviteButton code={code} />
         ) : (
           <>
-            <p className="text-start text-sm text-muted-foreground">
-              {t('join.signInPrompt')}
-            </p>
-            <Button asChild className="w-full">
+            <p className="pb-1 text-small text-ink-2">{t('join.signInPrompt')}</p>
+            <Button asChild size="lg" className="w-full">
               <Link href={`/login?next=${nextParam}`}>{t('join.signInButton')}</Link>
             </Button>
-            <Button asChild variant="outline" className="w-full">
+            <Button asChild variant="secondary" size="lg" className="w-full">
               <Link href={`/signup?next=${nextParam}`}>{t('join.signUpButton')}</Link>
             </Button>
           </>
         )}
-      </CardContent>
-    </Card>
+      </div>
+      <p className="mt-5 text-meta text-ink-2">
+        <LockSimpleIcon aria-hidden="true" className="me-1 inline size-3.5 align-[-2px]" />
+        {t('list.signInDescription')}
+      </p>
+    </div>,
   )
 }

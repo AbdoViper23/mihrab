@@ -1,20 +1,18 @@
+import { PageHeader } from '@/components/shell/page-header'
 import { Skeleton } from '@/components/ui/skeleton'
+import { CircleColumn } from '@/features/circles/components/circle-ui'
 
 export default function CirclesLoading() {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-4 w-72 max-w-full" />
-        </div>
-        <Skeleton className="h-10 w-32" />
-      </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-36 w-full rounded-xl" />
+    <>
+      <PageHeader title={<Skeleton className="h-5 w-24" />} />
+      <CircleColumn className="flex flex-col gap-3 px-4 pt-4">
+        <Skeleton className="h-20 w-full rounded-xl" />
+        <Skeleton className="mt-3 h-5 w-36" />
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Skeleton key={i} className="h-32 w-full rounded-xl" />
         ))}
-      </div>
-    </div>
+      </CircleColumn>
+    </>
   )
 }

@@ -4,7 +4,13 @@ import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { BookOpen, CalendarCheck, ChevronDown, ChevronUp, Loader2, Save, Star } from 'lucide-react'
+import {
+  BookOpenTextIcon,
+  CaretDownIcon,
+  CircleNotchIcon,
+  StarIcon,
+  StudentIcon,
+} from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import type { LearningCircleSettings } from '@/core/circles'
 import type { TodaySessionState } from '@/core/progress'
@@ -12,12 +18,13 @@ import type { AttendanceStatus, ProgressKind } from '@/core/schemas/progress'
 import { getSurah, SURAHS } from '@/core/quran/surahs'
 import type { StudentWithGuardianInfo } from '@/core/students'
 import { saveSessionAction } from '@/features/circles/actions'
-import { Badge } from '@/components/ui/badge'
+import { EmptyState } from '@/components/social/empty-state'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
+import { CircleAvatar } from './circle-ui'
 
 export interface TodaySessionFormProps {
   circleId: string
@@ -72,9 +79,9 @@ function StarRatingInput({
   onChange: (next: number) => void
 }) {
   return (
-    <div className="flex flex-col gap-1 text-start">
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      <div className="flex items-center gap-0.5">
+    <div className="flex flex-col gap-1 text-start" role="group" aria-label={label}>
+      <span className="text-meta font-medium text-ink-2">{label}</span>
+      <div className="-ms-1 flex items-center">
         {[1, 2, 3, 4, 5].map((star) => {
           const filled = (value ?? 0) >= star
           return (
@@ -83,12 +90,12 @@ function StarRatingInput({
               type="button"
               onClick={() => onChange(star)}
               aria-label={`${label} ${star}/5`}
-              className="rounded p-1 hover:bg-muted focus:outline-none"
+              aria-pressed={filled}
+              className="grid size-9 place-items-center rounded-full hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <Star
-                className={`size-4 ${
-                  filled ? 'fill-amber-500 text-amber-500' : 'text-muted-foreground/40'
-                }`}
+              <StarIcon
+                weight={filled ? 'fill' : 'regular'}
+                className={cn('size-5', filled ? 'text-ink' : 'text-seen')}
               />
             </button>
           )
@@ -222,312 +229,290 @@ export function TodaySessionForm({
   }
 
   if (students.length === 0) {
-    return (
-      <Card>
-        <CardContent className="py-8 text-center text-sm text-muted-foreground">
-          {t('noStudents')}
-        </CardContent>
-      </Card>
-    )
+    return <EmptyState icon={StudentIcon} title={t('title')} body={t('noStudents')} />
   }
 
+  const dateLabel = (() => {
+    try {
+      return new Intl.DateTimeFormat(locale, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'UTC',
+      }).format(new Date(`${sessionDate}T12:00:00Z`))
+    } catch {
+      return sessionDate
+    }
+  })()
+
+  const selectClass =
+    'h-10 w-full rounded-[10px] border border-input bg-[#fafafa] px-2 text-small text-ink focus-visible:border-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
+  const fieldLabel = 'text-meta font-medium text-ink-2'
+
   return (
-    <Card>
-      <CardHeader className="text-start">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <CalendarCheck className="size-4 text-primary" />
-          <span>{t('title')}</span>
-        </CardTitle>
-        <CardDescription>{t('subtitle', { date: sessionDate })}</CardDescription>
-      </CardHeader>
+    <form onSubmit={handleSave} className="flex flex-col">
+      <div className="px-4 pt-4 text-start">
+        <h3 className="text-heading font-semibold text-ink">{t('title')}</h3>
+        <p className="mt-0.5 text-small text-ink-2">{t('subtitle', { date: dateLabel })}</p>
+        <div className="mt-3 flex flex-col gap-1.5">
+          <Label htmlFor="today-session-title" className="text-small font-medium text-ink">
+            {t('sessionTitleLabel')}
+          </Label>
+          <Input
+            id="today-session-title"
+            value={sessionTitle}
+            onChange={(e) => setSessionTitle(e.target.value)}
+            placeholder={t('sessionTitlePlaceholder')}
+            maxLength={160}
+          />
+        </div>
+      </div>
 
-      <CardContent>
-        <form onSubmit={handleSave} className="flex flex-col gap-5">
-          <div className="flex flex-col gap-1.5 text-start">
-            <Label htmlFor="today-session-title">{t('sessionTitleLabel')}</Label>
-            <Input
-              id="today-session-title"
-              value={sessionTitle}
-              onChange={(e) => setSessionTitle(e.target.value)}
-              placeholder={t('sessionTitlePlaceholder')}
-              maxLength={160}
-            />
-          </div>
+      <ul className="mt-3">
+        {students.map((student) => {
+          const currentAtt = attendance[student.id]
+          const draft = drafts[student.id] ?? createDefaultDraft()
+          const savedCount = todayState.progressCountByStudent[student.id] ?? 0
+          const fromSurah = getSurah(draft.surahFrom)
+          const toSurah = getSurah(draft.surahTo)
 
-          <div className="flex flex-col gap-3">
-            {students.map((student) => {
-              const currentAtt = attendance[student.id]
-              const draft = drafts[student.id] ?? createDefaultDraft()
-              const savedCount = todayState.progressCountByStudent[student.id] ?? 0
-              const fromSurah = getSurah(draft.surahFrom)
-              const toSurah = getSurah(draft.surahTo)
+          return (
+            <li key={student.id} className="flex flex-col gap-3 border-t border-line px-4 py-4">
+              <div className="flex items-center gap-3">
+                <CircleAvatar name={student.display_name} size={40} />
+                <div className="min-w-0 flex-1 text-start">
+                  <Link
+                    href={`/circles/${circleId}/students/${student.id}`}
+                    className="block truncate text-name font-semibold text-ink hover:underline"
+                  >
+                    {student.display_name}
+                  </Link>
+                  {savedCount > 0 && (
+                    <p className="text-meta text-ink-2">{t('savedToday', { count: savedCount })}</p>
+                  )}
+                </div>
+                {settings.progress && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={draft.enabled ? 'default' : 'secondary'}
+                    aria-expanded={draft.enabled}
+                    onClick={() => updateDraft(student.id, { enabled: !draft.enabled })}
+                  >
+                    <BookOpenTextIcon />
+                    {draft.enabled ? t('removeProgress') : t('addProgress')}
+                    <CaretDownIcon
+                      className={cn('size-3.5 transition-transform', draft.enabled && 'rotate-180')}
+                    />
+                  </Button>
+                )}
+              </div>
 
-              return (
+              {settings.attendance && (
                 <div
-                  key={student.id}
-                  className="flex flex-col gap-3 rounded-xl border bg-card p-3.5"
+                  role="radiogroup"
+                  aria-label={student.display_name}
+                  className="grid grid-cols-4 gap-1 rounded-[10px] bg-fill p-1"
                 >
-                  <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex flex-wrap items-center gap-2 text-start">
-                      <Link
-                        href={`/circles/${circleId}/students/${student.id}`}
-                        className="text-sm font-semibold text-foreground hover:text-primary hover:underline"
+                  {ATTENDANCE_OPTIONS.map((status) => {
+                    const on = currentAtt === status
+                    return (
+                      <button
+                        key={status}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() =>
+                          setAttendance((prev) => ({
+                            ...prev,
+                            [student.id]: status,
+                          }))
+                        }
+                        className={cn(
+                          'h-8 truncate rounded-[8px] px-1 text-meta font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring',
+                          on
+                            ? status === 'absent'
+                              ? 'bg-destructive text-white'
+                              : 'bg-ink text-white'
+                            : 'text-ink-2 hover:text-ink',
+                        )}
                       >
-                        {student.display_name}
-                      </Link>
-                      {savedCount > 0 && (
-                        <Badge variant="secondary" className="text-[11px]">
-                          {t('savedToday', { count: savedCount })}
-                        </Badge>
-                      )}
+                        {t(`attendance.${status}`)}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+
+              {settings.progress && draft.enabled && (
+                <div className="flex flex-col gap-4 rounded-xl border border-line p-3 text-start">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={fieldLabel}>{t('kind')}</span>
+                    {(['memorization', 'revision'] as const).map((kind) => (
+                      <button
+                        key={kind}
+                        type="button"
+                        aria-pressed={draft.kind === kind}
+                        onClick={() => updateDraft(student.id, { kind })}
+                        className={cn(
+                          'h-8 rounded-full px-3 text-meta font-semibold transition-colors',
+                          draft.kind === kind ? 'bg-ink text-white' : 'bg-fill text-ink',
+                        )}
+                      >
+                        {t(`kinds.${kind}`)}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-2.5 sm:grid-cols-[minmax(0,1fr)_6rem_minmax(0,1fr)_6rem]">
+                    <div className="flex flex-col gap-1">
+                      <Label htmlFor={`surah-from-${student.id}`} className={fieldLabel}>
+                        {t('surahFrom')}
+                      </Label>
+                      <select
+                        id={`surah-from-${student.id}`}
+                        value={draft.surahFrom}
+                        onChange={(e) => {
+                          const num = Number.parseInt(e.target.value, 10)
+                          updateDraft(student.id, {
+                            surahFrom: num,
+                            surahTo: num,
+                            ayahFrom: 1,
+                            ayahTo: Math.min(10, getSurah(num)?.ayahCount ?? 1),
+                          })
+                        }}
+                        className={selectClass}
+                      >
+                        {SURAHS.map((s) => (
+                          <option key={s.number} value={s.number}>
+                            {s.number}. {isArabic ? s.nameArabic : s.nameEnglish}
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {settings.attendance &&
-                        ATTENDANCE_OPTIONS.map((status) => (
-                          <Button
-                            key={status}
-                            type="button"
-                            size="sm"
-                            variant={currentAtt === status ? 'default' : 'outline'}
-                            onClick={() =>
-                              setAttendance((prev) => ({
-                                ...prev,
-                                [student.id]: status,
-                              }))
-                            }
-                            className="h-7 px-2.5 text-xs"
-                          >
-                            {t(`attendance.${status}`)}
-                          </Button>
-                        ))}
+                    <div className="flex flex-col gap-1">
+                      <Label htmlFor={`ayah-from-${student.id}`} className={fieldLabel}>
+                        {t('ayahFrom')}
+                      </Label>
+                      <Input
+                        id={`ayah-from-${student.id}`}
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        max={fromSurah?.ayahCount ?? 286}
+                        value={draft.ayahFrom}
+                        onChange={(e) =>
+                          updateDraft(student.id, {
+                            ayahFrom: Number.parseInt(e.target.value, 10) || 1,
+                          })
+                        }
+                        className="h-10 md:h-10"
+                      />
+                    </div>
 
-                      {settings.progress && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant={draft.enabled ? 'secondary' : 'ghost'}
-                          onClick={() =>
-                            updateDraft(student.id, { enabled: !draft.enabled })
-                          }
-                          className="h-7 px-2.5 text-xs text-primary"
-                        >
-                          <BookOpen className="size-3.5" />
-                          <span>
-                            {draft.enabled ? t('removeProgress') : t('addProgress')}
-                          </span>
-                          {draft.enabled ? (
-                            <ChevronUp className="size-3.5" />
-                          ) : (
-                            <ChevronDown className="size-3.5" />
-                          )}
-                        </Button>
-                      )}
+                    <div className="flex flex-col gap-1">
+                      <Label htmlFor={`surah-to-${student.id}`} className={fieldLabel}>
+                        {t('surahTo')}
+                      </Label>
+                      <select
+                        id={`surah-to-${student.id}`}
+                        value={draft.surahTo}
+                        onChange={(e) => {
+                          const num = Number.parseInt(e.target.value, 10)
+                          updateDraft(student.id, {
+                            surahTo: num,
+                            ayahTo: Math.min(draft.ayahTo, getSurah(num)?.ayahCount ?? 1),
+                          })
+                        }}
+                        className={selectClass}
+                      >
+                        {SURAHS.filter((s) => s.number >= draft.surahFrom).map((s) => (
+                          <option key={s.number} value={s.number}>
+                            {s.number}. {isArabic ? s.nameArabic : s.nameEnglish}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="flex flex-col gap-1">
+                      <Label htmlFor={`ayah-to-${student.id}`} className={fieldLabel}>
+                        {t('ayahTo')}
+                      </Label>
+                      <Input
+                        id={`ayah-to-${student.id}`}
+                        type="number"
+                        inputMode="numeric"
+                        min={draft.surahTo === draft.surahFrom ? draft.ayahFrom : 1}
+                        max={toSurah?.ayahCount ?? 286}
+                        value={draft.ayahTo}
+                        onChange={(e) =>
+                          updateDraft(student.id, {
+                            ayahTo: Number.parseInt(e.target.value, 10) || 1,
+                          })
+                        }
+                        className="h-10 md:h-10"
+                      />
                     </div>
                   </div>
 
-                  {settings.progress && draft.enabled && (
-                    <div className="flex flex-col gap-3 border-t pt-3 text-start">
-                      {/* Kind toggle */}
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-medium text-muted-foreground">
-                          {t('kind')}:
-                        </span>
-                        {(['memorization', 'revision'] as const).map((kind) => (
-                          <Button
-                            key={kind}
-                            type="button"
-                            size="sm"
-                            variant={draft.kind === kind ? 'default' : 'outline'}
-                            onClick={() => updateDraft(student.id, { kind })}
-                            className="h-7 px-2.5 text-xs"
-                          >
-                            {t(`kinds.${kind}`)}
-                          </Button>
-                        ))}
-                      </div>
-
-                      {/* Surah/Ayah From -> To */}
-                      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                        <div className="flex flex-col gap-1">
-                          <Label
-                            htmlFor={`surah-from-${student.id}`}
-                            className="text-xs text-muted-foreground"
-                          >
-                            {t('surahFrom')}
-                          </Label>
-                          <select
-                            id={`surah-from-${student.id}`}
-                            value={draft.surahFrom}
-                            onChange={(e) => {
-                              const num = Number.parseInt(e.target.value, 10)
-                              updateDraft(student.id, {
-                                surahFrom: num,
-                                surahTo: num,
-                                ayahFrom: 1,
-                                ayahTo: Math.min(10, getSurah(num)?.ayahCount ?? 1),
-                              })
-                            }}
-                            className="h-9 rounded-md border border-input bg-background px-2 text-xs text-foreground"
-                          >
-                            {SURAHS.map((s) => (
-                              <option key={s.number} value={s.number}>
-                                {s.number}. {isArabic ? s.nameArabic : s.nameEnglish}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div className="flex flex-col gap-1">
-                          <Label
-                            htmlFor={`ayah-from-${student.id}`}
-                            className="text-xs text-muted-foreground"
-                          >
-                            {t('ayahFrom')} (1–{fromSurah?.ayahCount ?? 1})
-                          </Label>
-                          <Input
-                            id={`ayah-from-${student.id}`}
-                            type="number"
-                            min={1}
-                            max={fromSurah?.ayahCount ?? 286}
-                            value={draft.ayahFrom}
-                            onChange={(e) =>
-                              updateDraft(student.id, {
-                                ayahFrom: Number.parseInt(e.target.value, 10) || 1,
-                              })
-                            }
-                            className="h-9 text-xs"
-                          />
-                        </div>
-
-                        <div className="flex flex-col gap-1">
-                          <Label
-                            htmlFor={`surah-to-${student.id}`}
-                            className="text-xs text-muted-foreground"
-                          >
-                            {t('surahTo')}
-                          </Label>
-                          <select
-                            id={`surah-to-${student.id}`}
-                            value={draft.surahTo}
-                            onChange={(e) => {
-                              const num = Number.parseInt(e.target.value, 10)
-                              updateDraft(student.id, {
-                                surahTo: num,
-                                ayahTo: Math.min(
-                                  draft.ayahTo,
-                                  getSurah(num)?.ayahCount ?? 1,
-                                ),
-                              })
-                            }}
-                            className="h-9 rounded-md border border-input bg-background px-2 text-xs text-foreground"
-                          >
-                            {SURAHS.filter((s) => s.number >= draft.surahFrom).map((s) => (
-                              <option key={s.number} value={s.number}>
-                                {s.number}. {isArabic ? s.nameArabic : s.nameEnglish}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div className="flex flex-col gap-1">
-                          <Label
-                            htmlFor={`ayah-to-${student.id}`}
-                            className="text-xs text-muted-foreground"
-                          >
-                            {t('ayahTo')} (1–{toSurah?.ayahCount ?? 1})
-                          </Label>
-                          <Input
-                            id={`ayah-to-${student.id}`}
-                            type="number"
-                            min={draft.surahTo === draft.surahFrom ? draft.ayahFrom : 1}
-                            max={toSurah?.ayahCount ?? 286}
-                            value={draft.ayahTo}
-                            onChange={(e) =>
-                              updateDraft(student.id, {
-                                ayahTo: Number.parseInt(e.target.value, 10) || 1,
-                              })
-                            }
-                            className="h-9 text-xs"
-                          />
-                        </div>
-                      </div>
-
-                      {/* Ratings + optional Grade */}
-                      <div className="flex flex-wrap items-end gap-5">
-                        <StarRatingInput
-                          label={t('tajweed')}
-                          value={draft.tajweedRating}
-                          onChange={(v) => updateDraft(student.id, { tajweedRating: v })}
-                        />
-                        <StarRatingInput
-                          label={t('fluency')}
-                          value={draft.fluencyRating}
-                          onChange={(v) => updateDraft(student.id, { fluencyRating: v })}
-                        />
-                        {settings.grades && (
-                          <div className="flex w-28 flex-col gap-1">
-                            <Label
-                              htmlFor={`grade-${student.id}`}
-                              className="text-xs text-muted-foreground"
-                            >
-                              {t('grade')}
-                            </Label>
-                            <Input
-                              id={`grade-${student.id}`}
-                              type="number"
-                              min={0}
-                              max={100}
-                              step="0.5"
-                              value={draft.grade}
-                              onChange={(e) =>
-                                updateDraft(student.id, { grade: e.target.value })
-                              }
-                              className="h-8 text-xs"
-                            />
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Note */}
-                      <div className="flex flex-col gap-1">
-                        <Label
-                          htmlFor={`note-${student.id}`}
-                          className="text-xs text-muted-foreground"
-                        >
-                          {t('note')}
+                  <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+                    <StarRatingInput
+                      label={t('tajweed')}
+                      value={draft.tajweedRating}
+                      onChange={(v) => updateDraft(student.id, { tajweedRating: v })}
+                    />
+                    <StarRatingInput
+                      label={t('fluency')}
+                      value={draft.fluencyRating}
+                      onChange={(v) => updateDraft(student.id, { fluencyRating: v })}
+                    />
+                    {settings.grades && (
+                      <div className="flex w-28 flex-col gap-1">
+                        <Label htmlFor={`grade-${student.id}`} className={fieldLabel}>
+                          {t('grade')}
                         </Label>
-                        <Textarea
-                          id={`note-${student.id}`}
-                          rows={2}
-                          value={draft.note}
-                          onChange={(e) =>
-                            updateDraft(student.id, { note: e.target.value })
-                          }
-                          placeholder={t('notePlaceholder')}
-                          maxLength={1000}
-                          className="text-xs"
+                        <Input
+                          id={`grade-${student.id}`}
+                          type="number"
+                          inputMode="decimal"
+                          min={0}
+                          max={100}
+                          step="0.5"
+                          value={draft.grade}
+                          onChange={(e) => updateDraft(student.id, { grade: e.target.value })}
+                          className="h-10 md:h-10"
                         />
                       </div>
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
+                    )}
+                  </div>
 
-          <div className="flex justify-end">
-            <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
-              {isPending ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Save className="size-4" />
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor={`note-${student.id}`} className={fieldLabel}>
+                      {t('note')}
+                    </Label>
+                    <Textarea
+                      id={`note-${student.id}`}
+                      rows={2}
+                      value={draft.note}
+                      onChange={(e) => updateDraft(student.id, { note: e.target.value })}
+                      placeholder={t('notePlaceholder')}
+                      maxLength={1000}
+                    />
+                  </div>
+                </div>
               )}
-              <span>{isPending ? t('saving') : t('saveButton')}</span>
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+            </li>
+          )
+        })}
+      </ul>
+
+      <div className="sticky bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-10 border-t border-line bg-background/95 px-4 py-3 backdrop-blur md:bottom-0">
+        <Button type="submit" size="lg" disabled={isPending} className="w-full sm:ms-auto sm:flex sm:w-56">
+          {isPending && <CircleNotchIcon className="animate-spin" />}
+          {isPending ? t('saving') : t('saveButton')}
+        </Button>
+      </div>
+    </form>
   )
 }

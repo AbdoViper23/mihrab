@@ -3,7 +3,7 @@
 import { useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Loader2, UserCheck } from 'lucide-react'
+import { CircleNotchIcon, UserCheckIcon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { acceptInviteAction } from '@/features/circles/actions'
 import { Button } from '@/components/ui/button'
@@ -44,13 +44,10 @@ export function AcceptInviteButton({ code }: AcceptInviteButtonProps) {
       type="button"
       onClick={handleAccept}
       disabled={isPending}
+      size="lg"
       className="w-full"
     >
-      {isPending ? (
-        <Loader2 className="size-4 animate-spin" />
-      ) : (
-        <UserCheck className="size-4" />
-      )}
+      {isPending ? <CircleNotchIcon className="animate-spin" /> : <UserCheckIcon />}
       <span>{isPending ? t('accepting') : t('acceptButton')}</span>
     </Button>
   )

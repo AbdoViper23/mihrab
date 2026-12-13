@@ -63,6 +63,11 @@ export interface CircleDetail {
   isStaff: boolean
   mosque: { id: string; name: string; slug: string } | null
   teachers: CircleTeacher[]
+  /**
+   * Members the caller may see (RLS): everyone for staff and in friends circles;
+   * only the teachers and yourself for parents/students in a learning circle.
+   */
+  members: CircleTeacher[]
   myChildren: Array<{ id: string; display_name: string }>
 }
 
@@ -265,27 +270,31 @@ export async function getCircle(
   const myRole = myRow?.role ?? null
   const isStaff = myRole === 'owner' || myRole === 'teacher'
 
-  // Resolve teacher/owner profiles
-  const staffMembers = (members ?? []).filter(
-    (m) => m.role === 'owner' || m.role === 'teacher',
-  )
+  // Resolve member profiles (only the rows RLS lets the caller see)
+  const visibleMembers = members ?? []
   let profilesById = new Map<string, string>()
-  if (staffMembers.length > 0) {
+  if (visibleMembers.length > 0) {
     const { data: profiles } = await db
       .from('profiles')
       .select('id, display_name')
       .in(
         'id',
-        staffMembers.map((m) => m.user_id),
+        visibleMembers.map((m) => m.user_id),
       )
     profilesById = new Map((profiles ?? []).map((p) => [p.id, p.display_name]))
   }
 
-  const teachers: CircleTeacher[] = staffMembers.map((m) => ({
-    user_id: m.user_id,
-    role: m.role,
-    display_name: profilesById.get(m.user_id) || 'Teacher',
-  }))
+  const ROLE_ORDER: Record<CircleRole, number> = { owner: 0, teacher: 1, parent: 2, student: 3, member: 4 }
+  const withNames: CircleTeacher[] = visibleMembers
+    .map((m) => ({
+      user_id: m.user_id,
+      role: m.role,
+      display_name:
+        profilesById.get(m.user_id) || (m.role === 'owner' || m.role === 'teacher' ? 'Teacher' : 'Member'),
+    }))
+    .sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role] || a.display_name.localeCompare(b.display_name))
+
+  const teachers = withNames.filter((m) => m.role === 'owner' || m.role === 'teacher')
 
   // Resolve linked mosque
   let mosque: { id: string; name: string; slug: string } | null = null
@@ -315,6 +324,7 @@ export async function getCircle(
     isStaff,
     mosque,
     teachers,
+    members: withNames,
     myChildren,
   }
 }
@@ -323,15 +333,18 @@ export async function createCircle(
   db: DB,
   values: CreateCircleValues,
 ): Promise<CircleRow> {
-  const settingsJson: Json | undefined =
-    values.type === 'learning' && values.settings
-      ? {
-          attendance: values.settings.attendance,
-          progress: values.settings.progress,
-          grades: values.settings.grades,
-          parent_notes: values.settings.parent_notes,
-        }
-      : undefined
+  let settingsJson: Json | undefined
+  if (values.type === 'learning' && values.settings) {
+    settingsJson = {
+      attendance: values.settings.attendance,
+      progress: values.settings.progress,
+      grades: values.settings.grades,
+      parent_notes: values.settings.parent_notes,
+    }
+  } else if (values.type === 'friends' && values.settings) {
+    // Same shape as the create_circle default for friends circles.
+    settingsJson = { chat: values.settings.chat, habit: null }
+  }
 
   const { data, error } = await db.rpc('create_circle', {
     p_type: values.type,
