@@ -29,7 +29,7 @@ export function LessonCard({ lesson }: LessonCardProps) {
   )
 
   return (
-    <Card className="transition-colors hover:border-primary/40">
+    <Card className="flex flex-col transition-colors hover:border-primary/35">
       <CardHeader className="pb-3 text-start">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -59,7 +59,7 @@ export function LessonCard({ lesson }: LessonCardProps) {
         </CardTitle>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-2 text-sm text-muted-foreground">
+      <CardContent className="flex flex-1 flex-col gap-2 text-sm text-muted-foreground">
         {lesson.teacher_name && (
           <div className="flex items-center gap-2">
             <User className="size-4 shrink-0 text-primary/80" />
@@ -78,8 +78,8 @@ export function LessonCard({ lesson }: LessonCardProps) {
         </div>
 
         {nextDate && (
-          <div className="flex items-center gap-2 text-foreground">
-            <Clock className="size-4 shrink-0 text-primary" />
+          <div className="mt-auto flex items-start gap-2 rounded-xl bg-secondary/70 px-3 py-2 font-medium text-foreground">
+            <Clock className="mt-0.5 size-4 shrink-0 text-primary" />
             <OccurrenceTime
               isoDate={nextDate.toISOString()}
               mosqueTimezone={lesson.mosque_timezone}

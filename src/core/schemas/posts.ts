@@ -10,11 +10,17 @@ const optionalTrimmed = (max: number) =>
     .optional()
     .transform((v) => (v && v.length > 0 ? v : null))
 
+// Event times must carry an explicit offset (e.g. "...Z" or "+02:00"). A bare
+// "2026-12-20T19:00" would be read in the *server's* timezone, which shifts the
+// event by hours. The client converts the mosque's wall-clock time first
+// (see zonedLocalToIso in src/core/schedule.ts).
+const HAS_OFFSET = /(?:Z|[+-]\d{2}:?\d{2})$/i
+
 const optionalIsoDateTime = z
   .string()
   .trim()
   .optional()
-  .refine((v) => !v || !Number.isNaN(Date.parse(v)), {
+  .refine((v) => !v || (HAS_OFFSET.test(v) && !Number.isNaN(Date.parse(v))), {
     message: 'Please enter a valid date and time',
   })
   .transform((v) => (v && v.length > 0 ? new Date(v).toISOString() : null))

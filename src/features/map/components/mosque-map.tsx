@@ -11,6 +11,7 @@
  */
 
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { setWorkerUrl } from 'maplibre-gl';
 
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -52,6 +53,10 @@ export interface MosqueMapProps {
   className?: string;
 }
 
+// The bundled MapLibre can't find its worker (webpack turns import.meta.url into
+// a file:// path), so serve it ourselves. Copied by scripts/copy-maplibre-worker.mjs.
+setWorkerUrl('/vendor/maplibre-gl-worker.mjs');
+
 const OPENFREEMAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const DEFAULT_CENTER = { lat: 30.0444, lng: 31.2357 }; // Cairo
 const DEFAULT_ZOOM = 11;
@@ -61,9 +66,9 @@ function getMarkerColors(status: MosqueMarkerStatus): {
   stroke: string;
 } {
   if (status === 'claimed' || status === 'verified') {
-    return { fill: '#0F5132', stroke: '#FFFFFF' };
+    return { fill: '#1B2A4A', stroke: '#D4A017' };
   }
-  return { fill: '#6B7280', stroke: '#FFFFFF' };
+  return { fill: '#8A8F9C', stroke: '#FFFFFF' };
 }
 
 export function MosqueMap({

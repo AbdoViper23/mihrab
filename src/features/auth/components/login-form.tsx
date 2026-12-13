@@ -67,7 +67,7 @@ export function LoginForm({ nextPath, demoMode }: LoginFormProps) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6 py-8">
+    <div className="mx-auto flex w-full max-w-md flex-col gap-6 py-6 lg:py-0">
       <Card>
         <CardHeader className="text-start">
           <CardTitle className="text-2xl">{t('login.title')}</CardTitle>
@@ -110,7 +110,9 @@ export function LoginForm({ nextPath, demoMode }: LoginFormProps) {
         </CardContent>
         <CardFooter className="justify-center gap-1 text-sm text-muted-foreground">
           <span>{t('login.noAccount')}</span>
-          <Link href="/signup" className="font-medium text-primary hover:underline">
+          <Link
+            href={nextPath ? `/signup?next=${encodeURIComponent(nextPath)}` : '/signup'}
+            className="font-medium text-primary hover:underline">
             {t('login.createAccount')}
           </Link>
         </CardFooter>

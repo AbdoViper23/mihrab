@@ -10,11 +10,21 @@
   "open": "Open",
   "unread": "Unread",
   "types": {
-    "lesson.new": "New lesson at {mosque}",
-    "post.new": "{mosque}: {title}",
-    "recording.new": "New recording: {series}",
-    "progress.new": "New progress for {student}",
-    "message.new": "New message about {student}"
+    "lesson": {
+      "new": "New lesson at {mosque}"
+    },
+    "post": {
+      "new": "{mosque}: {title}"
+    },
+    "recording": {
+      "new": "New recording: {series}"
+    },
+    "progress": {
+      "new": "New progress for {student}"
+    },
+    "message": {
+      "new": "New message about {student}"
+    }
   },
   "notConfigured": {
     "title": "Database connection required",

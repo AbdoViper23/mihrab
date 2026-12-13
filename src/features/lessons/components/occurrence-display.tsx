@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Calendar, Clock } from 'lucide-react'
-import { formatOccurrence, nextOccurrences, type ScheduleSeries } from '@/core/schedule'
+import { formatOccurrence, nextOccurrences, safeTimeZone, type ScheduleSeries } from '@/core/schedule'
 
 interface OccurrenceTimeProps {
   isoDate: string
@@ -13,7 +13,7 @@ interface OccurrenceTimeProps {
 
 export function OccurrenceTime({ isoDate, mosqueTimezone, className }: OccurrenceTimeProps) {
   const locale = useLocale()
-  const [viewerTz, setViewerTz] = useState<string>(mosqueTimezone)
+  const [viewerTz, setViewerTz] = useState<string>(() => safeTimeZone(mosqueTimezone))
 
   useEffect(() => {
     try {
@@ -51,7 +51,7 @@ export function NextOccurrencesList({
 }: NextOccurrencesListProps) {
   const locale = useLocale()
   const t = useTranslations('lessons.nextOccurrences')
-  const [viewerTz, setViewerTz] = useState<string>(mosqueTimezone)
+  const [viewerTz, setViewerTz] = useState<string>(() => safeTimeZone(mosqueTimezone))
   const [dates, setDates] = useState<string[]>(initialIsoDates)
 
   useEffect(() => {

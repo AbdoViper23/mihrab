@@ -362,14 +362,14 @@ export function MapExplorer({ initialMosques }: MapExplorerProps) {
       <div className="flex flex-wrap items-center gap-4 rounded-lg border bg-card px-3 py-2 text-xs text-muted-foreground">
         <div className="flex items-center gap-2">
           <span
-            className="inline-block size-3 shrink-0 rounded-full bg-[#0F5132]"
+            className="inline-block size-3 shrink-0 rounded-full border-2 border-brand-gold bg-brand-navy"
             aria-hidden="true"
           />
           <span>{t('legend.claimed')}</span>
         </div>
         <div className="flex items-center gap-2">
           <span
-            className="inline-block size-3 shrink-0 rounded-full bg-[#6B7280]"
+            className="inline-block size-3 shrink-0 rounded-full bg-[#8A8F9C]"
             aria-hidden="true"
           />
           <span>{t('legend.unclaimed')}</span>

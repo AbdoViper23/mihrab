@@ -16,6 +16,7 @@
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import WebSocket from 'ws';
+import type { Database } from '../src/core/database.types';
 
 type LessonTopic =
   | 'quran'
@@ -678,6 +679,121 @@ async function ensureAuthUser(
   return data.user.id;
 }
 
+async function seedUserNotifications(
+  supabase: SupabaseClient,
+  userId: string,
+  mosqueIds: string[],
+): Promise<void> {
+  const { data: mosques, error: mErr } = await supabase
+    .from('mosques')
+    .select('id, name, slug')
+    .in('id', mosqueIds);
+  if (mErr || !mosques) throw new Error(`Lookup followed mosques failed: ${mErr?.message}`);
+  const mosqueById = new Map(mosques.map((m) => [m.id, m]));
+
+  const { data: series, error: sErr } = await supabase
+    .from('lesson_series')
+    .select('id, title, mosque_id')
+    .in('mosque_id', mosqueIds)
+    .order('created_at', { ascending: false })
+    .limit(2);
+  if (sErr) throw new Error(`Lookup series for notifications failed: ${sErr.message}`);
+
+  const { data: posts, error: pErr } = await supabase
+    .from('posts')
+    .select('id, title, body, mosque_id')
+    .in('mosque_id', mosqueIds)
+    .order('created_at', { ascending: false })
+    .limit(1);
+  if (pErr) throw new Error(`Lookup posts for notifications failed: ${pErr.message}`);
+
+  const seriesIds = (series ?? []).map((s) => s.id);
+  const { data: recordings, error: rErr } = seriesIds.length
+    ? await supabase
+        .from('resources')
+        .select('id, title, series_id')
+        .in('series_id', seriesIds)
+        .eq('kind', 'recording')
+        .order('created_at', { ascending: false })
+        .limit(1)
+    : { data: [], error: null };
+  if (rErr) throw new Error(`Lookup recordings for notifications failed: ${rErr.message}`);
+
+  const hour = 60 * 60 * 1000;
+  const now = Date.now();
+  type NotificationInsert = Database['public']['Tables']['notifications']['Insert'];
+  const rows: NotificationInsert[] = [];
+
+  const recording = recordings?.[0];
+  const recordingSeries = recording ? series?.find((s) => s.id === recording.series_id) : null;
+  if (recording && recordingSeries) {
+    rows.push({
+      user_id: userId,
+      type: 'recording.new',
+      title: `New recording: ${recordingSeries.title}`,
+      body: recording.title,
+      link: `/lessons/${recordingSeries.id}`,
+      data: {
+        series_id: recordingSeries.id,
+        resource_id: recording.id,
+        series_title: recordingSeries.title,
+        title: recording.title,
+      },
+      created_at: new Date(now - 2 * hour).toISOString(),
+    });
+  }
+
+  const post = posts?.[0];
+  const postMosque = post ? mosqueById.get(post.mosque_id) : null;
+  if (post && postMosque) {
+    rows.push({
+      user_id: userId,
+      type: 'post.new',
+      title: `${postMosque.name}: ${post.title}`,
+      body: (post.body ?? '').slice(0, 200),
+      link: `/mosques/${postMosque.slug}#post-${post.id}`,
+      data: {
+        post_id: post.id,
+        mosque_id: postMosque.id,
+        mosque_name: postMosque.name,
+        title: post.title,
+      },
+      created_at: new Date(now - 5 * hour).toISOString(),
+    });
+  }
+
+  (series ?? []).forEach((s, i) => {
+    const mosque = mosqueById.get(s.mosque_id);
+    if (!mosque) return;
+    rows.push({
+      user_id: userId,
+      type: 'lesson.new',
+      title: `New lesson at ${mosque.name}`,
+      body: s.title,
+      link: `/lessons/${s.id}`,
+      data: { series_id: s.id, mosque_id: mosque.id, mosque_name: mosque.name, title: s.title },
+      created_at: new Date(now - (26 + i * 24) * hour).toISOString(),
+      // The older items are already read, so the bell shows a believable count.
+      read_at: new Date(now - (20 + i * 24) * hour).toISOString(),
+    });
+  });
+
+  for (const row of rows) {
+    const { data: existing, error: findErr } = await supabase
+      .from('notifications')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('type', row.type)
+      .eq('link', row.link ?? '')
+      .limit(1);
+    if (findErr) throw new Error(`Lookup notifications failed: ${findErr.message}`);
+    if (existing && existing.length > 0) continue;
+
+    const { error: insErr } = await supabase.from('notifications').insert(row);
+    if (insErr) throw new Error(`Insert notification "${row.type}" failed: ${insErr.message}`);
+  }
+}
+
 async function main(): Promise<void> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const secretKey = process.env.SUPABASE_SECRET_KEY;
@@ -910,6 +1026,14 @@ async function main(): Promise<void> {
     );
     if (error) throw new Error(`Mosque follow upsert failed: ${error.message}`);
   }
+
+  // 5b. Starter notifications for user@.
+  // The follows above are created *after* the lessons/posts/recordings, so the
+  // fan-out triggers never notified user@. Give the demo account a realistic
+  // inbox (same type/data shape the triggers produce) so the bell works on
+  // first login. Idempotent: each (type, link) is inserted at most once.
+  console.log('5b/7 Seeding starter notifications for user@mihrab.demo...');
+  await seedUserNotifications(supabase, userIds.user, [mosqueIds.alnoor, mosqueIds.alrahmah]);
 
   // 6. Learning circle "Kids Hifz — Saturdays" linked to Masjid Al-Noor
   console.log('6/7 Seeding learning circle, roster, sessions, attendance & progress...');
@@ -1334,6 +1458,7 @@ async function main(): Promise<void> {
     'mosques',
     'mosque_members',
     'mosque_follows',
+    'notifications',
     'lesson_series',
     'lesson_sessions',
     'resources',

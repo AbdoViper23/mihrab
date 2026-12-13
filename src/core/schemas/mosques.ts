@@ -1,4 +1,14 @@
 import { z } from 'zod'
+import { isValidTimeZone } from '@/core/schedule'
+
+const timezoneField = z
+  .string()
+  .trim()
+  .min(1, 'Timezone is required')
+  .max(100)
+  .refine((v) => isValidTimeZone(v), {
+    message: 'Unknown timezone. Use an IANA name such as Africa/Cairo or Europe/London',
+  })
 
 const optionalTrimmedString = (max: number) =>
   z
@@ -37,7 +47,7 @@ export const createMosqueSchema = z.object({
   address: optionalTrimmedString(300),
   city: optionalTrimmedString(120),
   country_code: optionalCountryCode,
-  timezone: z.string().trim().min(1, 'Timezone is required').max(100),
+  timezone: timezoneField,
   lat: z
     .number({ message: 'Latitude must be a number' })
     .min(-90, 'Latitude must be between -90 and 90')
@@ -58,7 +68,7 @@ export const updateMosqueInfoSchema = z.object({
   address: optionalTrimmedString(300),
   city: optionalTrimmedString(120),
   country_code: optionalCountryCode,
-  timezone: z.string().trim().min(1, 'Timezone is required').max(100),
+  timezone: timezoneField,
   lat: z
     .number({ message: 'Latitude must be a number' })
     .min(-90, 'Latitude must be between -90 and 90')

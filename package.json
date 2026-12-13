@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-maplibre-worker.mjs",
     "dev": "next dev -H 0.0.0.0 -p 3000",
+    "prebuild": "node scripts/copy-maplibre-worker.mjs",
     "build": "next build",
     "start": "next start -H 0.0.0.0 -p 3000",
     "lint": "eslint",
@@ -14,7 +16,8 @@
     "db:push": "supabase db push --db-url \"$SUPABASE_DB_URL\"",
     "db:types": "supabase gen types typescript --project-id \"$SUPABASE_PROJECT_REF\" --schema public > src/core/database.types.ts",
     "seed": "tsx scripts/seed-demo.ts",
-    "import:osm": "tsx scripts/import-osm-mosques.ts"
+    "import:osm": "tsx scripts/import-osm-mosques.ts",
+    "postinstall": "node scripts/copy-maplibre-worker.mjs"
   },
   "dependencies": {
     "@date-fns/tz": "^1.2.0",

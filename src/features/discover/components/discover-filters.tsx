@@ -172,7 +172,7 @@ export function DiscoverFilters({
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-xs">
+    <div className="relative z-10 -mt-16 flex flex-col gap-4 rounded-2xl border bg-card p-4 shadow-[0_18px_40px_-18px_rgba(27,42,74,0.45)] sm:mx-6 sm:p-5">
       {/* Search row + Audience + Near me */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
         <form onSubmit={handleSearchSubmit} className="relative flex flex-1 items-center gap-2">

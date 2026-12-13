@@ -71,4 +71,14 @@ describe('mosque schemas', () => {
       false,
     )
   })
+
+  it('rejects a hand-typed timezone that is not an IANA zone', () => {
+    const res = createMosqueSchema.safeParse({
+      name: 'Masjid Al-Noor',
+      timezone: 'Cairo',
+      lat: 30.0444,
+      lng: 31.2357,
+    })
+    expect(res.success).toBe(false)
+  })
 })

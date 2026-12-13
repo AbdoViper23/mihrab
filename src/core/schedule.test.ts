@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { formatOccurrence, nextOccurrences, type ScheduleSeries } from './schedule'
+import {
+  formatOccurrence,
+  isoToZonedLocal,
+  isValidTimeZone,
+  nextOccurrences,
+  safeTimeZone,
+  zonedLocalToIso,
+  type ScheduleSeries,
+} from './schedule'
 
 describe('nextOccurrences', () => {
   it('computes the next 3 occurrences for a weekly series in Africa/Cairo', () => {
@@ -100,5 +108,38 @@ describe('nextOccurrences', () => {
       new Date('2026-12-12T18:00:00.000Z'),
     ])
     expect(nextOccurrences(past, 'Africa/Cairo', { from })).toEqual([])
+  })
+})
+
+describe('timezone safety', () => {
+  it('recognises valid and invalid IANA zones', () => {
+    expect(isValidTimeZone('Africa/Cairo')).toBe(true)
+    expect(isValidTimeZone('UTC')).toBe(true)
+    expect(isValidTimeZone('Cairo')).toBe(false)
+    expect(isValidTimeZone('GMT+2 Egypt')).toBe(false)
+    expect(isValidTimeZone('')).toBe(false)
+    expect(safeTimeZone('Not/AZone')).toBe('UTC')
+  })
+
+  it('does not throw for a mosque with a hand-typed bad timezone', () => {
+    const series: ScheduleSeries = { recurrence: 'weekly', days_of_week: [4], start_time: '19:30' }
+    const from = new Date('2026-12-08T10:00:00Z')
+    const dates = nextOccurrences(series, 'Cairo time', { from, count: 1 })
+    expect(dates).toHaveLength(1)
+    expect(() => formatOccurrence(dates[0], 'Cairo time', 'Cairo time', { now: from })).not.toThrow()
+  })
+})
+
+describe('zonedLocalToIso', () => {
+  it('reads a datetime-local value in the mosque timezone, not the server one', () => {
+    // 19:00 in Cairo (UTC+2 in December) is 17:00 UTC
+    expect(zonedLocalToIso('2026-12-20T19:00', 'Africa/Cairo')).toBe('2026-12-20T17:00:00.000Z')
+    expect(zonedLocalToIso('2026-12-20T19:00', 'Europe/London')).toBe('2026-12-20T19:00:00.000Z')
+    expect(zonedLocalToIso('2026-12-20T19:00', 'America/Toronto')).toBe('2026-12-21T00:00:00.000Z')
+  })
+
+  it('round-trips with isoToZonedLocal and rejects garbage', () => {
+    expect(isoToZonedLocal('2026-12-20T17:00:00.000Z', 'Africa/Cairo')).toBe('2026-12-20T19:00')
+    expect(zonedLocalToIso('not a date', 'Africa/Cairo')).toBeNull()
   })
 })
