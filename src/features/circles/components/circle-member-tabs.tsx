@@ -7,7 +7,7 @@ import type { CircleMessageItem } from '@/core/circle-chat'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { CircleChat } from './circle-chat'
 
-export type MemberTab = 'overview' | 'chat'
+export type MemberTab = 'overview' | 'chat' | 'heatmap'
 
 export interface CircleMemberTabsProps {
   initialTab?: string
@@ -16,6 +16,7 @@ export interface CircleMemberTabsProps {
   currentUserId: string
   initialMessages: CircleMessageItem[]
   overview: ReactNode
+  heatmapPanel?: ReactNode
 }
 
 export function CircleMemberTabs({
@@ -25,10 +26,18 @@ export function CircleMemberTabs({
   currentUserId,
   initialMessages,
   overview,
+  heatmapPanel,
 }: CircleMemberTabsProps) {
   const t = useTranslations('circles.detail.tabs')
   const dir = useLocale().startsWith('ar') ? 'rtl' : 'ltr'
-  const [tab, setTab] = useState<MemberTab>(initialTab === 'chat' ? 'chat' : 'overview')
+  const hasHeatmap = Boolean(heatmapPanel)
+  const resolvedInitial: MemberTab =
+    initialTab === 'chat'
+      ? 'chat'
+      : initialTab === 'heatmap' && hasHeatmap
+        ? 'heatmap'
+        : 'overview'
+  const [tab, setTab] = useState<MemberTab>(resolvedInitial)
 
   return (
     <Tabs dir={dir} value={tab} onValueChange={(v) => setTab(v as MemberTab)} className="w-full gap-0">
@@ -39,6 +48,11 @@ export function CircleMemberTabs({
         <TabsTrigger value="chat" className="flex-1">
           {t('chat')}
         </TabsTrigger>
+        {hasHeatmap && (
+          <TabsTrigger value="heatmap" className="flex-1">
+            {t('heatmap')}
+          </TabsTrigger>
+        )}
       </TabsList>
 
       <TabsContent value="overview">{overview}</TabsContent>
@@ -53,6 +67,10 @@ export function CircleMemberTabs({
           initialMessages={initialMessages}
         />
       </TabsContent>
+
+      {hasHeatmap && heatmapPanel && (
+        <TabsContent value="heatmap">{heatmapPanel}</TabsContent>
+      )}
     </Tabs>
   )
 }

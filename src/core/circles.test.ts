@@ -39,7 +39,14 @@ describe('circles & students core helpers', () => {
       description: null,
       mosque_id: null,
       listed: false,
-      settings: { attendance: true, progress: true, grades: false, parent_notes: true },
+      settings: {
+        attendance: true,
+        progress: true,
+        grades: false,
+        parent_notes: true,
+        heatmap: true,
+        heatmap_goal: 'Read 2 pages daily',
+      },
     })
 
     expect(circle.id).toBe('c1')
@@ -48,12 +55,19 @@ describe('circles & students core helpers', () => {
       p_name: 'Kids Hifz',
       p_description: undefined,
       p_mosque: undefined,
-      p_settings: { attendance: true, progress: true, grades: false, parent_notes: true },
+      p_settings: {
+        attendance: true,
+        progress: true,
+        grades: false,
+        parent_notes: true,
+        heatmap: true,
+        heatmap_goal: 'Read 2 pages daily',
+      },
       p_listed: false,
     })
   })
 
-  it('passes a friends circle group-chat setting to create_circle', async () => {
+  it('passes a friends circle group-chat and heatmap setting to create_circle', async () => {
     const rpc = vi.fn().mockResolvedValue({ data: { id: 'c2', name: 'Quran buddies' }, error: null })
     const db = { rpc } as unknown as DB
 
@@ -63,7 +77,7 @@ describe('circles & students core helpers', () => {
       description: null,
       mosque_id: null,
       listed: false,
-      settings: { chat: false },
+      settings: { chat: false, heatmap: false, heatmap_goal: null },
     })
 
     expect(rpc).toHaveBeenCalledWith('create_circle', {
@@ -71,7 +85,7 @@ describe('circles & students core helpers', () => {
       p_name: 'Quran buddies',
       p_description: undefined,
       p_mosque: undefined,
-      p_settings: { chat: false, habit: null },
+      p_settings: { chat: false, habit: null, heatmap: false, heatmap_goal: null },
       p_listed: false,
     })
   })

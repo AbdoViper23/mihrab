@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
@@ -61,7 +61,7 @@ import { CircleAvatar, MetaChip } from './circle-ui'
 import { CircleChat } from './circle-chat'
 import { MemberList } from './member-list'
 
-export type StaffTab = 'today' | 'roster' | 'members' | 'progress' | 'chat' | 'invite'
+export type StaffTab = 'today' | 'roster' | 'members' | 'progress' | 'chat' | 'heatmap' | 'invite'
 
 export interface CircleStaffTabsProps {
   /** From `?tab=`; ignored when that tab isn't available for this circle. */
@@ -80,6 +80,7 @@ export interface CircleStaffTabsProps {
   members: CircleTeacher[]
   currentUserId: string
   initialMessages: CircleMessageItem[]
+  heatmapPanel?: ReactNode
 }
 
 interface ShareDialogState {
@@ -105,6 +106,7 @@ export function CircleStaffTabs({
   members,
   currentUserId,
   initialMessages,
+  heatmapPanel,
 }: CircleStaffTabsProps) {
   const router = useRouter()
   const t = useTranslations('circles')
@@ -124,15 +126,17 @@ export function CircleStaffTabs({
   const [copiedCode, setCopiedCode] = useState<string | null>(null)
 
   const learning = circleType === 'learning'
+  const hasHeatmap = Boolean(heatmapPanel)
   const tabs: StaffTab[] = learning
     ? [
         ...(settings.attendance || settings.progress ? (['today'] as const) : []),
         'roster',
         ...(settings.progress ? (['progress'] as const) : []),
         'chat',
+        ...(hasHeatmap ? (['heatmap'] as const) : []),
         'invite',
       ]
-    : ['members', 'chat', 'invite']
+    : ['members', 'chat', ...(hasHeatmap ? (['heatmap'] as const) : []), 'invite']
   const [tab, setTab] = useState<StaffTab>(
     initialTab && tabs.includes(initialTab) ? initialTab : tabs[0],
   )
@@ -459,6 +463,11 @@ export function CircleStaffTabs({
               initialMessages={initialMessages}
             />
           </TabsContent>
+        )}
+
+        {/* Heatmap */}
+        {tabs.includes('heatmap') && heatmapPanel && (
+          <TabsContent value="heatmap">{heatmapPanel}</TabsContent>
         )}
 
         {/* Invite */}

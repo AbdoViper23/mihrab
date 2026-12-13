@@ -13,6 +13,7 @@ import {
   CircleIcon,
   CircleNotchIcon,
   ExamIcon,
+  FireIcon,
   StorefrontIcon,
   UsersThreeIcon,
   type Icon,
@@ -115,6 +116,9 @@ export function NewCircleForm({ managedMosques, initialType = null }: NewCircleF
   const [parentNotes, setParentNotes] = useState(true)
   // Friends circle settings
   const [chat, setChat] = useState(true)
+  // Consistency heatmap (both circle types)
+  const [heatmap, setHeatmap] = useState(false)
+  const [heatmapGoal, setHeatmapGoal] = useState('')
 
   const goTo = (next: 1 | 2) => {
     setStep(next)
@@ -133,14 +137,24 @@ export function NewCircleForm({ managedMosques, initialType = null }: NewCircleF
     }
 
     startTransition(async () => {
+      const heatmapSettings = {
+        heatmap,
+        heatmap_goal: heatmap ? heatmapGoal.trim() || null : null,
+      }
       const result = await createCircleAction(
         type === 'learning'
           ? {
               ...common,
               type: 'learning',
-              settings: { attendance, progress, grades, parent_notes: parentNotes },
+              settings: {
+                attendance,
+                progress,
+                grades,
+                parent_notes: parentNotes,
+                ...heatmapSettings,
+              },
             }
-          : { ...common, type: 'friends', settings: { chat } },
+          : { ...common, type: 'friends', settings: { chat, ...heatmapSettings } },
       )
 
       if (!result.ok) {
@@ -248,11 +262,6 @@ export function NewCircleForm({ managedMosques, initialType = null }: NewCircleF
   }
 
   const TypeIcon = TYPE_ICON[type]
-  const nextUpdate = (
-    <span className="inline-flex h-5 items-center rounded-full bg-gold px-2 text-[11px] font-semibold text-ink">
-      {t('features.nextUpdate')}
-    </span>
-  )
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto w-full max-w-[680px] pb-8">
@@ -399,12 +408,37 @@ export function NewCircleForm({ managedMosques, initialType = null }: NewCircleF
               icon={ChatsCircleIcon}
               label={t('features.groupChat')}
               hint={t('new.settings.groupChatHint')}
-              badge={nextUpdate}
               checked={chat}
               onCheckedChange={setChat}
             />
           </div>
         )}
+
+        <div className="border-t border-line">
+          <SettingRow
+            id={`${uid}-heatmap`}
+            icon={FireIcon}
+            label={t('features.heatmap')}
+            hint={t('new.settings.heatmapHint')}
+            checked={heatmap}
+            onCheckedChange={setHeatmap}
+          />
+          {heatmap && (
+            <div className="flex flex-col gap-1.5 pb-4 ps-9 text-start">
+              <label htmlFor={`${uid}-heatmap-goal`} className="text-small font-medium text-ink">
+                {t('new.fields.heatmapGoal')}
+              </label>
+              <Input
+                id={`${uid}-heatmap-goal`}
+                value={heatmapGoal}
+                onChange={(e) => setHeatmapGoal(e.target.value)}
+                placeholder={t('new.fields.heatmapGoalPlaceholder')}
+                maxLength={160}
+                autoComplete="off"
+              />
+            </div>
+          )}
+        </div>
       </section>
 
       <div className="px-4 pt-6">

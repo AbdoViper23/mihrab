@@ -3,16 +3,28 @@ import { z } from 'zod'
 export const circleTypeSchema = z.enum(['learning', 'friends'])
 export const circleInviteRoleSchema = z.enum(['teacher', 'parent', 'student', 'member'])
 
+const heatmapGoalField = z
+  .string()
+  .trim()
+  .max(160, 'Goal must be at most 160 characters')
+  .optional()
+  .nullable()
+  .transform((v) => (v && v.length > 0 ? v : null))
+
 export const learningSettingsSchema = z.object({
   attendance: z.boolean().default(true),
   progress: z.boolean().default(true),
   grades: z.boolean().default(false),
   parent_notes: z.boolean().default(true),
+  heatmap: z.boolean().default(false),
+  heatmap_goal: heatmapGoalField,
 })
 
-/** Friends circles: a group chat (the messages table ships in a later update). */
+/** Friends circles: group chat + optional consistency heatmap. */
 export const friendsSettingsSchema = z.object({
   chat: z.boolean().default(true),
+  heatmap: z.boolean().default(false),
+  heatmap_goal: heatmapGoalField,
 })
 
 const circleBaseFields = {

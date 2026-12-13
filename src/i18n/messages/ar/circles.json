@@ -24,6 +24,7 @@
     "grades": "الدرجات",
     "parentChat": "محادثة المعلم وولي الأمر",
     "groupChat": "محادثة جماعية",
+    "heatmap": "خريطة الاستمرارية",
     "nextUpdate": "التحديث القادم"
   },
   "list": {
@@ -78,7 +79,9 @@
       "mosque": "ربط بمسجدي (اختياري)",
       "mosqueNone": "مستقلة (غير مرتبطة بمسجد)",
       "listed": "إظهارها في صفحة المسجد",
-      "listedHint": "يرى الزوار أن الحلقة موجودة، ويبقى الانضمام بالدعوة فقط."
+      "listedHint": "يرى الزوار أن الحلقة موجودة، ويبقى الانضمام بالدعوة فقط.",
+      "heatmapGoal": "هدف الحلقة (اختياري)",
+      "heatmapGoalPlaceholder": "مثال: قراءة صفحتين من القرآن يومياً"
     },
     "settingsTitleLearning": "ما تتابعه الحلقة",
     "settingsTitleFriends": "الإعدادات",
@@ -87,7 +90,8 @@
       "progressHint": "سجّل الحفظ والمراجعة بالسورة والآية.",
       "gradesHint": "أعطِ درجة من 100 إلى جانب نجوم التجويد والطلاقة.",
       "parentChatHint": "يراسلك ولي أمر كل طالب بشكل خاص ويرى ملاحظاتك.",
-      "groupChatHint": "تُفتح المحادثة الجماعية في التحديث القادم، ويُحفظ اختيارك الآن."
+      "groupChatHint": "يمكن للأعضاء التحدث والتفاعل معاً داخل الحلقة.",
+      "heatmapHint": "تابع الاستمرارية اليومية بخريطة شخصية وجماعية على مدار 52 أسبوعاً."
     },
     "submit": "إنشاء الحلقة",
     "submitting": "جاري الإنشاء…",
@@ -111,7 +115,38 @@
       "members": "الأعضاء",
       "progress": "التقدّم",
       "chat": "المحادثة",
+      "heatmap": "الاستمرارية",
       "invite": "الدعوة"
+    },
+    "heatmap": {
+      "goalLabel": "هدف الحلقة",
+      "defaultGoal": "تأكيد الاستمرارية اليومي",
+      "streakActive": "{count, plural, one {سلسلة يوم واحد} two {سلسلة يومين} few {سلسلة # أيام} other {سلسلة # يوماً}}",
+      "streakZero": "أكّد إنجاز اليوم لتبدأ سلسلتك",
+      "confirmToday": "تأكيد اليوم",
+      "doneToday": "تم إنجاز اليوم",
+      "confirmedToast": "تم حفظ إنجاز اليوم.",
+      "undoneToast": "تم إلغاء تأكيد اليوم.",
+      "myConsistencyTitle": "استمراريتي",
+      "myConsistencySubtitle": "{count, plural, zero {لم يُنجز أي يوم خلال العام الماضي} one {يوم واحد خلال العام الماضي} two {يومان خلال العام الماضي} few {# أيام خلال العام الماضي} other {# يوماً خلال العام الماضي}}",
+      "visibilityLabel": "إظهار خريطتي لأعضاء الحلقة",
+      "visibilityHint": "تُحسب مشاركاتك دائماً في إجمالي الحلقة؛ فعّل هذا الخيار لمشاركة خريطتك الشخصية.",
+      "visibilityOnToast": "أصبحت خريطتك الشخصية مرئية لأعضاء الحلقة.",
+      "visibilityOffToast": "أصبحت خريطتك الشخصية خاصة الآن.",
+      "circleConsistencyTitle": "استمرارية الحلقة",
+      "circleConsistencySubtitle": "مجموع التأكيدات اليومية لجميع أعضاء الحلقة (اللون الأغمق يعني مشاركة عدد أكبر).",
+      "membersTitle": "خرائط أعضاء الحلقة",
+      "membersSubtitle": "الأعضاء الذين اختاروا مشاركة خريطة استمراريتهم الشخصية.",
+      "membersEmpty": "لم يشارك أي عضو آخر خريطته الشخصية بعد.",
+      "memberDaysCount": "{count, plural, zero {0 أيام} one {يوم واحد} two {يومان} few {# أيام} other {# يوماً}}",
+      "gridLabel": "خريطة الاستمرارية لـ 52 أسبوعاً",
+      "tooltipDone": "تم الإنجاز",
+      "tooltipNotDone": "لم يُنجز",
+      "tooltipCount": "{count, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} other {# عضواً}}",
+      "legendMissed": "لم يُنجز",
+      "legendDone": "تم",
+      "legendLess": "أقل",
+      "legendMore": "أكثر"
     },
     "circleChat": {
       "listLabel": "رسائل الحلقة",

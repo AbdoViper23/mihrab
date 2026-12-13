@@ -12,10 +12,19 @@ import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supaba
 import { getSiteUrl } from '@/lib/site-url'
 import { getCircle, listInvites, parseLearningSettings } from '@/core/circles'
 import { listCircleMessages } from '@/core/circle-chat'
+import {
+  getCircleAggregateHeatmap,
+  getHeatmapRange,
+  getMyCircleCheckins,
+  getMyCircleHeatmapVisibility,
+  getSharedMemberHeatmaps,
+  readHeatmapSettings,
+} from '@/core/heatmap'
 import { getTodaySessionState, type TodaySessionState } from '@/core/progress'
 import { listStudents } from '@/core/students'
 import { PageHeader } from '@/components/shell/page-header'
 import { EmptyState } from '@/components/social/empty-state'
+import { CircleHeatmapPanel } from '@/features/circles/components/circle-heatmap-panel'
 import { CircleMemberTabs } from '@/features/circles/components/circle-member-tabs'
 import { CircleStaffTabs, type StaffTab } from '@/features/circles/components/circle-staff-tabs'
 import { MemberList } from '@/features/circles/components/member-list'
@@ -67,6 +76,7 @@ export default async function CircleDetailPage({
   const { circle } = detail
   const sessionDate = new Date().toISOString().slice(0, 10)
   const settings = parseLearningSettings(circle.settings)
+  const heatmapSettings = readHeatmapSettings(circle.settings)
   const features = enabledFeatures(circle.type, circle.settings)
   const groupChat = circle.type === 'friends' && readFriendsChat(circle.settings)
   const emptyTodayState: TodaySessionState = {
@@ -75,23 +85,39 @@ export default async function CircleDetailPage({
     progressCountByStudent: {},
   }
 
-  const [students, invites, todayState, initialMessages] = detail.isStaff
-    ? await Promise.all([
-        listStudents(supabase, id),
-        listInvites(supabase, id),
-        circle.type === 'learning'
-          ? getTodaySessionState(supabase, id, sessionDate)
-          : Promise.resolve(emptyTodayState),
-        listCircleMessages(supabase, id, { limit: 50, currentUserId: user.id }),
-      ])
-    : [
-        [],
-        [],
-        emptyTodayState,
-        detail.myRole
-          ? await listCircleMessages(supabase, id, { limit: 50, currentUserId: user.id })
-          : [],
-      ]
+  const heatmapRange = getHeatmapRange(sessionDate, 52)
+  const shouldLoadHeatmap = Boolean(detail.myRole && heatmapSettings.enabled)
+
+  const [students, invites, todayState, initialMessages, heatmapData] = await Promise.all([
+    detail.isStaff ? listStudents(supabase, id) : Promise.resolve([]),
+    detail.isStaff ? listInvites(supabase, id) : Promise.resolve([]),
+    detail.isStaff && circle.type === 'learning'
+      ? getTodaySessionState(supabase, id, sessionDate)
+      : Promise.resolve(emptyTodayState),
+    detail.myRole
+      ? listCircleMessages(supabase, id, { limit: 50, currentUserId: user.id })
+      : Promise.resolve([]),
+    shouldLoadHeatmap
+      ? Promise.all([
+          getMyCircleCheckins(supabase, id, user.id, heatmapRange.from, heatmapRange.to),
+          getMyCircleHeatmapVisibility(supabase, id, user.id),
+          getCircleAggregateHeatmap(supabase, id, heatmapRange.from, heatmapRange.to),
+          getSharedMemberHeatmaps(supabase, id, user.id, heatmapRange.from, heatmapRange.to),
+        ])
+      : Promise.resolve(null),
+  ])
+
+  const heatmapPanel = heatmapData ? (
+    <CircleHeatmapPanel
+      circleId={circle.id}
+      goal={heatmapSettings.goal}
+      serverToday={sessionDate}
+      initialMyDates={heatmapData[0]}
+      initialVisible={heatmapData[1]}
+      initialCircleCounts={heatmapData[2]}
+      sharedMembers={heatmapData[3]}
+    />
+  ) : undefined
 
   // Counts we can state truthfully: staff see the whole roster and all members;
   // in a friends circle members see each other. Parents/students only see the teachers.
@@ -177,6 +203,7 @@ export default async function CircleDetailPage({
               members={detail.members}
               currentUserId={user.id}
               initialMessages={initialMessages}
+              heatmapPanel={heatmapPanel}
             />
           ) : !detail.myRole ? (
             <p className="mx-4 flex items-start gap-2 rounded-xl bg-muted p-3 text-start text-small text-ink-2">
@@ -190,6 +217,7 @@ export default async function CircleDetailPage({
               circleType={circle.type}
               currentUserId={user.id}
               initialMessages={initialMessages}
+              heatmapPanel={heatmapPanel}
               overview={
                 circle.type === 'friends' ? (
                   <div className="border-t border-line">

@@ -340,10 +340,17 @@ export async function createCircle(
       progress: values.settings.progress,
       grades: values.settings.grades,
       parent_notes: values.settings.parent_notes,
+      heatmap: values.settings.heatmap,
+      heatmap_goal: values.settings.heatmap_goal,
     }
   } else if (values.type === 'friends' && values.settings) {
     // Same shape as the create_circle default for friends circles.
-    settingsJson = { chat: values.settings.chat, habit: null }
+    settingsJson = {
+      chat: values.settings.chat,
+      habit: null,
+      heatmap: values.settings.heatmap,
+      heatmap_goal: values.settings.heatmap_goal,
+    }
   }
 
   const { data, error } = await db.rpc('create_circle', {

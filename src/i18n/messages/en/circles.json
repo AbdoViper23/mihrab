@@ -24,6 +24,7 @@
     "grades": "Grades",
     "parentChat": "Teacher ↔ parent chat",
     "groupChat": "Group chat",
+    "heatmap": "Consistency heatmap",
     "nextUpdate": "Next update"
   },
   "list": {
@@ -78,7 +79,9 @@
       "mosque": "Link to my mosque (optional)",
       "mosqueNone": "Standalone (not linked to a mosque)",
       "listed": "Show on the mosque page",
-      "listedHint": "Visitors see that the circle exists; joining stays invite-only."
+      "listedHint": "Visitors see that the circle exists; joining stays invite-only.",
+      "heatmapGoal": "Circle goal / target (optional)",
+      "heatmapGoalPlaceholder": "e.g., Read 2 pages of Quran daily"
     },
     "settingsTitleLearning": "What this circle tracks",
     "settingsTitleFriends": "Settings",
@@ -87,7 +90,8 @@
       "progressHint": "Record memorization and revision by surah and ayah.",
       "gradesHint": "Give a score out of 100 alongside the tajweed and fluency stars.",
       "parentChatHint": "Each child's parents can message you privately and see your notes.",
-      "groupChatHint": "Group chat opens in the next update; your choice is saved now."
+      "groupChatHint": "Members can chat and react together inside the circle.",
+      "heatmapHint": "Track daily consistency with a personal and circle-wide 52-week heatmap."
     },
     "submit": "Create circle",
     "submitting": "Creating…",
@@ -111,7 +115,38 @@
       "members": "Members",
       "progress": "Progress",
       "chat": "Chat",
+      "heatmap": "Heatmap",
       "invite": "Invite"
+    },
+    "heatmap": {
+      "goalLabel": "Circle goal",
+      "defaultGoal": "Daily consistency check-in",
+      "streakActive": "{count, plural, one {1-day streak} other {#-day streak}}",
+      "streakZero": "Confirm today to start your streak",
+      "confirmToday": "Confirm today",
+      "doneToday": "Completed today",
+      "confirmedToast": "Today's check-in saved.",
+      "undoneToast": "Today's check-in removed.",
+      "myConsistencyTitle": "My consistency",
+      "myConsistencySubtitle": "{count, plural, zero {No days completed in the last year} one {1 day completed in the last year} other {# days completed in the last year}}",
+      "visibilityLabel": "Show my heatmap to circle members",
+      "visibilityHint": "Your check-ins always count toward the circle total; turn this on to share your personal grid.",
+      "visibilityOnToast": "Your personal heatmap is now visible to circle members.",
+      "visibilityOffToast": "Your personal heatmap is now private.",
+      "circleConsistencyTitle": "Circle consistency",
+      "circleConsistencySubtitle": "Combined daily check-ins from all circle members (darker green means more members checked in).",
+      "membersTitle": "Circle members' heatmaps",
+      "membersSubtitle": "Members who chose to share their personal consistency grid.",
+      "membersEmpty": "No other members have shared their personal heatmap yet.",
+      "memberDaysCount": "{count, plural, zero {0 days} one {1 day} other {# days}}",
+      "gridLabel": "52-week consistency heatmap",
+      "tooltipDone": "Completed",
+      "tooltipNotDone": "Not completed",
+      "tooltipCount": "{count, plural, zero {No members} one {1 member} other {# members}}",
+      "legendMissed": "Missed",
+      "legendDone": "Done",
+      "legendLess": "Less",
+      "legendMore": "More"
     },
     "circleChat": {
       "listLabel": "Circle messages",

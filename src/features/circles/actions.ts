@@ -31,6 +31,16 @@ import {
   toggleCircleReaction,
   type CircleMessageRow,
 } from '@/core/circle-chat'
+import {
+  setCircleHeatmapVisibility,
+  toggleCircleCheckin,
+} from '@/core/heatmap'
+import {
+  setHeatmapVisibilitySchema,
+  toggleCheckinSchema,
+  type SetHeatmapVisibilityInput,
+  type ToggleCheckinInput,
+} from '@/core/schemas/heatmap'
 import { isUuid } from '@/core/mosques'
 import {
   deleteCircleMessageSchema,
@@ -514,5 +524,80 @@ export async function toggleCircleReactionAction(
     return { ok: false, error: message }
   }
 }
+
+export async function toggleCircleCheckinAction(
+  input: ToggleCheckinInput,
+): Promise<CircleActionResult<{ checkedIn: boolean }>> {
+  const parsed = toggleCheckinSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid check-in' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    const result = await toggleCircleCheckin(
+      supabase,
+      parsed.data.circle_id,
+      user.id,
+      parsed.data.checkin_date,
+    )
+    revalidatePath(`/circles/${parsed.data.circle_id}`)
+    revalidatePath('/me')
+    return { ok: true, data: result }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to save check-in'
+    return { ok: false, error: message }
+  }
+}
+
+export async function setCircleHeatmapVisibilityAction(
+  input: SetHeatmapVisibilityInput,
+): Promise<CircleActionResult<{ visible: boolean }>> {
+  const parsed = setHeatmapVisibilitySchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid visibility setting' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    await setCircleHeatmapVisibility(
+      supabase,
+      parsed.data.circle_id,
+      user.id,
+      parsed.data.visible,
+    )
+    revalidatePath(`/circles/${parsed.data.circle_id}`)
+    revalidatePath('/me')
+    return { ok: true, data: { visible: parsed.data.visible } }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to update visibility'
+    return { ok: false, error: message }
+  }
+}
+
 
 
