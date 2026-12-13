@@ -40,15 +40,51 @@
   --color-brand-gold: var(--brand-gold);
   --color-brand-gold-100: var(--brand-gold-100);
   --color-brand-ivory: var(--brand-ivory);
-  --font-sans: var(--font-plex-sans), var(--font-ibm-plex-arabic), system-ui, sans-serif;
-  --font-arabic: var(--font-ibm-plex-arabic), var(--font-plex-sans), system-ui, sans-serif;
+
+  /* Social design system (design/concepts/concept-final.html) */
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-seen: var(--seen);
+  --color-fill: var(--fill);
+  --color-tint: var(--tint);
+  --color-gold: var(--brand-gold);
+  --color-gold-2: var(--gold-2);
+  --color-hero: var(--hero);
+  --color-hero-2: var(--hero-2);
+  --color-hero-3: var(--hero-3);
+  --color-ivory: var(--brand-ivory);
+
+  /* Type scale: text-title / text-heading / text-name / text-body / text-small / text-meta.
+     Arabic sizes are 1px larger with taller lines (see html[lang="ar"]). */
+  --text-title: var(--fs-title);
+  --text-heading: var(--fs-h);
+  --text-name: var(--fs-name);
+  --text-body: var(--fs-body);
+  --text-small: var(--fs-sm);
+  --text-meta: var(--fs-meta);
+
+  --animate-pop: pop 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  @keyframes pop {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.22);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  --font-sans: var(--font-readex), system-ui, sans-serif;
+  --font-arabic: var(--font-readex), system-ui, sans-serif;
 }
 
 :root {
   --radius: 0.75rem;
-  /* Mihrab brand — palette "Night & Gold" (design/logo/kit/GUIDELINES.md)
-     navy #1B2A4A primary · gold #D4A017 accent (decoration only, never text on ivory)
-     ivory #F7F3EA page background */
+  /* Mihrab brand — navy #1B2A4A ink · gold #D4A017 only as rings, badges and fills with
+     navy content (never text or thin icons on white) · white canvas. */
   --brand-navy: #1b2a4a;
   --brand-navy-deep: #131f38;
   --brand-navy-600: #2c3e66;
@@ -57,25 +93,58 @@
   --brand-gold-100: #f8ecc7;
   --brand-ivory: #f7f3ea;
 
-  --background: #f7f3ea;
+  --ink: #1b2a4a;
+  --ink-2: #687083; /* secondary text, 4.8:1 on white */
+  --line: #efefef; /* hairlines */
+  --seen: #dbdbdb; /* seen story ring, input borders, switch off */
+  --fill: #efefef; /* secondary buttons, chips, search pills */
+  --tint: #edf0f5; /* avatar monogram fill */
+  --gold-2: #f2d27a;
+  --hero: #0b1220; /* mosque profile hero */
+  --hero-2: #131d33;
+  --hero-3: #1b2a4a;
+
+  --fs-title: 22px;
+  --fs-h: 16px;
+  --fs-name: 14px;
+  --fs-body: 14px;
+  --fs-sm: 13px;
+  --fs-meta: 12px;
+  --lh: 1.45;
+
+  /* Shell geometry, for pages that size against it. */
+  --tabbar-h: 50px;
+  --header-h: 56px;
+
+  --background: #ffffff;
   --foreground: #1b2a4a;
-  --card: #fffdf9;
+  --card: #ffffff;
   --card-foreground: #1b2a4a;
-  --popover: #fffdf9;
+  --popover: #ffffff;
   --popover-foreground: #1b2a4a;
   --primary: #1b2a4a;
-  --primary-foreground: #f7f3ea;
-  --secondary: #eee8da;
+  --primary-foreground: #ffffff;
+  --secondary: #efefef;
   --secondary-foreground: #1b2a4a;
-  --muted: #efe9dc;
-  --muted-foreground: #586178;
-  --accent: #f8ecc7;
-  --accent-foreground: #5c4407;
-  --destructive: #b42318;
+  --muted: #f5f6f8;
+  --muted-foreground: #687083;
+  --accent: #f5f6f8;
+  --accent-foreground: #1b2a4a;
+  --destructive: #c0262d;
   --destructive-foreground: #ffffff;
-  --border: #e3dccb;
-  --input: #d6cdb8;
-  --ring: #d4a017;
+  --border: #efefef;
+  --input: #dbdbdb;
+  --ring: #1b2a4a;
+}
+
+html[lang="ar"] {
+  --fs-title: 23px;
+  --fs-h: 17px;
+  --fs-name: 15px;
+  --fs-body: 15px;
+  --fs-sm: 14px;
+  --fs-meta: 13px;
+  --lh: 1.6;
 }
 
 @layer base {
@@ -85,6 +154,8 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-sans);
+    font-size: var(--fs-body);
+    line-height: var(--lh);
   }
   html[lang="ar"] body {
     font-family: var(--font-arabic);
@@ -97,6 +168,34 @@
   ::selection {
     background: var(--brand-gold-100);
     color: var(--brand-navy);
+  }
+}
+
+/* Shell: <main> pads its page by default (older pages rely on it). A page that renders
+   its own edge-to-edge layout opts out by containing an element with [data-bleed];
+   PageHeader carries it, so any page with a PageHeader is full-bleed. */
+@layer components {
+  .app-main {
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+    padding-block-start: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .app-main {
+      padding-block-start: 1.5rem;
+    }
+  }
+  .app-main:has([data-bleed]) {
+    max-width: none;
+    padding-inline: 0;
+    padding-block-start: 0;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 

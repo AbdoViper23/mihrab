@@ -256,6 +256,13 @@ export function getYouTubeEmbedUrl(rawUrl: string): string | null {
   return id ? `https://www.youtube-nocookie.com/embed/${id}` : null
 }
 
+/** YouTube's 480×360 thumbnail for a recording link, or null when it isn't a YouTube URL. */
+export function youtubeThumbnail(url: string | null): string | null {
+  if (!url) return null
+  const id = extractYouTubeId(url)
+  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null
+}
+
 export function getLessonFilePublicUrl(db: DB, storagePath: string): string {
   const { data } = db.storage.from('lesson-files').getPublicUrl(storagePath)
   return data.publicUrl

@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1220">
+<title>Mihrab · Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<style>
+:root {
+  --bg: #0B1220; --s1: #131D33; --s2: #1B2A4A;
+  --tx: #F7F3EA; --tx2: rgba(247,243,234,.66); --tx3: rgba(247,243,234,.6);
+  --hair: rgba(247,243,234,.12); --gold: #D4A017; --navy: #1B2A4A;
+  --ar: 0px; --lh: 1.4; --lh-t: 1.25;
+  --shadow: drop-shadow(0 1px 2px rgb(0 0 0 / .5));
+  color-scheme: dark;
+}
+html[lang=ar] { --ar: 1px; --lh: 1.6; --lh-t: 1.5; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--tx); }
+body { font-family: Cairo, system-ui, sans-serif; font-size: calc(15px + var(--ar)); line-height: var(--lh); -webkit-font-smoothing: antialiased; overflow: hidden; }
+h1, h2, h3, p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: start; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 8px; }
+[dir=rtl] .flip { transform: scaleX(-1); }
+i[class*="ph-"] { line-height: 1; }
+
+/* ---------- shell ---------- */
+.app { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+#view { position: relative; min-height: 0; overflow: hidden; }
+.screen { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; animation: fadein .18s ease-out; }
+.screen::-webkit-scrollbar { display: none; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.tabbar { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--bg); border-block-start: 1px solid var(--hair); padding-block-end: env(safe-area-inset-bottom); position: relative; z-index: 10; }
+.tab { height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--tx3); text-align: center; }
+.tab .ico { position: relative; display: grid; place-items: center; font-size: 24px; height: 26px; }
+.tab .lbl { font-size: calc(11px + var(--ar)); font-weight: 600; line-height: 1.2; }
+.tab[aria-current=page] { color: var(--gold); }
+.tab[aria-current=page] .lbl { font-weight: 700; }
+.badge { position: absolute; inset-block-start: -5px; inset-inline-start: 13px; min-width: 18px; height: 18px; padding-inline: 4px; border-radius: 999px; background: var(--gold); color: var(--navy); font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--bg); }
+
+/* ---------- atoms ---------- */
+.av { --s: 48px; width: var(--s); height: var(--s); border-radius: 50%; background: var(--s2); color: var(--tx); display: grid; place-items: center; font-weight: 800; font-size: calc(var(--s) * .34); flex: none; line-height: 1; letter-spacing: 0; }
+html[lang=ar] .av { font-size: calc(var(--s) * .44); padding-block-end: .14em; }
+.av.circle { background: var(--s1); color: var(--gold); box-shadow: inset 0 0 0 1px var(--hair); }
+.ring { display: inline-grid; padding: 5px; border-radius: 50%; background: var(--hair); flex: none; }
+.ring.fresh { background: var(--gold); }
+.ring > .av { box-shadow: 0 0 0 2.5px var(--bg); }
+.seal { color: var(--gold); font-size: 16px; flex: none; }
+.meta { font-size: calc(13px + var(--ar)); color: var(--tx2); }
+.iconbtn { width: 44px; height: 44px; display: grid; place-items: center; font-size: 24px; border-radius: 50%; }
+.pill { display: inline-flex; align-items: center; height: 28px; padding-inline: 12px; border-radius: 999px; background: rgb(247 243 234 / .14); font-size: calc(13px + var(--ar)); font-weight: 600; white-space: nowrap; }
+.pill.line { background: none; box-shadow: inset 0 0 0 1px var(--hair); color: var(--tx2); }
+.cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding-inline: 20px; border-radius: 999px; background: var(--gold); color: var(--navy); font-weight: 700; font-size: calc(15px + var(--ar)); transition: background .2s, color .2s; }
+.cta i { font-size: 20px; }
+.cta.on { background: var(--s2); color: var(--tx); box-shadow: inset 0 0 0 1px var(--hair); }
+.cta.on i { color: var(--gold); }
+.pop { animation: pop .28s cubic-bezier(.3,1.6,.5,1); }
+@keyframes pop { from { transform: scale(.82); } to { transform: scale(1); } }
+
+/* ---------- home feed ---------- */
+.feed { scroll-snap-type: y mandatory; }
+.page { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; position: relative; overflow: hidden; isolation: isolate; }
+.topov { position: absolute; inset-block-start: 0; inset-inline: 0; z-index: 6; height: 60px; display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; padding-inline: 4px; background: linear-gradient(rgb(11 18 32 / .6), rgb(11 18 32 / 0)); pointer-events: none; }
+.topov > * { pointer-events: auto; }
+.logo { width: 44px; height: 44px; display: grid; place-items: center; filter: var(--shadow); }
+.ftabs { display: flex; justify-content: center; align-items: center; gap: 6px; }
+.ftabs .sep { width: 1px; height: 14px; background: rgb(247 243 234 / .3); }
+.ftab { position: relative; height: 44px; padding-inline: 10px; font-size: calc(17px + var(--ar)); font-weight: 700; color: var(--tx3); text-shadow: 0 1px 2px rgb(0 0 0 / .45); transition: color .2s; }
+.ftab[aria-selected=true] { color: var(--tx); }
+.ftab[aria-selected=true]::after { content: ""; position: absolute; inset-block-end: 3px; inset-inline: 0; margin-inline: auto; width: 22px; height: 3px; border-radius: 2px; background: var(--gold); }
+.topov .iconbtn { font-size: 26px; filter: var(--shadow); justify-self: end; }
+
+/* recording page */
+.bgblur { position: absolute; inset: -48px; background-size: auto 135%; background-position: center; filter: blur(30px) brightness(.4) saturate(1.15); z-index: -2; }
+.rec::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: 0; height: 50%; background: linear-gradient(rgb(11 18 32 / 0), rgb(11 18 32 / .88)); z-index: -1; }
+.pg { height: 100%; display: grid; grid-template-rows: 60px minmax(0, 1fr) auto; }
+.media { align-self: center; position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #000; margin-block-end: 24px; }
+.media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.playbtn { position: absolute; inset: 0; margin: auto; width: 72px; height: 72px; border-radius: 50%; background: rgb(11 18 32 / .45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1.5px rgb(247 243 234 / .75), 0 6px 24px rgb(0 0 0 / .35); display: grid; place-items: center; font-size: 30px; color: var(--tx); }
+.info { padding-inline: 16px 88px; padding-block-end: 20px; display: flex; flex-direction: column; gap: 6px; text-shadow: 0 1px 2px rgb(0 0 0 / .4); }
+.mline { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.mname { position: relative; font-weight: 700; font-size: calc(15px + var(--ar)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 32px; }
+.mline .ago { font-size: calc(13px + var(--ar)); color: var(--tx2); white-space: nowrap; }
+.ttl { font-size: calc(21px + var(--ar)); font-weight: 700; line-height: var(--lh-t); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sub { color: var(--tx2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.teacher { display: flex; align-items: center; gap: 6px; font-size: calc(13px + var(--ar)); font-weight: 600; }
+.teacher i { font-size: 16px; color: var(--tx2); }
+.pills { display: flex; gap: 8px; margin-block-start: 4px; flex-wrap: wrap; }
+
+/* action rail */
+.rail { position: absolute; inset-inline-end: 6px; inset-block-end: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 3; }
+.rav { position: relative; margin-block-end: 14px; }
+.rav .avbtn { display: block; border-radius: 50%; }
+.rav .av { box-shadow: 0 0 0 2px var(--tx), 0 2px 8px rgb(0 0 0 / .35); }
+.fbadge { position: absolute; inset-block-end: -11px; inset-inline: 0; margin-inline: auto; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); color: var(--navy); display: grid; place-items: center; font-size: 13px; transition: background .2s; }
+.fbadge::before { content: ""; position: absolute; inset: -11px; }
+.fbadge.on { background: var(--tx); }
+.ra { display: flex; flex-direction: column; align-items: center; min-width: 60px; color: var(--tx); text-align: center; }
+.ra i { font-size: 30px; width: 48px; height: 40px; display: grid; place-items: center; filter: var(--shadow); transition: color .2s; }
+.ra span { font-size: calc(12px + var(--ar)); font-weight: 700; line-height: 1.3; text-shadow: 0 1px 2px rgb(0 0 0 / .55); max-width: 72px; }
+.ra.on i { color: var(--gold); }
+
+/* typographic cards */
+.card { background: var(--bg); }
+.card.lsn { background: var(--s1); }
+.deco { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.deco svg { position: absolute; -webkit-mask-image: linear-gradient(#000 35%, transparent 80%); mask-image: linear-gradient(#000 35%, transparent 80%); }
+.dots { background-image: radial-gradient(rgb(247 243 234 / .08) 1.2px, transparent 1.7px); background-size: 20px 20px; -webkit-mask-image: linear-gradient(#000 0%, transparent 75%); mask-image: linear-gradient(#000 0%, transparent 75%); }
+.lattice { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23F7F3EA' stroke-opacity='.075' stroke-width='1'%3E%3Crect x='14' y='14' width='28' height='28'/%3E%3Crect x='14' y='14' width='28' height='28' transform='rotate(45 28 28)'/%3E%3Cpath d='M0 28h8M48 28h8M28 0v8M28 48v8'/%3E%3C/g%3E%3C/svg%3E"); background-size: 56px 56px; -webkit-mask-image: radial-gradient(120% 70% at 50% 30%, #000 20%, transparent 85%); mask-image: radial-gradient(120% 70% at 50% 30%, #000 20%, transparent 85%); }
+.cbody { align-self: center; padding-inline: 24px 92px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.kindl { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); font-weight: 700; font-size: calc(14px + var(--ar)); }
+.kindl i { font-size: 18px; }
+.date { display: flex; align-items: center; gap: 14px; }
+.bigday { font-size: 112px; font-weight: 800; line-height: .9; color: var(--gold); }
+html[lang=en] .bigday { letter-spacing: -.04em; }
+html[lang=ar] .bigday { line-height: 1.1; }
+.mon { display: flex; flex-direction: column; }
+.mon b { font-size: calc(28px + var(--ar)); font-weight: 800; line-height: 1.15; }
+.mon span { font-size: calc(15px + var(--ar)); color: var(--tx2); font-weight: 600; }
+.ttl.xl { font-size: calc(27px + var(--ar)); font-weight: 800; -webkit-line-clamp: 3; }
+.body { color: var(--tx2); font-size: calc(16px + var(--ar)); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.ann .body { color: var(--tx); font-size: calc(17px + var(--ar)); -webkit-line-clamp: 8; }
+.sched { display: flex; flex-direction: column; gap: 0; width: 100%; border-block: 1px solid var(--hair); }
+.sched > div { display: flex; align-items: center; gap: 10px; padding-block: 10px; }
+.sched > div + div { border-block-start: 1px solid var(--hair); }
+.sched i { font-size: 20px; color: var(--tx2); }
+.sched .k { color: var(--tx2); font-size: calc(13px + var(--ar)); display: block; }
+.sched .v { font-weight: 700; display: block; }
+.sched .v.gold { color: var(--gold); }
+.cfoot { padding-inline: 24px 92px; padding-block-end: 20px; }
+.cfoot .mline { gap: 8px; }
+.cfoot .av { --s: 32px; }
+.empty { height: 100%; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 32px; text-align: center; color: var(--tx2); }
+.empty i { font-size: 40px; color: var(--tx3); }
+
+/* ---------- list screens ---------- */
+.hdr { position: sticky; inset-block-start: 0; z-index: 4; background: rgb(11 18 32 / .94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 8px 16px; }
+.bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 4px 8px; min-height: 52px; }
+.bar h1 { text-align: center; font-size: calc(17px + var(--ar)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.searchf { display: flex; align-items: center; gap: 10px; height: 44px; border-radius: 999px; background: var(--s1); padding-inline: 16px; color: var(--tx2); }
+.searchf i { font-size: 20px; }
+.searchf input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font-size: calc(15px + var(--ar)); color: var(--tx); }
+.searchf input::placeholder { color: var(--tx2); }
+.searchf:focus-within { box-shadow: inset 0 0 0 1.5px var(--gold); }
+.stories { display: flex; gap: 14px; overflow-x: auto; padding: 12px 16px 4px; scrollbar-width: none; }
+.stories::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
+.story { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; flex: none; }
+.story .nm { font-size: calc(12px + var(--ar)); font-weight: 600; width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 16px 16px 4px; scrollbar-width: none; }
+.chip { position: relative; flex: none; height: 36px; padding-inline: 16px; border-radius: 999px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--hair); font-weight: 600; font-size: calc(14px + var(--ar)); transition: background .2s, color .2s; }
+.chip[aria-pressed=true] { background: var(--gold); color: var(--navy); box-shadow: none; font-weight: 700; }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 24px 16px 10px; }
+.sec-h h2 { font-size: calc(18px + var(--ar)); font-weight: 800; }
+.group { margin-inline: 16px; background: var(--s1); border-radius: 16px; overflow: hidden; }
+.wrow { display: flex; align-items: center; gap: 12px; padding: 12px; padding-inline-end: 4px; }
+.wrow + .wrow { border-block-start: 1px solid var(--hair); }
+.dayb { width: 60px; height: 56px; border-radius: 16px; background: var(--s2); display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; line-height: 1.25; }
+.dayb b { font-size: calc(12px + var(--ar)); color: var(--gold); font-weight: 700; }
+.dayb span { font-size: calc(13px + var(--ar)); font-weight: 700; }
+.wtx { flex: 1; min-width: 0; }
+.wt { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wtx .meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rbtn { font-size: 24px; color: var(--tx2); }
+.rbtn.on { color: var(--gold); }
+.mrow { display: flex; align-items: center; gap: 12px; padding: 8px 16px; }
+.mrow-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.mtx { min-width: 0; display: flex; flex-direction: column; }
+.mn { display: flex; align-items: center; gap: 4px; font-weight: 700; }
+.mn > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mtx .meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fpill { position: relative; height: 36px; min-width: 96px; padding-inline: 16px; border-radius: 999px; background: var(--gold); color: var(--navy); font-weight: 700; font-size: calc(14px + var(--ar)); text-align: center; flex: none; transition: background .2s, color .2s; }
+.fpill.on { background: var(--s2); color: var(--tx); }
+.chip::before, .fpill::before, .mname::before, .hitx::before { content: ""; position: absolute; inset: -4px -2px; }
+.mname::before { inset: -6px -2px; }
+.hitx { position: relative; min-height: 32px; }
+.emptyrow { padding: 20px 16px; color: var(--tx2); text-align: center; }
+
+/* activity */
+.gh { font-size: calc(17px + var(--ar)); font-weight: 800; padding: 16px 16px 6px; }
+.nrow { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+.nrow .ntx { flex: 1; min-width: 0; font-size: calc(14px + var(--ar)); color: var(--tx2); }
+.nrow .ntx b { color: var(--tx); font-weight: 700; }
+.nrow.unread .ntx { color: var(--tx); }
+.nrow .ago { color: var(--tx3); white-space: nowrap; font-size: calc(13px + var(--ar)); }
+.ndot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex: none; }
+.nthumb { width: 48px; height: 64px; border-radius: 4px; background-size: auto 135%; background-position: center; flex: none; background-color: var(--s1); }
+.avbtn { border-radius: 50%; flex: none; }
+
+/* me */
+.mehero { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 16px 4px; }
+.mehero h2 { font-size: calc(21px + var(--ar)); font-weight: 800; }
+.srow { display: flex; align-items: center; gap: 14px; padding: 0 16px; min-height: 56px; width: 100%; }
+.srow + .srow { border-block-start: 1px solid var(--hair); }
+.srow > i { font-size: 22px; color: var(--tx2); }
+.srow .st { flex: 1; font-weight: 600; }
+.srow .sv { color: var(--tx2); font-size: calc(14px + var(--ar)); }
+.srow .caret { font-size: 16px; color: var(--tx3); }
+.switch::before { content: ""; position: absolute; inset: -8px -4px; }
+.switch { width: 48px; height: 28px; border-radius: 999px; background: var(--s2); position: relative; flex: none; transition: background .2s; }
+.switch::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--tx); transition: inset-inline-start .2s; }
+.switch[aria-checked=true] { background: var(--gold); }
+.switch[aria-checked=true]::after { inset-inline-start: 23px; background: var(--navy); }
+.foot { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 32px 16px 40px; color: var(--tx3); font-size: calc(13px + var(--ar)); }
+
+/* profile */
+.pbar { position: sticky; inset-block-start: 0; z-index: 4; background: var(--bg); }
+.phead { position: relative; }
+.cover { position: absolute; inset-inline: 0; inset-block-start: 0; height: 236px; background: linear-gradient(var(--s1), var(--bg)); overflow: hidden; }
+.cover::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgb(247 243 234 / .08) 1.2px, transparent 1.7px); background-size: 18px 18px; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+.parch { position: absolute; inset-inline: 0; margin-inline: auto; inset-block-start: 4px; }
+.phero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 112px 16px 0; position: relative; z-index: 2; }
+.ring.big { padding: 6px; }
+.ring.big > .av { box-shadow: 0 0 0 3px var(--bg); }
+.pname { display: flex; align-items: center; gap: 6px; margin-block-start: 12px; font-size: calc(20px + var(--ar)); font-weight: 800; line-height: var(--lh-t); }
+.pname .seal { font-size: 20px; }
+.phero .meta { display: flex; align-items: center; gap: 4px; margin-block-start: 2px; }
+.stats { display: flex; justify-content: center; margin-block-start: 16px; }
+.stat { min-width: 96px; padding-inline: 8px; display: flex; flex-direction: column; align-items: center; }
+.stat + .stat { border-inline-start: 1px solid var(--hair); }
+.stat b { font-size: calc(18px + var(--ar)); font-weight: 800; line-height: 1.3; }
+.stat span { font-size: calc(13px + var(--ar)); color: var(--tx2); }
+.pbtns { display: flex; gap: 8px; width: 100%; max-width: 320px; margin-block-start: 18px; }
+.fbig { flex: 1; height: 44px; border-radius: 999px; background: var(--gold); color: var(--navy); font-weight: 700; font-size: calc(15px + var(--ar)); display: flex; align-items: center; justify-content: center; gap: 6px; transition: background .2s, color .2s; }
+.fbig.on { background: var(--s2); color: var(--tx); }
+.fbig i { font-size: 18px; }
+.ibtn { width: 44px; height: 44px; border-radius: 999px; background: var(--s2); display: grid; place-items: center; font-size: 22px; flex: none; }
+.bio { margin-block-start: 14px; max-width: 330px; color: var(--tx); }
+.illus { margin-block-start: 6px; font-size: calc(12px + var(--ar)); color: var(--tx3); }
+.ptabs { display: grid; grid-template-columns: repeat(4, 1fr); margin-block-start: 18px; border-block-end: 1px solid var(--hair); position: sticky; inset-block-start: 52px; background: var(--bg); z-index: 3; }
+.ptab { height: 48px; display: grid; place-items: center; font-size: 24px; color: var(--tx3); position: relative; }
+.ptab[aria-selected=true] { color: var(--tx); }
+.ptab[aria-selected=true]::after { content: ""; position: absolute; inset-block-end: -1px; inset-inline: 0; margin-inline: auto; width: 32px; height: 3px; border-radius: 2px; background: var(--gold); }
+.ppanel { min-height: 360px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.tile { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: var(--s1); display: block; width: 100%; }
+.tile .tbg { position: absolute; inset: 0; background-size: auto 135%; background-position: center; }
+.tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(11 18 32 / 0) 45%, rgb(11 18 32 / .85)); }
+.tcap { position: absolute; inset-inline: 0; inset-block-end: 0; z-index: 1; padding: 6px 8px; display: flex; align-items: flex-end; gap: 4px; font-size: calc(12px + var(--ar)); font-weight: 700; line-height: 1.3; text-shadow: 0 1px 2px rgb(0 0 0 / .5); }
+html[lang=ar] .tcap { line-height: 1.5; }
+.tcap i { font-size: 13px; flex: none; margin-block-end: 2px; filter: var(--shadow); }
+.tcap span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tile.type { background: var(--s2); }
+.tile.type .tt { position: absolute; inset: 0; padding: 10px; display: flex; flex-direction: column; gap: 4px; z-index: 1; }
+.tile.type .tt b { font-size: 40px; font-weight: 800; color: var(--gold); line-height: 1; }
+.tile.type .tt i { font-size: 22px; color: var(--gold); }
+.ppanel .group { margin-block-start: 12px; }
+.ppanel .empty { height: auto; padding-block: 48px; }
+
+.toast { position: fixed; inset-inline: 0; margin-inline: auto; width: fit-content; max-width: calc(100% - 32px); inset-block-start: 72px; z-index: 20; background: var(--tx); color: var(--navy); font-weight: 700; padding: 10px 18px; border-radius: 999px; font-size: calc(14px + var(--ar)); opacity: 0; transform: translateY(-8px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.toast.show { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <main id="view"></main>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script>
+const { L, D, dir } = MIHRAB.load()
+const T = {
+  en: { remindShort: 'Remind', schedule: 'Schedule', reminderOn: 'Reminder on', calShort: 'Calendar', added: 'Added', addedCal: 'Added to calendar', saved: 'Saved',
+        linkCopied: 'Link copied', back: 'Back', all: 'All', myMosques: 'Mosques I follow', myCircle: 'My circle', settings: 'Settings',
+        language: 'Language', langName: 'English', otherLang: 'العربية', notifications: 'Notifications', search: 'Search', mosques: 'Mosques',
+        emptyTopic: 'No lessons on this topic this week', emptyCircles: 'No circles to show yet', emptyFollowing: 'Follow a mosque to see its posts here',
+        emptyFollows: 'You are not following any mosque yet', opening: 'Opening WhatsApp', unread: 'Unread', feed: 'Feed', watchOn: 'Watch on YouTube' },
+  ar: { remindShort: 'تذكير', schedule: 'الموعد', reminderOn: 'التذكير مفعّل', calShort: 'التقويم', added: 'أُضيف', addedCal: 'أُضيف إلى التقويم', saved: 'محفوظ',
+        linkCopied: 'تم نسخ الرابط', back: 'رجوع', all: 'الكل', myMosques: 'مساجد أتابعها', myCircle: 'حلقتي', settings: 'الإعدادات',
+        language: 'اللغة', langName: 'العربية', otherLang: 'English', notifications: 'الإشعارات', search: 'بحث', mosques: 'المساجد',
+        emptyTopic: 'لا دروس في هذا الموضوع هذا الأسبوع', emptyCircles: 'لا توجد حلقات لعرضها بعد', emptyFollowing: 'تابع مسجداً لترى منشوراته هنا',
+        emptyFollows: 'لا تتابع أي مسجد بعد', opening: 'جارٍ فتح واتساب', unread: 'غير مقروء', feed: 'الموجز', watchOn: 'شاهد على يوتيوب' },
+}[L]
+
+const M = D.mosques
+const P = D.profile
+const SCREENS = ['home', 'explore', 'profile', 'activity', 'me']
+const qs = new URLSearchParams(location.search)
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+const num = (n) => (L === 'ar' ? n.toLocaleString('ar-EG') : String(n))
+const ytId = (u) => (u.match(/\/vi\/([^/]+)\//) || [])[1]
+const ytUrl = (u) => 'https://www.youtube.com/watch?v=' + ytId(u)
+const ic = (n, on = false, cls = '') => `<i class="${on ? 'ph-fill' : 'ph-bold'} ph-${n}${cls ? ' ' + cls : ''}" aria-hidden="true"></i>`
+const seal = (m) => (m.verified ? `<i class="ph-fill ph-seal-check seal" role="img" aria-label="${D.ui.verified}" title="${D.ui.verified}"></i>` : '')
+
+const S = {
+  screen: SCREENS.includes(qs.get('screen')) ? qs.get('screen') : 'home',
+  prev: 'home',
+  pid: M[qs.get('mosque')] ? qs.get('mosque') : P.mosque,
+  feedTab: 'forYou',
+  // Al-Noor (the featured mosque) starts unfollowed so the Follow CTA is visible.
+  follow: new Set(D.stories.filter((s) => s.mosque && s.mosque !== P.mosque).map((s) => s.mosque)),
+  saved: new Set(), remind: new Set(), cal: new Set(),
+  ptab: 'recordings', chip: 'all', notif: true, feedScroll: 0,
+}
+
+/* ---- brand marks ---- */
+const SMALL = [[60,220],[60,151.83],[75.45,86.6],[196,220],[196,151.83],[180.55,86.6]]
+function logo(size = 28) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 256 256" role="img" aria-label="${D.ui.appName}">${SMALL.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="19" fill="#F7F3EA"/>`).join('')}<circle cx="128" cy="45.26" r="19" fill="#D4A017"/></svg>`
+}
+// The mihrab outline traced as a fine dotted line: the 13 logo points, subdivided, with legs extended to `legTo`.
+const PATH = [[60,220],[60,185.92],[60,151.83],[62.47,117.93],[75.45,86.6],[98.17,61.41],[128,45.26],[157.83,61.41],[180.55,86.6],[193.53,117.93],[196,151.83],[196,185.92],[196,220]]
+function arch({ width, legTo = 220, sub = 5, r = 1.6, op = .14, gold = 7, style = '', cls = '' }) {
+  const pts = [[60, legTo], ...PATH, [196, legTo]]
+  const dots = []
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[i + 1]
+    const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / (34 / sub)))
+    for (let k = 0; k < n; k++) dots.push([x1 + (x2 - x1) * k / n, y1 + (y2 - y1) * k / n])
+  }
+  const h = legTo + 12
+  return `<svg class="${cls}" width="${width}" height="${(width * h / 256).toFixed(1)}" viewBox="0 0 256 ${h}" aria-hidden="true" style="${style}">${dots.filter(([x, y]) => !(x === 128 && Math.abs(y - 45.26) < .1)).map(([x, y]) => `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r}" fill="#F7F3EA" fill-opacity="${op}"/>`).join('')}<circle cx="128" cy="45.26" r="${gold}" fill="#D4A017"/></svg>`
+}
+
+/* ---- avatars ---- */
+const av = (m, s = 48) => `<span class="av" style="--s:${s}px">${m.initials}</span>`
+const avCircle = (initials, s = 48) => `<span class="av circle" style="--s:${s}px">${initials}</span>`
+
+/* ---- bindable controls: re-rendered in place when their state changes ---- */
+function ctl(kind, v, id) {
+  const b = `data-b="${kind}:${id}" data-v="${v}"`
+  if (kind === 'follow') {
+    const on = S.follow.has(id), m = M[id]
+    const aria = `aria-pressed="${on}" aria-label="${D.ui.follow} ${m.name}"`
+    if (v === 'rail') return `<button class="fbadge${on ? ' on' : ''}" data-act="follow" data-id="${id}" ${b} ${aria}>${ic(on ? 'check' : 'plus')}</button>`
+    if (v === 'big') return `<button class="fbig${on ? ' on' : ''}" data-act="follow" data-id="${id}" ${b} aria-pressed="${on}">${on ? ic('check') : ''}${on ? D.ui.following : D.ui.follow}</button>`
+    return `<button class="fpill${on ? ' on' : ''}" data-act="follow" data-id="${id}" ${b} ${aria}>${on ? D.ui.following : D.ui.follow}</button>`
+  }
+  const spec = {
+    save: [S.saved, 'bookmark-simple', 'bookmark-simple', D.ui.save, T.saved],
+    remind: [S.remind, 'bell', 'bell-ringing', T.remindShort, T.reminderOn],
+    cal: [S.cal, 'calendar-plus', 'calendar-check', T.calShort, T.added],
+  }[kind]
+  const [set, i0, i1, l0, l1] = spec
+  const on = set.has(id)
+  if (v === 'rail') return `<button class="ra${on ? ' on' : ''}" data-act="${kind}" data-id="${id}" ${b} aria-pressed="${on}">${ic(on ? i1 : i0, on)}<span>${on ? l1 : l0}</span></button>`
+  if (v === 'icon') return `<button class="iconbtn rbtn${on ? ' on' : ''}" data-act="${kind}" data-id="${id}" ${b} aria-pressed="${on}" aria-label="${D.ui.remind}">${ic(on ? i1 : i0, on)}</button>`
+  // primary call to action inside a card
+  const full = kind === 'cal' ? [D.ui.addToCalendar, T.addedCal] : [D.ui.remind, T.reminderOn]
+  return `<button class="cta${on ? ' on' : ''}" data-act="${kind}" data-id="${id}" ${b} aria-pressed="${on}">${ic(on ? i1 : i0, on)}${on ? full[1] : full[0]}</button>`
+}
+function refresh(kind, id) {
+  const focused = document.activeElement
+  let refocus = null
+  document.querySelectorAll(`[data-b="${kind}:${id}"]`).forEach((el) => {
+    const t = document.createElement('template')
+    t.innerHTML = ctl(kind, el.dataset.v, id).trim()
+    const n = t.content.firstElementChild
+    if (!reduced) n.classList.add('pop')
+    if (el === focused) refocus = n
+    el.replaceWith(n)
+  })
+  if (refocus) refocus.focus()
+}
+
+/* ---------- home ---------- */
+function mline(f, withAv = false) {
+  const m = M[f.mosque]
+  return `<div class="mline">${withAv ? `<button class="avbtn" data-act="profile" data-id="${f.mosque}" aria-label="${m.name}" tabindex="-1">${av(m, 32)}</button>` : ''}<button class="mname" data-act="profile" data-id="${f.mosque}">${m.name}</button>${seal(m)}<span class="ago">· ${f.ago}</span></div>`
+}
+function rail(f) {
+  const m = M[f.mosque]
+  return `<div class="rail">
+    <div class="rav"><button class="avbtn" data-act="profile" data-id="${f.mosque}" aria-label="${m.name}">${av(m, 48)}</button>${ctl('follow', 'rail', f.mosque)}</div>
+    ${f.kind === 'recording' ? `<button class="ra" data-act="watch" data-url="${ytUrl(f.thumb)}">${ic('play-circle')}<span>${D.ui.watch}</span></button>` : ''}
+    ${f.kind === 'lesson' ? ctl('remind', 'rail', f.id) : ''}
+    ${f.kind === 'event' ? ctl('cal', 'rail', f.id) : ''}
+    ${ctl('save', 'rail', f.id)}
+    <button class="ra" data-act="share">${ic('share-fat')}<span>${D.ui.share}</span></button>
+  </div>`
+}
+function feedPage(f) {
+  if (f.kind === 'recording') return `<section class="page rec" aria-label="${f.title}">
+    <div class="bgblur" style="background-image:url(${f.thumb})"></div>
+    <div class="pg"><div></div>
+      <button class="media" data-act="watch" data-url="${ytUrl(f.thumb)}" aria-label="${D.ui.watch}: ${f.title}"><img src="${f.thumb}" alt=""><span class="playbtn">${ic('play', true)}</span></button>
+      <div class="info">${mline(f)}
+        <h2 class="ttl">${f.title}</h2>
+        <p class="sub">${f.subtitle}</p>
+        <p class="teacher">${ic('user')}${f.teacher}</p>
+        <div class="pills"><span class="pill">${D.ui.topics[f.topic]}</span><span class="pill line">${D.ui.kinds.recording}</span></div>
+      </div>
+    </div>${rail(f)}</section>`
+
+  if (f.kind === 'event') {
+    const d = f.date
+    return `<section class="page card ev" aria-label="${f.title}">
+      <div class="deco">${arch({ width: 680, legTo: 420, sub: 8, r: 1.3, op: .18, gold: 3.6, style: 'inset-inline:0;inset-block-start:-48px;margin-inline-start:calc(50% - 340px)' })}</div>
+      <div class="pg"><div></div>
+        <div class="cbody">
+          <p class="kindl">${ic('calendar-blank')}${D.ui.kinds.event}</p>
+          <div class="date"><span class="bigday">${d.day}</span><span class="mon"><b>${d.month}</b><span>${d.weekday} · ${d.time}</span></span></div>
+          <h2 class="ttl xl">${f.title}</h2>
+          <p class="body">${f.body}</p>
+          ${ctl('cal', 'cta', f.id)}
+        </div>
+        <div class="cfoot">${mline(f, true)}</div>
+      </div>${rail(f)}</section>`
+  }
+  if (f.kind === 'lesson') return `<section class="page card lsn" aria-label="${f.title}">
+      <div class="deco dots"></div>
+      <div class="pg"><div></div>
+        <div class="cbody">
+          <p class="kindl">${ic('book-open-text')}${D.ui.kinds.lesson}</p>
+          <span class="pill">${D.ui.topics[f.topic]}</span>
+          <h2 class="ttl xl">${f.title}</h2>
+          <p class="teacher">${ic('user')}${f.teacher}</p>
+          <div class="sched">
+            <div>${ic('clock')}<span><span class="k">${T.schedule}</span><span class="v">${f.schedule}</span></span></div>
+            <div>${ic('calendar-dots')}<span><span class="k">${D.ui.upcoming}</span><span class="v gold">${f.next}</span></span></div>
+          </div>
+          ${ctl('remind', 'cta', f.id)}
+        </div>
+        <div class="cfoot">${mline(f, true)}</div>
+      </div>${rail(f)}</section>`
+  // announcement
+  return `<section class="page card ann" aria-label="${f.title}">
+      <div class="deco lattice"></div>
+      <div class="pg"><div></div>
+        <div class="cbody">
+          <p class="kindl">${ic('megaphone-simple')}${D.ui.kinds.announcement}</p>
+          <h2 class="ttl xl">${f.title}</h2>
+          <p class="body">${f.body}</p>
+        </div>
+        <div class="cfoot">${mline(f, true)}</div>
+      </div>${rail(f)}</section>`
+}
+function home() {
+  const items = S.feedTab === 'following' ? D.feed.filter((f) => S.follow.has(f.mosque)) : D.feed
+  const tab = (k) => `<button class="ftab" role="tab" aria-selected="${S.feedTab === k}" data-act="feedtab" data-v="${k}">${D.ui.feedTabs[k]}</button>`
+  return `<div class="screen feed" id="feed" tabindex="0" aria-label="${T.feed}">${items.length ? items.map(feedPage).join('') : `<section class="page"><div class="empty">${ic('users-three')}<p>${T.emptyFollowing}</p></div></section>`}</div>
+    <div class="topov">
+      <span class="logo">${logo(26)}</span>
+      <div class="ftabs" role="tablist">${tab('following')}<span class="sep" aria-hidden="true"></span>${tab('forYou')}</div>
+      <button class="iconbtn" data-act="go" data-v="explore" aria-label="${T.search}">${ic('magnifying-glass')}</button>
+    </div>`
+}
+
+/* ---------- explore ---------- */
+function weekRows(showMosque) {
+  const rows = P.week.map((w, i) => ({ w, i })).filter(({ w }) => S.chip === 'all' || w.topic === S.chip)
+  if (!rows.length) return `<p class="emptyrow">${T.emptyTopic}</p>`
+  return rows.map(({ w, i }) => `<div class="wrow"><div class="dayb"><b>${w.day}</b><span>${w.time}</span></div>
+    <div class="wtx"><p class="wt">${w.title}</p><p class="meta">${D.ui.topics[w.topic]} · ${w.teacher}</p></div>${ctl('remind', 'icon', 'w' + i)}</div>`).join('')
+}
+function mRow(id) {
+  const m = M[id]
+  return `<div class="mrow"><button class="mrow-main" data-act="profile" data-id="${id}">${av(m, 52)}<span class="mtx"><span class="mn"><span>${m.name}</span>${seal(m)}</span><span class="meta">${m.area} · ${m.city}</span></span></button>${ctl('follow', 'pill', id)}</div>`
+}
+function story(s) {
+  if (s.mosque) {
+    const m = M[s.mosque]
+    return `<button class="story" data-act="profile" data-id="${s.mosque}"><span class="ring${s.fresh ? ' fresh' : ''}">${av(m, 62)}</span><span class="nm">${m.short}</span></button>`
+  }
+  return `<button class="story" data-act="go" data-v="me"><span class="ring${s.fresh ? ' fresh' : ''}">${avCircle(s.initials, 62)}</span><span class="nm">${s.circle}</span></button>`
+}
+function explore() {
+  const chips = ['all', ...Object.keys(D.ui.topics)].map((k) => `<button class="chip" data-act="chip" data-v="${k}" aria-pressed="${S.chip === k}">${k === 'all' ? T.all : D.ui.topics[k]}</button>`).join('')
+  return `<div class="screen">
+    <header class="hdr"><label class="searchf">${ic('magnifying-glass')}<input type="search" placeholder="${D.ui.search}" aria-label="${D.ui.search}"></label></header>
+    <div class="stories">${D.stories.map(story).join('')}</div>
+    <div class="chips" role="group" aria-label="${D.ui.lessons}">${chips}</div>
+    <div class="sec-h"><h2>${D.ui.thisWeek}</h2><button class="meta hitx" data-act="profile" data-id="${P.mosque}">${M[P.mosque].name}</button></div>
+    <div class="group" id="weeklist">${weekRows()}</div>
+    <div class="sec-h"><h2>${D.ui.suggested}</h2></div>
+    <div>${Object.keys(M).map(mRow).join('')}</div>
+    <div style="height:24px"></div>
+  </div>`
+}
+
+/* ---------- activity ---------- */
+function activity() {
+  const row = (n) => {
+    const a = n.mosque
+      ? `<button class="avbtn" data-act="profile" data-id="${n.mosque}" aria-label="${M[n.mosque].name}">${av(M[n.mosque], 48)}</button>`
+      : avCircle(n.circle, 48)
+    return `<div class="nrow${n.unread ? ' unread' : ''}">${a}<p class="ntx"><b>${n.text[0]}</b>${n.text[1]} <span class="ago">${n.ago}</span></p>${n.unread ? `<span class="ndot" role="img" aria-label="${T.unread}"></span>` : ''}${n.thumb ? `<span class="nthumb" style="background-image:url(${n.thumb})" aria-hidden="true"></span>` : ''}</div>`
+  }
+  const grp = (g, label) => `<h2 class="gh">${label}</h2>${D.notifications.filter((n) => n.group === g).map(row).join('')}`
+  return `<div class="screen">
+    <header class="hdr bar"><span></span><h1>${D.ui.tabs.notifications}</h1><span></span></header>
+    ${grp('new', D.ui.newLabel)}${grp('earlier', D.ui.earlier)}<div style="height:24px"></div></div>`
+}
+
+/* ---------- me ---------- */
+function me() {
+  const follows = D.stories.filter((s) => s.mosque && S.follow.has(s.mosque))
+  const circle = D.stories.find((s) => s.circle)
+  const last = D.notifications.find((n) => n.circle)
+  return `<div class="screen">
+    <header class="hdr bar"><span></span><h1>${D.ui.tabs.profile}</h1><span></span></header>
+    <div class="mehero"><span class="ring">${av({ initials: D.me.initials }, 84)}</span><h2>${D.me.name}</h2></div>
+    <div class="sec-h"><h2>${T.myMosques}</h2></div>
+    <div>${follows.length ? follows.map((s) => mRow(s.mosque)).join('') : `<p class="emptyrow">${T.emptyFollows}</p>`}</div>
+    ${circle ? `<div class="sec-h"><h2>${T.myCircle}</h2></div>
+    <div class="nrow"><span class="ring${circle.fresh ? ' fresh' : ''}">${avCircle(circle.initials, 48)}</span><p class="ntx"><b>${circle.circle}</b><br>${last ? `${last.text[0]}${last.text[1]} <span class="ago">${last.ago}</span>` : ''}</p></div>` : ''}
+    <div class="sec-h"><h2>${T.settings}</h2></div>
+    <div class="group">
+      <button class="srow" data-act="lang">${ic('translate')}<span class="st">${T.language}</span><span class="sv">${T.langName}</span>${ic('caret-right', false, 'caret flip')}</button>
+      <div class="srow">${ic('bell')}<span class="st" id="nlbl">${T.notifications}</span><button class="switch" role="switch" aria-checked="${S.notif}" aria-labelledby="nlbl" data-act="notif"></button></div>
+    </div>
+    <p class="foot">${logo(18)}<span>${D.ui.appName} · ${D.ui.illustrative}</span></p>
+  </div>`
+}
+
+/* ---------- profile ---------- */
+function profile() {
+  const id = S.pid, m = M[id], full = id === P.mosque
+  const posts = D.feed.filter((f) => f.mosque === id)
+  const tabs = [['recordings', 'play-circle'], ['lessons', 'calendar-dots'], ['posts', 'squares-four'], ['circles', 'users-three']]
+  return `<div class="screen" id="prof">
+    <header class="pbar bar"><button class="iconbtn" data-act="back" aria-label="${T.back}">${ic('caret-left', false, 'flip')}</button><h1>${m.name}</h1><span></span></header>
+    <div class="phead"><div class="cover"></div>${arch({ width: 248, sub: 5, r: 2.6, op: .3, gold: 8, cls: 'parch' })}
+    <div class="phero">
+      <span class="ring big fresh">${av(m, 96)}</span>
+      <h2 class="pname"><span>${m.name}</span>${seal(m)}</h2>
+      <p class="meta">${ic('map-pin')}${m.area}, ${m.city}</p>
+      ${full ? `<div class="stats">
+        <div class="stat"><b>${P.stats.followers}</b><span>${D.ui.followers}</span></div>
+        <div class="stat"><b>${P.stats.lessons}</b><span>${D.ui.lessons}</span></div>
+        <div class="stat"><b>${P.stats.recordings}</b><span>${D.ui.recordings}</span></div></div>` : ''}
+      <div class="pbtns">${ctl('follow', 'big', id)}
+        <button class="ibtn" data-act="wa" aria-label="${D.ui.message}" title="${D.ui.message}">${ic('whatsapp-logo')}</button>
+        <a class="ibtn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(full ? P.address : m.name + ' ' + m.city)}" target="_blank" rel="noopener" aria-label="${D.ui.directions}" title="${D.ui.directions}">${ic('navigation-arrow')}</a>
+      </div>
+      ${full ? `<p class="bio">${P.bio}</p><p class="illus">${D.ui.illustrative}</p>` : ''}
+    </div></div>
+    <div class="ptabs" role="tablist">${tabs.map(([k, i]) => `<button class="ptab" role="tab" data-act="ptab" data-v="${k}" aria-selected="${S.ptab === k}" aria-label="${D.ui.profileTabs[k]}" title="${D.ui.profileTabs[k]}">${ic(i, S.ptab === k)}</button>`).join('')}</div>
+    <div class="ppanel" id="ppanel">${panel(id, full, posts)}</div>
+  </div>`
+}
+function recTile(title, thumb) {
+  return `<a class="tile" href="${ytUrl(thumb)}" target="_blank" rel="noopener"><span class="tbg" style="background-image:url(${thumb})"></span><span class="tcap">${ic('play', true)}<span>${title}</span></span></a>`
+}
+function postTile(f) {
+  if (f.kind === 'recording') return recTile(f.title, f.thumb)
+  const top = f.kind === 'event' ? `<b>${f.date.day}</b>` : ic(f.kind === 'lesson' ? 'book-open-text' : 'megaphone-simple', true)
+  return `<button class="tile type" data-act="go" data-v="home"><span class="tt">${top}</span><span class="tcap"><span>${f.title}</span></span></button>`
+}
+function panel(id, full, posts) {
+  if (S.ptab === 'recordings') {
+    const recs = full ? P.grid : posts.filter((f) => f.kind === 'recording')
+    return recs.length ? `<div class="grid">${recs.map((g) => recTile(g.title, g.thumb)).join('')}</div>` : emptyP('play-circle')
+  }
+  if (S.ptab === 'lessons') {
+    if (full) { const c = S.chip; S.chip = 'all'; const h = `<div class="group">${weekRows()}</div>`; S.chip = c; return h }
+    const ls = posts.filter((f) => f.kind === 'lesson')
+    return ls.length ? `<div class="grid">${ls.map(postTile).join('')}</div>` : emptyP('calendar-dots')
+  }
+  if (S.ptab === 'posts') return posts.length ? `<div class="grid">${posts.map(postTile).join('')}</div>` : emptyP('squares-four')
+  return emptyP('users-three', T.emptyCircles)
+}
+const emptyP = (i, msg = '') => `<div class="empty">${ic(i)}${msg ? `<p>${msg}</p>` : ''}</div>`
+
+/* ---------- tab bar + routing ---------- */
+const TABS = [['home', 'house', 'home'], ['explore', 'compass', 'explore'], ['activity', 'bell', 'notifications'], ['me', 'user', 'profile']]
+function tabbar() {
+  const active = S.screen === 'profile' ? S.prev : S.screen
+  const unread = D.notifications.filter((n) => n.unread).length
+  document.getElementById('tabbar').innerHTML = TABS.map(([k, i, l]) => {
+    const on = active === k
+    return `<button class="tab" data-act="go" data-v="${k}" ${on ? 'aria-current="page"' : ''}><span class="ico">${ic(i, on)}${k === 'activity' && unread ? `<span class="badge">${num(unread)}</span>` : ''}</span><span class="lbl">${D.ui.tabs[l]}</span></button>`
+  }).join('')
+}
+function render() {
+  const view = document.getElementById('view')
+  view.innerHTML = { home, explore, profile, activity, me }[S.screen]()
+  if (S.screen === 'home') document.getElementById('feed').scrollTop = S.feedScroll
+  tabbar()
+}
+function go(screen) {
+  const feed = document.getElementById('feed')
+  if (feed) S.feedScroll = feed.scrollTop
+  if (screen === 'profile' && S.screen !== 'profile') S.prev = S.screen
+  S.screen = screen
+  const p = new URLSearchParams({ lang: L, screen })
+  if (screen === 'profile' && S.pid !== P.mosque) p.set('mosque', S.pid)
+  history.replaceState(null, '', '?' + p)
+  render()
+}
+
+let toastT
+function toast(msg) {
+  const t = document.getElementById('toast')
+  t.textContent = msg
+  t.classList.add('show')
+  clearTimeout(toastT)
+  toastT = setTimeout(() => t.classList.remove('show'), 1800)
+}
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]')
+  if (!el) return
+  const { act, id, v } = el.dataset
+  const flip = (set, kind) => { set.has(id) ? set.delete(id) : set.add(id); refresh(kind, id) }
+  switch (act) {
+    case 'go': go(v); break
+    case 'profile': S.pid = id; S.ptab = 'recordings'; go('profile'); break
+    case 'back': go(S.prev || 'home'); break
+    case 'follow': flip(S.follow, 'follow'); break
+    case 'save': flip(S.saved, 'save'); break
+    case 'remind': flip(S.remind, 'remind'); break
+    case 'cal': flip(S.cal, 'cal'); break
+    case 'watch': window.open(el.dataset.url, '_blank', 'noopener'); break
+    case 'share':
+      navigator.clipboard?.writeText(location.href).catch(() => {})
+      toast(T.linkCopied); break
+    case 'wa': toast(T.opening); break
+    case 'feedtab':
+      if (S.feedTab !== v) { S.feedTab = v; S.feedScroll = 0; render() }
+      break
+    case 'chip':
+      S.chip = v
+      document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.v === v)))
+      document.getElementById('weeklist').innerHTML = weekRows()
+      break
+    case 'ptab': {
+      S.ptab = v
+      document.querySelectorAll('.ptab').forEach((t) => {
+        const on = t.dataset.v === v
+        t.setAttribute('aria-selected', String(on))
+        const i = t.querySelector('i'); i.classList.toggle('ph-fill', on); i.classList.toggle('ph-bold', !on)
+      })
+      const full = S.pid === P.mosque
+      document.getElementById('ppanel').innerHTML = panel(S.pid, full, D.feed.filter((f) => f.mosque === S.pid))
+      break
+    }
+    case 'notif':
+      S.notif = !S.notif
+      el.setAttribute('aria-checked', String(S.notif)); break
+    case 'lang': location.search = new URLSearchParams({ lang: L === 'ar' ? 'en' : 'ar', screen: 'me' }); break
+  }
+})
+
+render()
+</script>
+</body>
+</html>

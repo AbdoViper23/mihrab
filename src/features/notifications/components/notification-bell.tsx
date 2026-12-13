@@ -4,12 +4,11 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Bell } from 'lucide-react'
+import { BellIcon } from '@phosphor-icons/react/dist/ssr'
 import { toast } from 'sonner'
 import type { NotificationRow } from '@/core/notifications'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import { formatNotificationBody, formatNotificationTitle } from './notification-text'
 
 export const NOTIFICATIONS_READ_EVENT = 'mihrab:notifications-read'
@@ -19,10 +18,13 @@ interface NotificationBellProps {
   initialUnreadCount: number
 }
 
-export function NotificationBell({ userId, initialUnreadCount }: NotificationBellProps) {
-  const pathname = usePathname()
+/**
+ * Live unread count: starts from the server count, follows realtime INSERTs on the user's
+ * notifications (with a toast each) and NOTIFICATIONS_READ_EVENT from the list page.
+ * Call it once per page (AppNav does): every call opens its own realtime channel.
+ */
+export function useUnreadNotifications(userId: string | null, initialUnreadCount: number): number {
   const router = useRouter()
-  const tCommon = useTranslations('common')
   const tNotif = useTranslations('notifications')
   const [unread, setUnread] = useState(initialUnreadCount)
 
@@ -88,31 +90,44 @@ export function NotificationBell({ userId, initialUnreadCount }: NotificationBel
     }
   }, [userId, router, tNotif])
 
-  const active = pathname === '/notifications' || pathname.startsWith('/notifications/')
-  const badgeText = unread > 99 ? '99+' : String(unread)
+  return unread
+}
 
+/** Small count badge (gold fill, navy text) for the Activity icon. */
+export function UnreadBadge({ count, className }: { count: number; className?: string }) {
+  const tCommon = useTranslations('common.nav')
+  if (count <= 0) return null
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      asChild
-      aria-label={tCommon('nav.notifications')}
+    <span
+      aria-label={tCommon('unread', { count })}
       className={cn(
-        'relative text-muted-foreground hover:text-foreground',
-        active && 'bg-primary/10 text-primary',
+        'absolute -top-1 start-[15px] h-[18px] min-w-[18px] rounded-full bg-gold px-[5px] text-center text-[11px] font-semibold leading-[18px] text-ink shadow-[0_0_0_2px_var(--background)]',
+        className,
       )}
     >
-      <Link href="/notifications">
-        <Bell className="size-4" />
-        {unread > 0 && (
-          <span
-            aria-label={`${unread} ${tNotif('unread')}`}
-            className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-destructive-foreground"
-          >
-            {badgeText}
-          </span>
-        )}
-      </Link>
-    </Button>
+      {count > 99 ? '99+' : count}
+    </span>
+  )
+}
+
+/** Standalone bell link with its own subscription. Not used by the shell (AppNav uses the hook). */
+export function NotificationBell({ userId, initialUnreadCount }: NotificationBellProps) {
+  const pathname = usePathname()
+  const tCommon = useTranslations('common')
+  const unread = useUnreadNotifications(userId, initialUnreadCount)
+  const active = pathname === '/notifications' || pathname.startsWith('/notifications/')
+
+  return (
+    <Link
+      href="/notifications"
+      aria-label={tCommon('nav.notifications')}
+      aria-current={active ? 'page' : undefined}
+      className="relative grid size-11 place-items-center rounded-full text-ink hover:bg-black/5"
+    >
+      <span className="relative grid place-items-center">
+        <BellIcon weight={active ? 'fill' : 'regular'} className="size-[26px]" />
+        <UnreadBadge count={unread} />
+      </span>
+    </Link>
   )
 }

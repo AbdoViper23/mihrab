@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mihrab — Final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Noto+Naskh+Arabic:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<style>
+  :root {
+    --ink: #1B2A4A;
+    --ink-2: #687083;       /* cool grey, 4.8:1 on white */
+    --line: #EFEFEF;
+    --seen: #DBDBDB;
+    --btn-2: #EFEFEF;
+    --tint: #EDF0F5;        /* navy-tinted avatar fill */
+    --gold: #D4A017;
+    --gold-2: #F2D27A;
+    --bg: #FFFFFF;
+
+    --fs-title: 22px;
+    --fs-h: 16px;
+    --fs-name: 14px;
+    --fs-body: 14px;
+    --fs-sm: 13px;
+    --fs-meta: 12px;
+    --lh: 1.45;
+    --ls-tight: -0.01em;
+
+    --tabbar-h: 50px;
+    --pad: 16px;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+  html[lang="ar"] {
+    --fs-title: 23px;
+    --fs-h: 17px;
+    --fs-name: 15px;
+    --fs-body: 15px;
+    --fs-sm: 14px;
+    --fs-meta: 13px;
+    --lh: 1.6;
+    --ls-tight: 0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body {
+    font-family: "Readex Pro", system-ui, sans-serif;
+    font-size: var(--fs-body);
+    line-height: var(--lh);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  input { font: inherit; color: inherit; }
+  img { display: block; }
+  p { margin: 0; }
+  h1, h2, h3 { margin: 0; font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [dir="rtl"] .flip { transform: scaleX(-1); }
+  .ph, .ph-fill { line-height: 1; }
+
+  .app { max-width: 430px; margin-inline: auto; min-height: 100vh; position: relative; }
+  main { padding-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 24px); }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 20; background: var(--bg);
+    height: 56px; display: flex; align-items: center; gap: 4px;
+    padding-inline: var(--pad) 8px;
+  }
+  .topbar.ruled { box-shadow: 0 1px 0 var(--line); }
+  .brand { display: flex; align-items: center; gap: 8px; margin-inline-end: auto; }
+  .brand img { width: 28px; height: 28px; }
+  .brand span { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+  html[lang="ar"] .brand span { letter-spacing: 0; font-size: 22px; }
+  .tb-title { font-size: var(--fs-title); font-weight: 600; margin-inline-end: auto; letter-spacing: var(--ls-tight); }
+  .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; font-size: 26px; flex: none; }
+  .icon-btn.sm { font-size: 24px; }
+  .topbar .back { margin-inline-start: -10px; }
+  .tb-name { display: flex; align-items: center; gap: 4px; font-size: var(--fs-h); font-weight: 600; margin-inline-end: auto; min-width: 0; }
+  .tb-name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------- avatars ---------- */
+  .av {
+    --s: 32px;
+    width: var(--s); height: var(--s); border-radius: 50%;
+    background: var(--tint); color: var(--ink);
+    display: grid; place-items: center; flex: none;
+    font-weight: 600; font-size: calc(var(--s) * .34); letter-spacing: 0.02em;
+    user-select: none;
+  }
+  html[lang="ar"] .av { letter-spacing: 0; font-size: calc(var(--s) * .4); }
+  .ring {
+    --g: 2px; --w: 2.5px;
+    border-radius: 50%; padding: var(--w); flex: none; display: inline-grid;
+    background: linear-gradient(var(--bg), var(--bg)) padding-box;
+  }
+  .ring.fresh { background: conic-gradient(from 210deg, var(--gold), var(--gold-2), #E9B93A, var(--gold-2), var(--gold)); }
+  .ring.seen { background: var(--seen); --w: 1.5px; padding: 1.5px; }
+  .ring > .av { box-shadow: 0 0 0 var(--g) var(--bg); margin: var(--g); }
+  .ring.thin { --w: 1.5px; --g: 1.5px; }
+
+  /* verified seal */
+  .vb { width: 14px; height: 14px; flex: none; display: inline-block; vertical-align: -2px; }
+  .vb.lg { width: 16px; height: 16px; }
+
+  /* ---------- stories ---------- */
+  .stories {
+    display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none;
+    padding: 4px var(--pad) 12px; scroll-padding-inline: var(--pad);
+  }
+  .stories::-webkit-scrollbar { display: none; }
+  .story { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px; flex: none; }
+  .story .av { --s: 64px; }
+  .story .lbl {
+    font-size: var(--fs-meta); width: 100%; text-align: center; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .story.is-seen .lbl { color: var(--ink-2); }
+
+  /* ---------- segmented feed switch / icon tabs ---------- */
+  .seg { display: flex; border-block-end: 1px solid var(--line); position: sticky; top: 56px; background: var(--bg); z-index: 10; }
+  .seg button {
+    flex: 1; height: 44px; font-size: var(--fs-name); font-weight: 500; color: var(--ink-2);
+    position: relative; transition: color .2s var(--ease);
+  }
+  .seg button[aria-selected="true"] { color: var(--ink); font-weight: 600; }
+  .seg button::after {
+    content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 1px; background: var(--ink);
+    transform: scaleX(0); transition: transform .25s var(--ease);
+  }
+  .seg button[aria-selected="true"]::after { transform: scaleX(1); }
+  .seg.icons button { font-size: 24px; display: grid; place-items: center; color: var(--ink-2); }
+  .seg.icons button[aria-selected="true"] { color: var(--ink); }
+
+  /* ---------- feed post ---------- */
+  .post { padding-block: 12px 20px; }
+  .post-h { display: flex; align-items: center; gap: 10px; padding-inline: var(--pad) 4px; height: 52px; }
+  .post-h .who { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+  .post-h .l1 { display: flex; align-items: center; gap: 4px; font-size: var(--fs-name); line-height: 1.3; max-width: 100%; }
+  .post-h .l1 b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .post-h .ago { color: var(--ink-2); font-weight: 400; white-space: nowrap; }
+  .post-h .l2 { font-size: var(--fs-meta); color: var(--ink-2); line-height: 1.3; }
+  .post-h .av { --s: 32px; }
+
+  .media { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #F3F4F6; overflow: hidden; display: block; }
+  .media img { width: 100%; height: 100%; object-fit: cover; }
+  .media .play {
+    position: absolute; inset: 0; margin: auto; width: 60px; height: 60px; border-radius: 50%;
+    background: rgba(16, 22, 36, .42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: grid; place-items: center; color: #fff; font-size: 26px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.28);
+  }
+  .media .play i { margin-inline-start: 3px; }
+  [dir="rtl"] .media .play i { margin-inline-start: 0; margin-inline-end: 3px; }
+
+  .actions { display: flex; align-items: center; padding-inline: 6px; height: 46px; }
+  .actions .icon-btn { font-size: 24px; width: 44px; height: 44px; }
+  .actions .end { margin-inline-start: auto; }
+  .toggled i { animation: pop .32s var(--ease); }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+
+  .caption { padding-inline: var(--pad); display: grid; gap: 2px; }
+  .caption .t { font-size: var(--fs-body); }
+  .caption .t b { font-weight: 600; cursor: pointer; }
+  .caption .sub { font-size: var(--fs-body); }
+  .meta { font-size: var(--fs-meta); color: var(--ink-2); }
+  .caption .meta { margin-block-start: 4px; }
+
+  .textpost { padding-inline: var(--pad); display: grid; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px; justify-self: start;
+    height: 24px; padding-inline: 10px; border-radius: 999px;
+    background: var(--btn-2); font-size: var(--fs-meta); font-weight: 500; white-space: nowrap;
+  }
+  .textpost h3 { font-size: var(--fs-h); line-height: 1.35; letter-spacing: var(--ls-tight); }
+  .textpost .body { font-size: var(--fs-body); }
+  .facts { display: grid; gap: 4px; font-size: var(--fs-sm); }
+  .facts div { display: flex; align-items: center; gap: 8px; }
+  .facts i { font-size: 18px; color: var(--ink-2); }
+  .facts .k { color: var(--ink-2); }
+
+  .event { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: start; }
+  .datetile {
+    width: 64px; height: 64px; border-radius: 8px; background: var(--ink); color: #fff;
+    display: grid; place-content: center; text-align: center; line-height: 1.1;
+  }
+  .datetile .m { font-size: 12px; font-weight: 500; color: rgba(255,255,255,.78); }
+  .datetile .d { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-top: 2px; }
+  html[lang="ar"] .datetile .d { letter-spacing: 0; }
+  html[lang="ar"] .textpost h3, html[lang="ar"] .row .t1, html[lang="ar"] .list-row .lr-name { line-height: 1.55; }
+  .event h3 { margin-block-end: 2px; }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    height: 34px; border-radius: 8px; padding-inline: 14px; font-size: var(--fs-sm); font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+    transition: background-color .2s var(--ease), color .2s var(--ease);
+  }
+  .btn i { font-size: 18px; }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .btn.secondary { background: var(--btn-2); color: var(--ink); }
+  .btn.block { width: 100%; }
+  .btn:active { opacity: .7; }
+  .btn, .chip, .hit { position: relative; }
+  .btn::before, .chip::before, .hit::before { content: ""; position: absolute; inset: -5px 0; }
+  .hit::before { inset: -6px; border-radius: 50%; }
+  .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+  /* ---------- explore ---------- */
+  .search {
+    flex: 1; height: 40px; border-radius: 10px; background: var(--btn-2);
+    display: flex; align-items: center; gap: 8px; padding-inline: 12px; margin-inline-end: 8px;
+  }
+  .search i { font-size: 20px; color: var(--ink-2); }
+  .search input { border: 0; background: none; outline: none; flex: 1; min-width: 0; font-size: var(--fs-body); }
+  .search input::placeholder { color: var(--ink-2); }
+  .search:focus-within { box-shadow: 0 0 0 2px var(--ink); }
+  .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px var(--pad) 8px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    height: 34px; padding-inline: 14px; border-radius: 999px; background: var(--btn-2);
+    font-size: var(--fs-sm); font-weight: 500; flex: none; transition: background-color .2s var(--ease), color .2s var(--ease);
+  }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .sec-h { display: flex; align-items: baseline; justify-content: space-between; padding: 20px var(--pad) 8px; }
+  .sec-h h2 { font-size: var(--fs-h); letter-spacing: var(--ls-tight); }
+  .sec-h button { font-size: var(--fs-sm); font-weight: 500; color: var(--ink); }
+  .row { display: flex; align-items: center; gap: 12px; padding: 8px var(--pad); min-height: 60px; }
+  .row .txt { flex: 1; min-width: 0; }
+  .row .t1 { font-size: var(--fs-name); font-weight: 600; display: flex; align-items: center; gap: 4px; line-height: 1.35; }
+  .row .t1 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .t2 { font-size: var(--fs-meta); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .daytile {
+    width: 56px; height: 52px; border-radius: 8px; background: var(--btn-2); flex: none;
+    display: grid; place-content: center; text-align: center; line-height: 1.2;
+  }
+  .daytile b { font-size: var(--fs-meta); font-weight: 600; }
+  .daytile span { font-size: 11px; color: var(--ink-2); }
+  html[lang="ar"] .daytile span { font-size: 12px; }
+  .empty { padding: 16px var(--pad); color: var(--ink-2); font-size: var(--fs-sm); }
+
+  /* ---------- grids ---------- */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .tile { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #F3F4F6; }
+  .tile.sq { aspect-ratio: 1; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.34); }
+  .tile i {
+    position: absolute; top: 8px; inset-inline-end: 8px; color: #fff; font-size: 16px;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.45));
+  }
+
+  /* ---------- profile ---------- */
+  .cover { height: 96px; background-color: var(--ink); background-repeat: repeat; background-size: 44px 48px; background-position: center top; }
+  .p-head { display: flex; align-items: flex-end; gap: 16px; padding-inline: var(--pad); margin-top: -34px; }
+  .p-head .ring { background-clip: border-box; }
+  .p-head .av { --s: 86px; font-size: 28px; }
+  .p-head .ring > .av { box-shadow: 0 0 0 3px var(--bg); margin: 3px; }
+  .stats { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding-block-end: 8px; }
+  .stats b { display: block; font-size: var(--fs-h); font-weight: 600; line-height: 1.3; }
+  .stats span { font-size: var(--fs-sm); color: var(--ink); }
+  .p-info { padding: 12px var(--pad) 0; display: grid; gap: 2px; }
+  .p-info .nm { display: flex; align-items: center; gap: 4px; font-size: var(--fs-name); font-weight: 600; }
+  .p-info .area { font-size: var(--fs-sm); color: var(--ink-2); }
+  .p-info .bio { font-size: var(--fs-body); margin-top: 4px; }
+  .p-info .addr { display: flex; align-items: center; gap: 4px; font-size: var(--fs-sm); font-weight: 500; margin-top: 2px; }
+  .p-info .addr i { font-size: 16px; }
+  .p-btns { padding: 14px var(--pad) 0; }
+  .highlights { display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; padding: 18px var(--pad) 14px; }
+  .highlights::-webkit-scrollbar { display: none; }
+  .hl { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; width: 64px; }
+  .hl .c {
+    width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--seen); padding: 3px; display: grid;
+  }
+  .hl .c span { border-radius: 50%; background: #F5F6F8; display: grid; place-items: center; font-size: var(--fs-meta); font-weight: 600; }
+  .hl .lbl { font-size: var(--fs-meta); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seg.icons { position: static; border-block-start: 0; }
+  .week-list .row { min-height: 68px; }
+
+  /* ---------- activity ---------- */
+  .act-h { padding: 16px var(--pad) 6px; font-size: var(--fs-h); font-weight: 600; letter-spacing: var(--ls-tight); }
+  .act { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px var(--pad); min-height: 64px; }
+  .act .av { --s: 44px; }
+  .act .txt { flex: 1; min-width: 0; font-size: var(--fs-body); line-height: 1.4; }
+  html[lang="ar"] .act .txt { line-height: 1.6; }
+  .act .txt b { font-weight: 600; cursor: pointer; }
+  .act .txt .ago { color: var(--ink-2); white-space: nowrap; }
+  .act .thumb { width: 44px; height: 44px; overflow: hidden; flex: none; background: #F3F4F6; }
+  .act .thumb img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.34); }
+  .act .dot { position: absolute; inset-inline-start: 5px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--gold); }
+
+  /* ---------- me ---------- */
+  .me-head { display: flex; align-items: center; gap: 16px; padding: 8px var(--pad) 4px; }
+  .me-head .av { --s: 86px; font-size: 28px; }
+  .me-head .nm { font-size: var(--fs-h); font-weight: 600; }
+  .me-head .stats { text-align: start; grid-template-columns: 1fr; padding: 0; }
+  .list-row { display: flex; align-items: center; gap: 12px; padding: 8px var(--pad); min-height: 56px; width: 100%; text-align: start; }
+  .list-row > i { font-size: 24px; flex: none; }
+  .list-row .txt { flex: 1; min-width: 0; }
+  .list-row .lr-name { display: flex; align-items: center; gap: 4px; font-size: var(--fs-name); font-weight: 600; line-height: 1.35; }
+  .list-row .chev { font-size: 18px; color: var(--ink-2); }
+  .list-row .val { font-size: var(--fs-sm); color: var(--ink-2); }
+  .hair { height: 1px; background: var(--line); margin: 12px 0 0; border: 0; }
+  .switch { width: 44px; height: 26px; border-radius: 999px; background: var(--seen); position: relative; flex: none; transition: background-color .2s var(--ease); }
+  .switch::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .2s var(--ease); }
+  .switch[aria-checked="true"] { background: var(--ink); }
+  .switch[aria-checked="true"]::after { transform: translateX(18px); }
+  [dir="rtl"] .switch[aria-checked="true"]::after { transform: translateX(-18px); }
+
+  /* ---------- tab bar ---------- */
+  .tabbar {
+    position: fixed; bottom: 0; inset-inline: 0; z-index: 30; margin-inline: auto; max-width: 430px;
+    background: var(--bg);
+    border-block-start: 1px solid var(--line);
+    padding-block-end: env(safe-area-inset-bottom);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+  }
+  .tab { height: var(--tabbar-h); display: grid; place-items: center; font-size: 26px; position: relative; }
+  .tab .wrap { position: relative; display: grid; place-items: center; }
+  .tab .badge {
+    position: absolute; top: -4px; inset-inline-start: 15px; min-width: 18px; height: 18px; border-radius: 999px;
+    background: var(--gold); color: var(--ink); font-size: 11px; font-weight: 600; line-height: 18px;
+    text-align: center; padding-inline: 5px; box-shadow: 0 0 0 2px var(--bg);
+  }
+  .tab .av { --s: 26px; font-size: 10px; box-shadow: 0 0 0 1.5px transparent; transition: box-shadow .2s var(--ease); }
+  .tab[aria-current="page"] .av { box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 3px var(--ink); }
+
+  /* =====================================================================
+     MOSQUE PROFILE — dark hero (from Night) over a white content sheet
+     (from Conversation). Hero tokens are scoped so nothing leaks.
+     ===================================================================== */
+  .hbar, .hero {
+    --hbg: #0B1220; --hs1: #131D33; --hs2: #1B2A4A;
+    --htx: #F7F3EA; --htx2: rgba(247, 243, 234, .68); --hhair: rgba(247, 243, 234, .14);
+  }
+  .hbar {
+    position: sticky; top: 0; z-index: 20; height: 56px; background: var(--hbg); color: var(--htx);
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding-inline: 6px;
+  }
+  .hbar h1 { font-size: var(--fs-h); font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: var(--ls-tight); }
+  .hbar .icon-btn { font-size: 24px; }
+  .hbar :focus-visible, .hero :focus-visible { outline-color: var(--gold); }
+
+  .hero { position: relative; background: var(--hbg); color: var(--htx); overflow: hidden; padding-block-end: 28px; isolation: isolate; }
+  .hero::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 236px; background: linear-gradient(var(--hs1), var(--hbg)); z-index: -2; }
+  .hero::after {
+    content: ""; position: absolute; inset-inline: 0; top: 0; height: 236px; z-index: -1;
+    background-image: radial-gradient(rgb(247 243 234 / .08) 1.2px, transparent 1.7px); background-size: 18px 18px;
+    -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent);
+  }
+  .harch { position: absolute; inset-inline: 0; margin-inline: auto; top: 4px; }
+  .hhero { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 112px var(--pad) 0; }
+  .hring { display: inline-grid; padding: 6px; border-radius: 50%; background: var(--gold); flex: none; }
+  .hring .av { background: var(--hs2); color: var(--htx); box-shadow: 0 0 0 3px var(--hbg); font-size: 32px; letter-spacing: 0.02em; }
+  html[lang="ar"] .hring .av { font-size: 40px; letter-spacing: 0; }
+  .hname { display: flex; align-items: center; justify-content: center; gap: 6px; margin-block-start: 12px; font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: var(--ls-tight); }
+  html[lang="ar"] .hname { font-size: 21px; line-height: 1.5; }
+  .hname .vb { width: 18px; height: 18px; }
+  .harea { display: flex; align-items: center; gap: 4px; margin-block-start: 2px; font-size: var(--fs-sm); color: var(--htx2); }
+  .harea i { font-size: 16px; }
+  .hstats { display: flex; justify-content: center; margin-block-start: 16px; }
+  .hstat { min-width: 96px; padding-inline: 8px; display: flex; flex-direction: column; align-items: center; }
+  .hstat + .hstat { border-inline-start: 1px solid var(--hhair); }
+  .hstat b { font-size: 18px; font-weight: 600; line-height: 1.3; }
+  .hstat span { font-size: var(--fs-meta); color: var(--htx2); }
+  .hbtns { display: flex; gap: 8px; width: 100%; max-width: 320px; margin-block-start: 18px; }
+  .hfollow {
+    flex: 1; height: 44px; border-radius: 999px; background: var(--gold); color: var(--ink);
+    font-size: var(--fs-body); font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background-color .2s var(--ease), color .2s var(--ease);
+  }
+  .hfollow i { font-size: 18px; }
+  .hfollow[aria-pressed="true"] { background: var(--hs2); color: var(--htx); box-shadow: inset 0 0 0 1px var(--hhair); }
+  .hfollow[aria-pressed="true"] i { color: var(--gold); }
+  .hibtn { width: 44px; height: 44px; border-radius: 50%; background: var(--hs2); color: var(--htx); display: grid; place-items: center; font-size: 22px; flex: none; text-decoration: none; }
+  .hbio { margin-block-start: 14px; max-width: 330px; font-size: var(--fs-body); }
+
+  /* white content sheet */
+  .ptabs button { font-size: var(--fs-name); }
+  .tt { list-style: none; margin: 0; padding: 0 var(--pad) 8px; }
+  .tt li { display: grid; grid-template-columns: 3.4em 3.4em minmax(0, 1fr); column-gap: 12px; padding: 12px 0; border-block-end: 1px solid var(--line); align-items: baseline; }
+  html[lang="ar"] .tt li { grid-template-columns: 4.4em 4.6em minmax(0, 1fr); }
+  .tt li:last-child { border-block-end: 0; }
+  .tt .day { font-size: var(--fs-meta); font-weight: 600; }
+  .tt .tm { font-size: var(--fs-meta); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .tt .t { display: block; font-size: var(--fs-name); font-weight: 600; line-height: 1.35; }
+  html[lang="ar"] .tt .t { line-height: 1.55; }
+  .tt .who { display: block; font-size: var(--fs-meta); color: var(--ink-2); margin-block-start: 2px; }
+  .sec-h .aside { font-size: var(--fs-sm); color: var(--ink-2); }
+
+  .dposts { border-block-start: 1px solid var(--line); }
+  .dp { border-block-end: 1px solid var(--line); padding: 12px var(--pad) 4px; }
+  .dp-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; }
+  .dp-col { display: flex; flex-direction: column; align-items: center; }
+  .dp-line { flex: 1; width: 2px; background: var(--line); margin-block-start: 6px; border-radius: 2px; min-height: 12px; }
+  .dp-head { display: flex; align-items: center; gap: 4px; min-height: 22px; font-size: var(--fs-name); line-height: 1.3; }
+  .dp-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .dp-meta { color: var(--ink-2); font-size: var(--fs-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .dp-head .icon-btn { margin-inline-start: auto; margin-block: -11px; margin-inline-end: -12px; }
+  .dp-kind { color: var(--ink-2); font-size: var(--fs-meta); margin-block-start: 1px; }
+  .dp-kind b { color: var(--ink); font-weight: 500; }
+  .dp-title { margin-block-start: 4px; font-size: var(--fs-h); font-weight: 600; line-height: 1.35; letter-spacing: var(--ls-tight); text-wrap: pretty; }
+  html[lang="ar"] .dp-title { line-height: 1.55; }
+  .dp-body { margin-block-start: 4px; font-size: var(--fs-body); text-wrap: pretty; }
+  .dp-by { margin-block-start: 4px; font-size: var(--fs-meta); color: var(--ink-2); }
+  .dp-by strong { color: var(--ink); font-weight: 500; }
+  .dmedia { display: block; position: relative; margin-block-start: 10px; border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); aspect-ratio: 16 / 9; background: #F3F4F6; }
+  .dmedia img { width: 100%; height: 100%; object-fit: cover; }
+  .dmedia .play {
+    position: absolute; inset: 0; margin: auto; width: 48px; height: 48px; border-radius: 50%;
+    background: rgba(16, 22, 36, .42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: grid; place-items: center; color: #fff; font-size: 22px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28);
+  }
+  .dmedia .play i { margin-inline-start: 2px; }
+  [dir="rtl"] .dmedia .play i { margin-inline-start: 0; margin-inline-end: 2px; }
+  .dp-actions { display: flex; align-items: center; margin-inline-start: -11px; margin-block-start: 2px; }
+  .dp-actions .icon-btn { font-size: 24px; }
+  .dp-when { display: flex; gap: 12px; align-items: center; margin-block-start: 10px; }
+  .datetile.sm { width: 52px; height: 52px; }
+  .datetile.sm .d { font-size: 20px; }
+  .dp-when .wd { font-weight: 500; font-size: var(--fs-body); }
+  .dp-child { padding-block-start: 0; }
+  .dp-child .dp-col { padding-block-start: 2px; }
+  .dp-child .lbl { font-size: var(--fs-meta); color: var(--ink-2); }
+  .dp-child .nx { font-weight: 600; font-size: var(--fs-name); margin-block-start: 1px; }
+  .dp-child .cb { padding-block-end: 12px; }
+  .dp-child .btn { margin-block-start: 10px; }
+
+  .dgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; padding: 16px var(--pad); }
+  .dgrid a { color: inherit; text-decoration: none; }
+  .dgrid .dmedia { margin-block-start: 0; }
+  .dgrid .dmedia .play { width: 36px; height: 36px; font-size: 16px; }
+  .dgrid .gt { margin-block-start: 6px; font-size: var(--fs-sm); font-weight: 500; line-height: 1.35; }
+  html[lang="ar"] .dgrid .gt { line-height: 1.55; }
+  .dempty { padding: 40px 32px; text-align: center; color: var(--ink-2); font-size: var(--fs-sm); }
+  .dempty i { font-size: 32px; display: block; margin: 0 auto 10px; }
+  .dempty h3 { font-size: var(--fs-h); color: var(--ink); margin-block-end: 4px; }
+
+  /* =====================================================================
+     ACTIVITY — Conversation layout on the shared tokens
+     ===================================================================== */
+  .notes { list-style: none; margin: 0; padding: 0; }
+  .note { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; padding: 12px var(--pad); border-block-end: 1px solid var(--line); }
+  .note.unread { padding-inline-end: 24px; }
+  .note .ty { display: flex; justify-content: flex-end; padding-block-start: 4px; font-size: 24px; color: var(--ink-2); }
+  .note.unread .ty { color: var(--ink); }
+  .note .avbtn { display: block; border-radius: 50%; }
+  .note .txt { margin-block-start: 8px; font-size: var(--fs-body); line-height: 1.4; }
+  html[lang="ar"] .note .txt { line-height: 1.6; }
+  .note .txt b { font-weight: 600; cursor: pointer; }
+  .note .ago { color: var(--ink-2); font-size: var(--fs-meta); white-space: nowrap; }
+  .note .thumb { display: block; width: 56px; height: 56px; border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: #F3F4F6; }
+  .note .thumb img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.34); }
+  .udot { position: absolute; inset-inline-end: 8px; top: 24px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+
+  /* =====================================================================
+     SERIF TITLES (?serif=1) — titles only, UI text stays Readex Pro
+     ===================================================================== */
+  :root { --serif: "Newsreader", Georgia, "Times New Roman", serif; }
+  html[lang="ar"] { --serif: "Noto Naskh Arabic", "Amiri", serif; }
+  body.serif-titles .ttl { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005em; font-size-adjust: 0.5; }
+  /* Naskh sits smaller than Readex at the same size: lift it 2px. Titles that set their own
+     size expose it as --ts; inline titles inherit their line's size (1em). */
+  .textpost h3, .dp-title { --ts: var(--fs-h); }
+  .tt .t { --ts: var(--fs-name); }
+  .dgrid .gt { --ts: var(--fs-sm); }
+  html[lang="ar"] body.serif-titles .ttl { letter-spacing: 0; font-size-adjust: none; font-size: calc(var(--ts, 1em) + 2px); line-height: 1.6; }
+
+  .screen-in { animation: fade .22s var(--ease); }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="screen"></div>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+<script src="data.js"></script>
+<script>
+(function () {
+  const { L, D, dir } = MIHRAB.load()
+
+  const LOCAL = {
+    en: {
+      back: 'Back', more: 'More options', saved: 'Saved', calendar: 'My schedule',
+      all: 'All', next: 'Next', added: 'Added to calendar', reminderSet: 'Reminder set',
+      noLessons: 'No lessons on this topic this week.', mosquesYouFollow: 'Mosques you follow',
+      myCircle: 'My circle', settings: 'Settings', language: 'Language', langName: 'English', otherLang: 'ar',
+      notifications: 'Notifications', following: 'following', play: 'Play', menu: 'Menu',
+      stories: 'Stories', recordingsTitle: 'Recordings', unread: 'unread',
+      by: 'with', nextSession: 'Next session', markRead: 'Mark all as read',
+      weeklyLessons: (n) => `${n} weekly lessons`,
+      circlesEmpty: 'No public circles', circlesEmptyBody: 'Quran circles are shared privately with parents and teachers.',
+    },
+    ar: {
+      back: 'رجوع', more: 'خيارات أخرى', saved: 'المحفوظات', calendar: 'جدولي',
+      all: 'الكل', next: 'القادم', added: 'أُضيف للتقويم', reminderSet: 'تم ضبط التذكير',
+      noLessons: 'لا توجد دروس في هذا الموضوع هذا الأسبوع.', mosquesYouFollow: 'مساجد تتابعها',
+      myCircle: 'حلقتي', settings: 'الإعدادات', language: 'اللغة', langName: 'العربية', otherLang: 'en',
+      notifications: 'الإشعارات', following: 'مساجد تتابعها', play: 'تشغيل', menu: 'القائمة',
+      stories: 'القصص', recordingsTitle: 'التسجيلات', unread: 'غير مقروء',
+      by: 'مع', nextSession: 'الجلسة القادمة', markRead: 'تعليم الكل كمقروء',
+      weeklyLessons: (n) => `${n} دروس أسبوعية`,
+      circlesEmpty: 'لا توجد حلقات عامة', circlesEmptyBody: 'حلقات القرآن تُشارك بشكل خاص مع أولياء الأمور والمعلمين.',
+    },
+  }
+  const T = LOCAL[L]
+  const U = D.ui
+  const SCREENS = ['home', 'explore', 'profile', 'activity', 'me']
+
+  const params = new URLSearchParams(location.search)
+  const state = {
+    screen: SCREENS.includes(params.get('screen')) ? params.get('screen') : 'home',
+    feedTab: 'following',
+    profileTab: 'posts',
+    read: false,
+    topic: null,
+    saved: new Set(),
+    following: new Set(),
+    calendar: new Set(),
+    reminders: new Set(),
+    seen: new Set(),
+    notifOn: true,
+  }
+  // ?serif=1 switches content titles to Newsreader / Noto Naskh Arabic.
+  if (params.get('serif') === '1') document.body.classList.add('serif-titles')
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+  const ico = (name, fill) => `<i class="${fill ? 'ph-fill' : 'ph'} ph-${name}" aria-hidden="true"></i>`
+
+  // Verified seal: gold 16-point rosette with a navy check.
+  const sealPath = (() => {
+    const pts = []
+    for (let i = 0; i < 24; i++) {
+      const a = (Math.PI * 2 * i) / 24 - Math.PI / 2
+      const r = i % 2 ? 9.6 : 11.2
+      pts.push(`${(12 + r * Math.cos(a)).toFixed(2)},${(12 + r * Math.sin(a)).toFixed(2)}`)
+    }
+    return 'M' + pts.join('L') + 'Z'
+  })()
+  const verified = (lg) => `<svg class="vb${lg ? ' lg' : ''}" viewBox="0 0 24 24" role="img" aria-label="${esc(U.verified)}"><path d="${sealPath}" fill="#D4A017" stroke="#D4A017" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.6 12.4l2.9 2.9 5.9-6" fill="none" stroke="#1B2A4A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+
+  const M = (id) => D.mosques[id]
+  const av = (initials, size, extra = '') => `<span class="av" style="--s:${size}px" ${extra}>${esc(initials)}</span>`
+  const freshOf = (id) => { const s = D.stories.find((x) => x.mosque === id); return !!(s && s.fresh && !state.seen.has(id)) }
+  const ringed = (inner, kind, cls = '') => `<span class="ring ${kind} ${cls}">${inner}</span>`
+
+  /* ---------------- pieces ---------------- */
+  function mosqueAvatar(id, size, ringOn = true) {
+    const m = M(id)
+    const inner = av(m.initials, size)
+    if (!ringOn) return inner
+    const f = freshOf(id)
+    return ringed(inner, f ? 'fresh thin' : '', '')
+  }
+
+  function topbarHome() {
+    return `<header class="topbar">
+      <div class="brand"><img src="mihrab-symbol-small.svg" alt=""><span>${esc(U.appName)}</span></div>
+      <button class="icon-btn" aria-label="${esc(T.calendar)}">${ico('calendar-blank')}</button>
+      <button class="icon-btn" aria-label="${esc(T.saved)}">${ico('bookmark-simple')}</button>
+    </header>`
+  }
+
+  function stories() {
+    const items = D.stories.map((s) => {
+      if (s.mosque) {
+        const m = M(s.mosque)
+        const fresh = s.fresh && !state.seen.has(s.mosque)
+        return `<button class="story ${fresh ? '' : 'is-seen'}" data-act="story" data-id="${s.mosque}" aria-label="${esc(m.name)}">
+          ${ringed(av(m.initials, 64), fresh ? 'fresh' : 'seen')}
+          <span class="lbl">${esc(m.short)}</span></button>`
+      }
+      return `<button class="story ${s.fresh ? '' : 'is-seen'}" data-act="go" data-screen="me" aria-label="${esc(s.circle)}">
+        ${ringed(av(s.initials, 64), s.fresh ? 'fresh' : 'seen')}
+        <span class="lbl">${esc(s.circle)}</span></button>`
+    }).join('')
+    return `<div class="stories" role="list" aria-label="${esc(T.stories)}">${items}</div>`
+  }
+
+  function postHeader(item) {
+    const m = M(item.mosque)
+    return `<div class="post-h">
+      <button class="hit" data-act="mosque" data-id="${m.id}" aria-label="${esc(m.name)}">${mosqueAvatar(m.id, 32)}</button>
+      <div class="who">
+        <div class="l1"><b data-act="mosque" data-id="${m.id}" role="link" tabindex="0">${esc(m.name)}</b>${m.verified ? verified() : ''}<span class="ago">· ${esc(item.ago)}</span></div>
+        <div class="l2">${esc(U.kinds[item.kind])}</div>
+      </div>
+      <button class="icon-btn sm" aria-label="${esc(T.more)}">${ico('dots-three')}</button>
+    </div>`
+  }
+
+  function saveBtn(id) {
+    const on = state.saved.has(id)
+    return `<button class="icon-btn end" data-act="save" data-id="${id}" aria-pressed="${on}" aria-label="${esc(on ? T.saved : U.save)}">${ico('bookmark-simple', on)}</button>`
+  }
+  const shareBtn = () => `<button class="icon-btn" aria-label="${esc(U.share)}">${ico('paper-plane-tilt', false).replace('class="', 'class="flip ')}</button>`
+
+  function post(item) {
+    const m = M(item.mosque)
+    if (item.kind === 'recording') {
+      return `<article class="post">
+        ${postHeader(item)}
+        <a class="media" href="#" data-act="watch" aria-label="${esc(U.watch + ': ' + item.title)}">
+          <img src="${esc(item.thumb)}" alt="" loading="lazy">
+          <span class="play">${ico('play', true)}</span>
+        </a>
+        <div class="actions">
+          <button class="icon-btn" aria-label="${esc(U.watch)}">${ico('play-circle')}</button>
+          ${shareBtn()}
+          ${saveBtn(item.id)}
+        </div>
+        <div class="caption">
+          <p class="t"><b data-act="mosque" data-id="${m.id}">${esc(m.short)}</b> <span class="ttl">${esc(item.title)}</span></p>
+          <p class="sub">${esc(item.subtitle)}</p>
+          <p class="meta">${esc(item.teacher)} · ${esc(U.topics[item.topic])}</p>
+        </div>
+      </article>`
+    }
+    if (item.kind === 'event') {
+      const on = state.calendar.has(item.id)
+      return `<article class="post">
+        ${postHeader(item)}
+        <div class="textpost">
+          <div class="event">
+            <div class="datetile" aria-hidden="true"><span class="m">${esc(item.date.month)}</span><span class="d">${esc(item.date.day)}</span></div>
+            <div>
+              <h3 class="ttl">${esc(item.title)}</h3>
+              <p class="meta">${esc(item.date.weekday)} · ${esc(item.date.time)}</p>
+            </div>
+          </div>
+          <p class="body">${esc(item.body)}</p>
+          <button class="btn ${on ? 'primary' : 'secondary'} block" data-act="cal" data-id="${item.id}" aria-pressed="${on}">${ico(on ? 'calendar-check' : 'calendar-plus', on)}${esc(on ? T.added : U.addToCalendar)}</button>
+        </div>
+        <div class="actions">${shareBtn()}${saveBtn(item.id)}</div>
+      </article>`
+    }
+    if (item.kind === 'lesson') {
+      const on = state.reminders.has(item.id)
+      return `<article class="post">
+        ${postHeader(item)}
+        <div class="textpost">
+          <span class="pill">${esc(U.topics[item.topic])}</span>
+          <h3 class="ttl">${esc(item.title)}</h3>
+          <div class="facts">
+            <div>${ico('user')}<span>${esc(item.teacher)}</span></div>
+            <div>${ico('clock')}<span>${esc(item.schedule)}</span></div>
+            <div>${ico('calendar-blank')}<span><span class="k">${esc(T.next)}:</span> ${esc(item.next)}</span></div>
+          </div>
+          <button class="btn ${on ? 'primary' : 'secondary'} block" data-act="remind" data-id="${item.id}" aria-pressed="${on}">${ico(on ? 'bell-ringing' : 'bell', on)}${esc(on ? T.reminderSet : U.remind)}</button>
+        </div>
+        <div class="actions">${shareBtn()}${saveBtn(item.id)}</div>
+      </article>`
+    }
+    return `<article class="post">
+      ${postHeader(item)}
+      <div class="textpost">
+        <span class="pill">${ico('megaphone-simple')}${esc(U.kinds.announcement)}</span>
+        <h3 class="ttl">${esc(item.title)}</h3>
+        <p class="body">${esc(item.body)}</p>
+      </div>
+      <div class="actions">${shareBtn()}${saveBtn(item.id)}</div>
+    </article>`
+  }
+
+  /* ---------------- screens ---------------- */
+  function home() {
+    let feed = D.feed.slice()
+    if (state.feedTab === 'forYou') {
+      const order = { recording: 0, lesson: 1, event: 2, announcement: 3 }
+      feed.sort((a, b) => order[a.kind] - order[b.kind])
+    }
+    return `${topbarHome()}
+      <main>
+        ${stories()}
+        <div class="seg" role="tablist">
+          <button role="tab" data-act="feed" data-tab="following" aria-selected="${state.feedTab === 'following'}">${esc(U.feedTabs.following)}</button>
+          <button role="tab" data-act="feed" data-tab="forYou" aria-selected="${state.feedTab === 'forYou'}">${esc(U.feedTabs.forYou)}</button>
+        </div>
+        <div class="feed">${feed.map(post).join('')}</div>
+      </main>`
+  }
+
+  function weekRow(w, withMosque) {
+    const key = 'w-' + w.day
+    const on = state.reminders.has(key)
+    const pm = M(D.profile.mosque)
+    return `<div class="row">
+      <div class="daytile"><b>${esc(w.day)}</b><span>${esc(w.time)}</span></div>
+      <div class="txt">
+        <div class="t1"><span class="ttl">${esc(w.title)}</span></div>
+        <div class="t2">${esc(w.teacher)}${withMosque ? ' · ' + esc(pm.short) : ' · ' + esc(U.topics[w.topic])}</div>
+      </div>
+      <button class="icon-btn sm ${on ? 'toggled' : ''}" data-act="remind" data-id="${key}" aria-pressed="${on}" aria-label="${esc(on ? T.reminderSet : U.remind)}">${ico(on ? 'bell-ringing' : 'bell', on)}</button>
+    </div>`
+  }
+
+  function followBtn(id, cls = '') {
+    const on = state.following.has(id)
+    return `<button class="btn ${on ? 'secondary' : 'primary'} ${cls}" data-act="follow" data-id="${id}" aria-pressed="${on}">${esc(on ? U.following : U.follow)}</button>`
+  }
+
+  function explore() {
+    const chips = Object.entries(U.topics).map(([k, v]) =>
+      `<button class="chip" data-act="topic" data-topic="${k}" aria-pressed="${state.topic === k}">${esc(v)}</button>`).join('')
+    const week = D.profile.week.filter((w) => !state.topic || w.topic === state.topic)
+    const mosques = Object.values(D.mosques).map((m) => `<div class="row">
+        <button data-act="mosque" data-id="${m.id}" aria-label="${esc(m.name)}">${av(m.initials, 44)}</button>
+        <div class="txt" data-act="mosque" data-id="${m.id}" style="cursor:pointer">
+          <div class="t1"><span>${esc(m.name)}</span>${m.verified ? verified() : ''}</div>
+          <div class="t2">${esc(m.area)} · ${esc(m.city)}</div>
+        </div>
+        ${followBtn(m.id)}
+      </div>`).join('')
+    const grid = D.profile.grid.map((g) => `<a href="#" class="tile sq" data-act="watch" aria-label="${esc(g.title)}"><img src="${esc(g.thumb)}" alt="" loading="lazy">${ico('play', true)}</a>`).join('')
+    return `<header class="topbar">
+        <label class="search">${ico('magnifying-glass')}<span class="sr">${esc(U.search)}</span><input type="search" placeholder="${esc(U.search)}"></label>
+      </header>
+      <main>
+        <div class="chips" role="group">${chips}</div>
+        <div class="sec-h"><h2>${esc(U.thisWeek)}</h2><button data-act="go" data-screen="profile">${esc(U.seeAll)}</button></div>
+        <div class="week-list">${week.length ? week.map((w) => weekRow(w, true)).join('') : `<p class="empty">${esc(T.noLessons)}</p>`}</div>
+        <div class="sec-h"><h2>${esc(U.suggested)}</h2></div>
+        ${mosques}
+        <div class="sec-h"><h2>${esc(T.recordingsTitle)}</h2></div>
+        <div class="grid">${grid}</div>
+      </main>`
+  }
+
+  /* ---------------- profile: dark hero (Night) + content sheet (Conversation) ---------------- */
+  // The mihrab outline as a fine dotted arch: the 13 logo points, subdivided, gold dot at the apex.
+  const ARCH = [[60,220],[60,185.92],[60,151.83],[62.47,117.93],[75.45,86.6],[98.17,61.41],[128,45.26],[157.83,61.41],[180.55,86.6],[193.53,117.93],[196,151.83],[196,185.92],[196,220]]
+  function arch(width) {
+    const sub = 5, dots = []
+    for (let i = 0; i < ARCH.length - 1; i++) {
+      const [x1, y1] = ARCH[i], [x2, y2] = ARCH[i + 1]
+      const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / (34 / sub)))
+      for (let k = 0; k < n; k++) dots.push([x1 + (x2 - x1) * k / n, y1 + (y2 - y1) * k / n])
+    }
+    dots.push(ARCH[ARCH.length - 1])
+    const h = 232
+    const c = dots.filter(([x, y]) => !(x === 128 && Math.abs(y - 45.26) < .1))
+      .map(([x, y]) => `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="2.6" fill="#F7F3EA" fill-opacity=".3"/>`).join('')
+    return `<svg class="harch" width="${width}" height="${(width * h / 256).toFixed(1)}" viewBox="0 0 256 ${h}" aria-hidden="true">${c}<circle cx="128" cy="45.26" r="8" fill="#D4A017"/></svg>`
+  }
+
+  function timetable(rows) {
+    return `<ol class="tt">${rows.map((w) => `<li>
+        <span class="day">${esc(w.day)}</span>
+        <span class="tm">${esc(w.time)}</span>
+        <span><span class="t ttl">${esc(w.title)}</span><span class="who">${esc(w.teacher)}</span></span>
+      </li>`).join('')}</ol>`
+  }
+
+  function toggleIcon(act, id, set, i0, i1, label, onLabel) {
+    const on = set.has(id)
+    return `<button class="icon-btn" data-act="${act}" data-id="${id}" aria-pressed="${on}" aria-label="${esc(on ? onLabel : label)}">${ico(on ? i1 : i0, on)}</button>`
+  }
+
+  // Conversation-style post (avatar column + text column), on the shared tokens and icons.
+  function dPost(item) {
+    const m = M(item.mosque)
+    const col = `<div class="dp-col"><button class="hit" data-act="mosque" data-id="${m.id}" aria-label="${esc(m.name)}">${av(m.initials, 40)}</button>${item.kind === 'lesson' ? '<span class="dp-line"></span>' : ''}</div>`
+    let c = `<div class="dp-head">
+        <b class="dp-name" data-act="mosque" data-id="${m.id}" role="link" tabindex="0">${esc(m.name)}</b>${m.verified ? verified() : ''}
+        <span class="dp-meta">&nbsp;${esc(m.city)} · ${esc(item.ago)}</span>
+        <button class="icon-btn sm" aria-label="${esc(T.more)}">${ico('dots-three')}</button>
+      </div>
+      <div class="dp-kind">${esc(U.kinds[item.kind])}${item.topic ? ` · <b>${esc(U.topics[item.topic])}</b>` : ''}</div>
+      <h3 class="dp-title ttl">${esc(item.title)}</h3>`
+    let first = ''
+    if (item.kind === 'recording') {
+      c += `<p class="dp-body">${esc(item.subtitle)}</p>
+        <p class="dp-by">${esc(T.by)} <strong>${esc(item.teacher)}</strong></p>
+        <a class="dmedia" href="#" data-act="watch" aria-label="${esc(U.watch + ': ' + item.title)}"><img src="${esc(item.thumb)}" alt="" loading="lazy"><span class="play">${ico('play', true)}</span></a>`
+      first = `<button class="icon-btn" data-act="watch" aria-label="${esc(U.watch)}">${ico('play-circle')}</button>`
+    } else if (item.kind === 'event') {
+      c += `<div class="dp-when"><div class="datetile sm" aria-hidden="true"><span class="m">${esc(item.date.month)}</span><span class="d">${esc(item.date.day)}</span></div>
+          <div><div class="wd">${esc(item.date.weekday)}</div><div class="meta">${esc(item.date.time)} · ${esc(m.area)}</div></div></div>
+        <p class="dp-body">${esc(item.body)}</p>`
+      first = toggleIcon('cal', item.id, state.calendar, 'calendar-plus', 'calendar-check', U.addToCalendar, T.added)
+    } else if (item.kind === 'lesson') {
+      c += `<p class="dp-by">${esc(T.by)} <strong>${esc(item.teacher)}</strong></p><p class="dp-body">${esc(item.schedule)}</p>`
+      first = toggleIcon('remind', item.id, state.reminders, 'bell', 'bell-ringing', U.remind, T.reminderSet)
+    } else {
+      c += `<p class="dp-body">${esc(item.body)}</p>`
+    }
+    const on = state.saved.has(item.id)
+    c += `<div class="dp-actions">${first}${shareBtn()}<button class="icon-btn" data-act="save" data-id="${item.id}" aria-pressed="${on}" aria-label="${esc(on ? T.saved : U.save)}">${ico('bookmark-simple', on)}</button></div>`
+    let html = `<article class="dp"><div class="dp-row">${col}<div>${c}</div></div>`
+    if (item.kind === 'lesson') {
+      const r = state.reminders.has(item.id)
+      html += `<div class="dp-row dp-child"><div class="dp-col">${av(m.initials, 24)}</div><div class="cb">
+          <div class="lbl">${esc(T.nextSession)}</div><div class="nx">${esc(item.next)}</div>
+          <button class="btn ${r ? 'primary' : 'secondary'}" data-act="remind" data-id="${item.id}" aria-pressed="${r}">${ico(r ? 'bell-ringing' : 'bell', r)}${esc(r ? T.reminderSet : U.remind)}</button>
+        </div></div>`
+    }
+    return html + '</article>'
+  }
+
+  function profile() {
+    const p = D.profile, m = M(p.mosque)
+    const on = state.following.has(m.id)
+    const tabs = Object.entries(U.profileTabs).map(([k, label]) =>
+      `<button role="tab" data-act="ptab" data-tab="${k}" aria-selected="${state.profileTab === k}">${esc(label)}</button>`).join('')
+    let body = ''
+    if (state.profileTab === 'posts') {
+      body = `<div class="sec-h"><h2>${esc(U.thisWeek)}</h2><button data-act="ptab" data-tab="lessons">${esc(U.seeAll)}</button></div>
+        ${timetable(p.week.slice(0, 3))}
+        <div class="dposts">${D.feed.filter((f) => f.mosque === m.id).map(dPost).join('')}</div>`
+    } else if (state.profileTab === 'lessons') {
+      body = `<div class="sec-h"><h2>${esc(U.thisWeek)}</h2><span class="aside">${esc(T.weeklyLessons(p.stats.lessons))}</span></div>${timetable(p.week)}`
+    } else if (state.profileTab === 'recordings') {
+      body = `<div class="dgrid">${p.grid.map((g) => `<a href="#" data-act="watch" aria-label="${esc(U.watch + ': ' + g.title)}"><span class="dmedia"><img src="${esc(g.thumb)}" alt="" loading="lazy"><span class="play">${ico('play', true)}</span></span><p class="gt ttl">${esc(g.title)}</p></a>`).join('')}</div>`
+    } else {
+      body = `<div class="dempty">${ico('users-three')}<h3>${esc(T.circlesEmpty)}</h3><p>${esc(T.circlesEmptyBody)}</p></div>`
+    }
+    const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.address)}`
+    return `<header class="hbar">
+        <button class="icon-btn" data-act="go" data-screen="home" aria-label="${esc(T.back)}">${ico('caret-left').replace('class="', 'class="flip ')}</button>
+        <h1>${esc(m.name)}</h1>
+        <button class="icon-btn" aria-label="${esc(T.more)}">${ico('dots-three')}</button>
+      </header>
+      <main>
+        <section class="hero">
+          ${arch(248)}
+          <div class="hhero">
+            <span class="hring">${av(m.initials, 96)}</span>
+            <h2 class="hname"><span>${esc(m.name)}</span>${m.verified ? verified(true) : ''}</h2>
+            <p class="harea">${ico('map-pin')}<span>${esc(m.area)}${L === 'ar' ? '، ' : ', '}${esc(m.city)}</span></p>
+            <div class="hstats">
+              <div class="hstat"><b>${esc(p.stats.followers)}</b><span>${esc(U.followers)}</span></div>
+              <div class="hstat"><b>${esc(p.stats.lessons)}</b><span>${esc(U.lessons)}</span></div>
+              <div class="hstat"><b>${esc(p.stats.recordings)}</b><span>${esc(U.recordings)}</span></div>
+            </div>
+            <div class="hbtns">
+              <button class="hfollow" data-act="follow" data-id="${m.id}" aria-pressed="${on}">${on ? ico('check') : ''}${esc(on ? U.following : U.follow)}</button>
+              <button class="hibtn" aria-label="${esc(U.message)}" title="${esc(U.message)}">${ico('whatsapp-logo')}</button>
+              <a class="hibtn" href="${maps}" target="_blank" rel="noopener" aria-label="${esc(U.directions)}" title="${esc(U.directions)}">${ico('navigation-arrow')}</a>
+            </div>
+            <p class="hbio">${esc(p.bio)}</p>
+          </div>
+        </section>
+        <div class="seg ptabs" role="tablist">${tabs}</div>
+        ${body}
+      </main>`
+  }
+
+  /* ---------------- activity (Conversation) ---------------- */
+  const NTYPE = ['recording', 'event', 'progress', 'lesson', 'lesson', 'message']
+  const NICON = { recording: 'play', event: 'calendar-blank', progress: 'sparkle', lesson: 'book-open', message: 'chat-circle' }
+  function activity() {
+    const row = (n, i) => {
+      const type = NTYPE[i] || 'message'
+      const unread = n.unread && !state.read
+      const m = n.mosque ? M(n.mosque) : null
+      const avatar = m
+        ? `<button class="avbtn hit" data-act="mosque" data-id="${m.id}" aria-label="${esc(m.name)}">${av(m.initials, 32)}</button>`
+        : av(n.circle, 32)
+      const name = m ? `<b data-act="mosque" data-id="${m.id}">${esc(n.text[0])}</b>` : `<b>${esc(n.text[0])}</b>`
+      // Post notifications carry the content title after the first colon: that part is the title.
+      const cut = ['recording', 'event', 'lesson'].includes(type) ? n.text[1].indexOf(':') : -1
+      const rest = cut < 0 ? esc(n.text[1]) : `${esc(n.text[1].slice(0, cut + 1))} <span class="ttl">${esc(n.text[1].slice(cut + 1).trim())}</span>`
+      return `<li class="note${unread ? ' unread' : ''}">
+        <div class="ty">${ico(NICON[type], unread)}</div>
+        <div>${avatar}<p class="txt">${name}${rest} <span class="ago">· ${esc(n.ago)}</span></p></div>
+        <div>${n.thumb ? `<a class="thumb" href="#" data-act="watch" aria-label="${esc(U.watch)}"><img src="${esc(n.thumb)}" alt=""></a>` : ''}</div>
+        ${unread ? `<span class="udot" role="img" aria-label="${esc(T.unread)}"></span>` : ''}
+      </li>`
+    }
+    const idx = D.notifications.map((n, i) => [n, i])
+    const g = (k) => `<ul class="notes">${idx.filter(([n]) => n.group === k).map(([n, i]) => row(n, i)).join('')}</ul>`
+    const anyUnread = !state.read && D.notifications.some((n) => n.unread)
+    return `<header class="topbar ruled"><h1 class="tb-title">${esc(U.tabs.notifications)}</h1>
+        <button class="icon-btn sm" data-act="markread" aria-label="${esc(T.markRead)}" ${anyUnread ? '' : 'disabled style="opacity:.4"'}>${ico('checks')}</button></header>
+      <main>
+        <h2 class="act-h">${esc(U.newLabel)}</h2>${g('new')}
+        <h2 class="act-h" style="padding-top:20px">${esc(U.earlier)}</h2>${g('earlier')}
+      </main>`
+  }
+
+  function me() {
+    const followed = D.stories.filter((s) => s.mosque)
+    const circle = D.stories.find((s) => s.circle)
+    const chev = ico('caret-right').replace('class="', 'class="chev flip ')
+    const mrows = followed.map((s) => {
+      const m = M(s.mosque)
+      return `<button class="list-row" data-act="mosque" data-id="${m.id}">
+        ${ringed(av(m.initials, 44), s.fresh && !state.seen.has(m.id) ? 'fresh thin' : 'seen')}
+        <span class="txt"><span class="lr-name"><span>${esc(m.name)}</span>${m.verified ? verified() : ''}</span><span class="meta">${esc(m.area)} · ${esc(m.city)}</span></span>
+        ${chev}</button>`
+    }).join('')
+    const nextLang = new URLSearchParams(location.search); nextLang.set('lang', T.otherLang); nextLang.set('screen', 'me')
+    return `<header class="topbar"><h1 class="tb-title">${esc(U.tabs.profile)}</h1><button class="icon-btn" aria-label="${esc(T.menu)}">${ico('list')}</button></header>
+      <main>
+        <div class="me-head">
+          ${av(D.me.initials, 86)}
+          <div>
+            <div class="nm">${esc(D.me.name)}</div>
+            <div class="meta" style="font-size:var(--fs-sm)"><b style="color:var(--ink);font-weight:600">${followed.length.toLocaleString(L === 'ar' ? 'ar-EG' : 'en')}</b> ${esc(T.following)}</div>
+          </div>
+        </div>
+        <div class="sec-h"><h2>${esc(T.mosquesYouFollow)}</h2></div>
+        ${mrows}
+        <div class="sec-h"><h2>${esc(T.myCircle)}</h2></div>
+        <button class="list-row">${ringed(av(circle.initials, 44), circle.fresh ? 'fresh thin' : 'seen')}<span class="txt" style="font-weight:600;font-size:var(--fs-name)">${esc(circle.circle)}</span>${chev}</button>
+        <hr class="hair">
+        <div class="sec-h"><h2>${esc(T.settings)}</h2></div>
+        <a class="list-row" href="?${nextLang}" style="color:inherit;text-decoration:none">${ico('globe-simple')}<span class="txt">${esc(T.language)}</span><span class="val">${esc(T.langName)}</span>${chev}</a>
+        <div class="list-row">${ico('bell')}<span class="txt">${esc(T.notifications)}</span><button class="switch" role="switch" data-act="notif" aria-checked="${state.notifOn}" aria-label="${esc(T.notifications)}"></button></div>
+      </main>`
+  }
+
+  function tabbar() {
+    const unread = state.read ? 0 : D.notifications.filter((n) => n.unread).length
+    const cur = state.screen === 'profile' ? 'home' : state.screen
+    const t = (key, icon, label, extra = '') => {
+      const on = cur === key
+      return `<button class="tab" data-act="go" data-screen="${key}" aria-label="${esc(label)}" ${on ? 'aria-current="page"' : ''}><span class="wrap">${icon(on)}${extra}</span></button>`
+    }
+    return t('home', (on) => ico('house', on), U.tabs.home)
+      + t('explore', (on) => ico('magnifying-glass', on), U.tabs.explore)
+      + t('activity', (on) => ico('bell', on), U.tabs.notifications, unread ? `<span class="badge" aria-label="${unread} ${esc(T.unread)}">${unread.toLocaleString(L === 'ar' ? 'ar-EG' : 'en')}</span>` : '')
+      + t('me', () => av(D.me.initials, 26), U.tabs.profile)
+  }
+
+  /* ---------------- render + events ---------------- */
+  const root = document.getElementById('screen')
+  const bar = document.getElementById('tabbar')
+  const VIEWS = { home, explore, profile, activity, me }
+
+  const SCROLLERS = ['.stories', '.chips', '.highlights']
+  function render(opts = {}) {
+    const y = window.scrollY
+    const keep = opts.nav ? {} : Object.fromEntries(SCROLLERS.map((sel) => [sel, root.querySelector(sel)?.scrollLeft]))
+    const f = document.activeElement
+    const focusKey = f && f.dataset && f.dataset.act ? `[data-act="${f.dataset.act}"]` + ['id', 'tab', 'topic', 'screen'].map((k) => f.dataset[k] ? `[data-${k}="${CSS.escape(f.dataset[k])}"]` : '').join('') : null
+    root.innerHTML = VIEWS[state.screen]()
+    for (const sel of SCROLLERS) { const el = root.querySelector(sel); if (el && keep[sel] != null) el.scrollLeft = keep[sel] }
+    if (!opts.nav && focusKey) { const el = document.querySelector(focusKey); if (el) el.focus({ preventScroll: true }) }
+    bar.innerHTML = tabbar()
+    if (opts.nav) {
+      root.classList.remove('screen-in'); void root.offsetWidth; root.classList.add('screen-in')
+      window.scrollTo(0, 0)
+    } else {
+      window.scrollTo(0, y)
+    }
+  }
+
+  function go(screen) {
+    state.screen = screen
+    const q = new URLSearchParams(location.search)
+    q.set('screen', screen)
+    history.replaceState(null, '', '?' + q.toString())
+    render({ nav: true })
+  }
+
+  function popToggle(sel) {
+    const el = document.querySelector(sel)
+    if (el) el.classList.add('toggled')
+  }
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]')
+    if (!el) return
+    const { act, id } = el.dataset
+    if (el.tagName === 'A' && act) e.preventDefault()
+    switch (act) {
+      case 'go': go(el.dataset.screen); break
+      case 'story': state.seen.add(id); go('profile'); break
+      case 'mosque': go('profile'); break
+      case 'feed': state.feedTab = el.dataset.tab; render(); break
+      case 'ptab': state.profileTab = el.dataset.tab; render(); break
+      case 'topic': state.topic = state.topic === el.dataset.topic ? null : el.dataset.topic; render(); break
+      case 'save':
+        state.saved.has(id) ? state.saved.delete(id) : state.saved.add(id)
+        render(); popToggle(`[data-act="save"][data-id="${id}"]`); break
+      case 'follow':
+        state.following.has(id) ? state.following.delete(id) : state.following.add(id)
+        render(); break
+      case 'cal':
+        state.calendar.has(id) ? state.calendar.delete(id) : state.calendar.add(id)
+        render(); popToggle(`[data-act="cal"][data-id="${id}"]`); break
+      case 'remind':
+        state.reminders.has(id) ? state.reminders.delete(id) : state.reminders.add(id)
+        render(); popToggle(`[data-act="remind"][data-id="${CSS.escape(id)}"]`); break
+      case 'notif': state.notifOn = !state.notifOn; render(); break
+      case 'markread': state.read = true; render(); break
+      case 'watch': break
+    }
+  })
+  document.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="link"][data-act]')) { e.preventDefault(); e.target.click() }
+  })
+
+  render()
+})()
+</script>
+</body>
+</html>

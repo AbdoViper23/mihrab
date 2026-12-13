@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from 'next/font/google'
+import { Readex_Pro } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages, getTranslations } from 'next-intl/server'
 import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
@@ -10,23 +10,16 @@ import { Toaster } from '@/components/ui/sonner'
 import { getSiteUrl } from '@/lib/site-url'
 import './globals.css'
 
-// One family across scripts, as in the brand guidelines: IBM Plex Sans + IBM Plex Sans Arabic.
-const plexSans = IBM_Plex_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-plex-sans',
-  display: 'swap',
-})
-
-const ibmPlexArabic = IBM_Plex_Sans_Arabic({
-  subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-ibm-plex-arabic',
+// One family for both scripts (social redesign): Readex Pro, latin + arabic.
+const readex = Readex_Pro({
+  subsets: ['latin', 'arabic'],
+  weight: ['400', '500', '600'],
+  variable: '--font-readex',
   display: 'swap',
 })
 
 export const viewport: Viewport = {
-  themeColor: '#1B2A4A',
+  themeColor: '#FFFFFF',
   width: 'device-width',
   initialScale: 1,
 }
@@ -102,16 +95,17 @@ export default async function RootLayout({
   const dir = locale === 'ar' ? 'rtl' : 'ltr'
 
   return (
-    <html
-      lang={locale}
-      dir={dir}
-      className={`${plexSans.variable} ${ibmPlexArabic.variable}`}
-    >
+    <html lang={locale} dir={dir} className={readex.variable}>
       <body className="min-h-dvh bg-background text-foreground">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <div className="flex min-h-dvh flex-col">
-            <AppNav user={user} initialUnreadCount={unread} />
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-4 md:pt-6">
+          <AppNav user={user} initialUnreadCount={unread} />
+          {/* Desktop: room for the fixed sidebar (72px md, 244px lg+).
+              Mobile: room for the fixed bottom tab bar (--tabbar-h + safe area). */}
+          <div className="flex min-h-dvh flex-col md:ps-[72px] lg:ps-[244px]">
+            <main
+              id="main"
+              className="app-main w-full min-w-0 flex-1 pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+24px)] md:pb-10"
+            >
               {children}
             </main>
             <SiteFooter />

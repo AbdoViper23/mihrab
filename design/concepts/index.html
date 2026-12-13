@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mihrab — design concepts</title>
+<style>
+  :root { color-scheme: light; --ink: #14181f; --muted: #6b7280; --line: #e5e7eb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif; color: var(--ink); background: #eceef1; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; padding: 14px 24px; background: #fff; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 18px; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seg { display: inline-flex; background: #f1f2f4; border-radius: 999px; padding: 3px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+  main { display: flex; gap: 32px; padding: 28px 24px 48px; overflow-x: auto; align-items: flex-start; }
+  .concept { flex: 0 0 auto; width: 390px; display: flex; flex-direction: column; gap: 14px; }
+  .concept h2 { margin: 0; font-size: 17px; display: flex; align-items: baseline; gap: 8px; }
+  .concept h2 span { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; }
+  .concept p { margin: 0; color: #374151; font-size: 13px; min-height: 60px; }
+  .phone { width: 390px; height: 844px; border-radius: 44px; padding: 10px; background: #0b0d10; box-shadow: 0 30px 60px -20px rgb(0 0 0 / .35); }
+  .phone iframe { width: 100%; height: 100%; border: 0; border-radius: 36px; background: #fff; display: block; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags b { font-weight: 600; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: #374151; }
+  a.open { font-size: 13px; color: #2563eb; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Mihrab · four directions to choose from</h1>
+    <p>Each phone is clickable: use its bottom bar. Content is the real demo data; numbers are illustrative.</p>
+  </div>
+  <div class="controls">
+    <div class="seg" id="screen" role="group" aria-label="Screen">
+      <button data-v="home" aria-pressed="true">Home feed</button>
+      <button data-v="profile" aria-pressed="false">Mosque profile</button>
+      <button data-v="activity" aria-pressed="false">Activity</button>
+    </div>
+    <div class="seg" id="serif" role="group" aria-label="Serif titles">
+      <button data-v="0" aria-pressed="true">Sans titles</button>
+      <button data-v="1" aria-pressed="false">Serif titles</button>
+    </div>
+    <div class="seg" id="lang" role="group" aria-label="Language">
+      <button data-v="en" aria-pressed="true">English</button>
+      <button data-v="ar" aria-pressed="false">العربية</button>
+    </div>
+  </div>
+</header>
+<main id="gallery"></main>
+<script>
+  const CONCEPTS = [
+    { file: 'concept-final.html', letter: '★', name: 'Final — your pick', blurb: 'Home from A; the mosque profile with C\'s dark hero on top and D from the tabs down; Activity from D. One font (Readex Pro) and one icon family (Phosphor) across the whole app.', tags: ['A + C + D', 'Readex Pro', 'Phosphor'] },
+    { file: 'concept-a.html', letter: 'A', name: 'Clean — Instagram style', blurb: 'White and calm, with content in the spotlight. Mosque circles with a gold ring, full-width videos, and a profile with a 3-column recordings grid. Phosphor icons: outline at rest, filled when active.', tags: ['Readex Pro', 'Phosphor Regular/Fill', 'no cards'] },
+    { file: 'concept-b.html', letter: 'B', name: 'Community — Facebook style', blurb: 'White cards on a grey background, tall story cards, and a labelled tab bar. Dense and practical: every post has clear buttons, and every notification has an icon showing its type.', tags: ['Rubik', 'Material Symbols Rounded', 'cards'] },
+    { file: 'concept-c.html', letter: 'C', name: 'Night — TikTok style', blurb: 'Dark and immersive. One item per screen with vertical swiping and an action rail on the side. Navy and gold at their strongest; the profile is framed by the mihrab arch.', tags: ['Cairo', 'Phosphor Bold/Fill', 'dark · full-screen'] },
+    { file: 'concept-d.html', letter: 'D', name: 'Conversation — Threads style', blurb: 'Words come first: posts read like a conversation, with a serif font for titles, hairline rules, an Islamic geometric cover pattern and a floating glass tab bar.', tags: ['Newsreader + Naskh', 'Lucide 1.5', 'text-first'] },
+  ]
+  const state = { screen: 'home', lang: 'en', serif: '0' }
+  const gallery = document.getElementById('gallery')
+  function render() {
+    gallery.innerHTML = CONCEPTS.map((c) => `
+      <section class="concept">
+        <h2><span>${c.letter}</span>${c.name}</h2>
+        <p>${c.blurb}</p>
+        <div class="tags">${c.tags.map((t) => `<b>${t}</b>`).join('')}</div>
+        <div class="phone"><iframe title="Concept ${c.letter}" src="${c.file}?lang=${state.lang}&screen=${state.screen}&serif=${state.serif}"></iframe></div>
+        <a class="open" href="${c.file}?lang=${state.lang}&screen=${state.screen}&serif=${state.serif}" target="_blank">Open full screen</a>
+      </section>`).join('')
+  }
+  for (const id of ['screen', 'lang', 'serif']) {
+    document.getElementById(id).addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return
+      state[id] = b.dataset.v
+      for (const x of e.currentTarget.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b))
+      render()
+    })
+  }
+  render()
+</script>
+</body>
+</html>
