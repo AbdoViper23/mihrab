@@ -7,6 +7,7 @@ import { BookOpen, Compass, LogOut, MapPin, Settings, User } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { logoutAction } from '@/features/auth/actions'
 import { NotificationBell } from '@/features/notifications/components/notification-bell'
+import { BrandSymbol } from './brand-mark'
 import { LocaleSwitcher } from './locale-switcher'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -55,24 +56,15 @@ export function AppNav({ user, initialUnreadCount = 0 }: AppNavProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-xs">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
+      <header className="on-navy sticky top-0 z-40 border-b border-white/10 bg-brand-navy">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
           {/* Brand + desktop nav */}
           <div className="flex items-center gap-6">
             <Link
               href="/"
-              className="flex items-center gap-2 text-lg font-bold tracking-tight text-primary"
+              className="flex items-center gap-2.5 rounded-lg text-xl font-semibold tracking-tight text-brand-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span
-                aria-hidden="true"
-                className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs"
-              >
-                <svg viewBox="0 0 24 24" className="size-4 fill-none stroke-current" strokeWidth="2">
-                  <path d="M5 20V11a7 7 0 0 1 14 0v9" />
-                  <path d="M9 20v-5a3 3 0 0 1 6 0v5" />
-                  <path d="M3 20h18" />
-                </svg>
-              </span>
+              <BrandSymbol tone="ivory" className="size-8" />
               <span>{t('appName')}</span>
             </Link>
 
@@ -83,15 +75,22 @@ export function AppNav({ user, initialUnreadCount = 0 }: AppNavProps) {
                   <Link
                     key={href}
                     href={href}
+                    aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                      'relative inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                       active
-                        ? 'bg-primary/10 text-primary'
-                        : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
+                        ? 'text-brand-ivory'
+                        : 'text-brand-ivory/65 hover:bg-white/5 hover:text-brand-ivory',
                     )}
                   >
                     <Icon className="size-4" />
                     <span>{t(`nav.${key}`)}</span>
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -bottom-[9px] start-1/2 size-1.5 -translate-x-1/2 rounded-full bg-brand-gold rtl:translate-x-1/2"
+                      />
+                    )}
                   </Link>
                 )
               })}
@@ -116,8 +115,8 @@ export function AppNav({ user, initialUnreadCount = 0 }: AppNavProps) {
                     aria-label={t('nav.accountMenu')}
                     className="rounded-full"
                   >
-                    <Avatar className="size-8">
-                      <AvatarFallback>{initialsFrom(user.displayName)}</AvatarFallback>
+                    <Avatar className="size-8 ring-1 ring-white/20">
+                      <AvatarFallback className="bg-brand-gold text-xs font-semibold text-brand-navy">{initialsFrom(user.displayName)}</AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
@@ -156,7 +155,7 @@ export function AppNav({ user, initialUnreadCount = 0 }: AppNavProps) {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button asChild size="sm">
+              <Button asChild size="sm" variant="gold">
                 <Link href="/login">{t('nav.signIn')}</Link>
               </Button>
             )}
@@ -167,7 +166,7 @@ export function AppNav({ user, initialUnreadCount = 0 }: AppNavProps) {
       {/* Mobile bottom tab bar */}
       <nav
         aria-label={t('appName')}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur-xs md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
       >
         <div className="grid h-16 grid-cols-4">
           {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
@@ -176,11 +175,18 @@ export function AppNav({ user, initialUnreadCount = 0 }: AppNavProps) {
               <Link
                 key={href}
                 href={href}
+                aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors',
+                  'relative flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors',
                   active ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1.5 size-1.5 rounded-full bg-brand-gold"
+                  />
+                )}
                 <Icon className={cn('size-5', active && 'stroke-[2.25]')} />
                 <span className="truncate max-w-full px-1">{t(`nav.${key}`)}</span>
               </Link>

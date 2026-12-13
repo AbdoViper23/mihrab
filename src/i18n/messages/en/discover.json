@@ -2,7 +2,8 @@
   "hero": {
     "title": "Find lessons at mosques near you",
     "subtitle": "Browse weekly tafsir, tajweed, fiqh, and community circles by topic, day, and distance.",
-    "openMap": "Explore on map"
+    "openMap": "Explore on map",
+    "openLibrary": "Watch recorded lessons"
   },
   "filters": {
     "searchPlaceholder": "Search lessons, teachers, or mosques…",

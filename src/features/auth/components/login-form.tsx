@@ -67,7 +67,7 @@ export function LoginForm({ nextPath, demoMode }: LoginFormProps) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6 py-8">
+    <div className="mx-auto flex w-full max-w-md flex-col gap-6 py-6 lg:py-0">
       <Card>
         <CardHeader className="text-start">
           <CardTitle className="text-2xl">{t('login.title')}</CardTitle>

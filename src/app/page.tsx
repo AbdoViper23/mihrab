@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
-import { Compass, MapPin } from 'lucide-react'
+import { BookOpen, Compass, MapPin } from 'lucide-react'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import {
   isLessonAudience,
@@ -12,6 +12,7 @@ import {
 import type { SearchLessonsRow } from '@/core/lessons'
 import { DiscoverFilters } from '@/features/discover/components/discover-filters'
 import { LessonCard } from '@/features/lessons/components/lesson-card'
+import { BrandSymbol } from '@/components/shell/brand-mark'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
@@ -94,22 +95,36 @@ export default async function DiscoverPage({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Hero */}
-      <section className="flex flex-col gap-3 rounded-2xl border bg-gradient-to-b from-primary/5 to-transparent p-5 sm:flex-row sm:items-end sm:justify-between sm:p-6">
-        <div className="flex flex-col gap-1.5 text-start">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+      {/* Hero — the halaqa arch from the logo, at full size */}
+      <section className="on-navy relative -mx-4 -mt-4 overflow-hidden bg-brand-navy px-4 pb-24 pt-8 sm:mx-0 sm:mt-0 sm:rounded-3xl sm:px-10 sm:pb-28 sm:pt-12">
+        <BrandSymbol
+          variant="full"
+          tone="ivory"
+          dotOpacity={0.3}
+          className="pointer-events-none absolute end-10 top-8 hidden size-72 md:block lg:end-20"
+        />
+        <div className="relative flex max-w-2xl flex-col gap-4 text-start">
+          <h1 className="text-3xl font-semibold leading-tight tracking-tight text-brand-ivory sm:text-5xl">
             {t('hero.title')}
           </h1>
-          <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
+          <p className="max-w-xl text-base leading-relaxed text-brand-ivory/75 sm:text-lg">
             {t('hero.subtitle')}
           </p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <Button asChild variant="gold" size="lg">
+              <Link href="/map">
+                <MapPin className="size-4" />
+                <span>{t('hero.openMap')}</span>
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" size="lg" className="text-brand-ivory hover:bg-white/10">
+              <Link href="/library">
+                <BookOpen className="size-4" />
+                <span>{t('hero.openLibrary')}</span>
+              </Link>
+            </Button>
+          </div>
         </div>
-        <Button asChild variant="outline" className="w-full shrink-0 sm:w-auto">
-          <Link href="/map">
-            <MapPin className="size-4" />
-            <span>{t('hero.openMap')}</span>
-          </Link>
-        </Button>
       </section>
 
       {/* Filters */}

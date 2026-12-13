@@ -20,5 +20,21 @@
     "comingSoonDesc": "This section is being built and will be available shortly.",
     "loading": "Loading…",
     "backToDiscover": "Back to Discover"
+  },
+  "footer": {
+    "osm": "Mosque locations © OpenStreetMap contributors (ODbL)",
+    "source": "Source code"
+  },
+  "notFound": {
+    "title": "This page isn't here",
+    "description": "The link may be old, or the mosque or lesson was removed. Search for lessons or open the map instead.",
+    "home": "Find lessons",
+    "map": "Open the map"
+  },
+  "error": {
+    "title": "Something went wrong loading this page",
+    "description": "Try again. If it keeps happening, go back to Discover and open the page from there.",
+    "retry": "Try again",
+    "home": "Back to Discover"
   }
 }

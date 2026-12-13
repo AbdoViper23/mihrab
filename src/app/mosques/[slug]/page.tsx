@@ -89,7 +89,7 @@ function StatusBadge({
 }) {
   if (status === 'verified') {
     return (
-      <Badge variant="default" className="gap-1">
+      <Badge variant="solid" className="gap-1">
         <BadgeCheck className="size-3.5" />
         <span>{label}</span>
       </Badge>

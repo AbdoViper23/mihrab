@@ -61,9 +61,9 @@ function getMarkerColors(status: MosqueMarkerStatus): {
   stroke: string;
 } {
   if (status === 'claimed' || status === 'verified') {
-    return { fill: '#0F5132', stroke: '#FFFFFF' };
+    return { fill: '#1B2A4A', stroke: '#D4A017' };
   }
-  return { fill: '#6B7280', stroke: '#FFFFFF' };
+  return { fill: '#8A8F9C', stroke: '#FFFFFF' };
 }
 
 export function MosqueMap({
