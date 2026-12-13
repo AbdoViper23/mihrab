@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages, getTranslations } from 'next-intl/server'
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { unreadCount } from '@/core/notifications'
 import { AppNav, type ShellUser } from '@/components/shell/app-nav'
 import { SiteFooter } from '@/components/shell/site-footer'
@@ -65,9 +65,7 @@ async function getShellSession(): Promise<{ user: ShellUser | null; unread: numb
 
   try {
     const supabase = await createClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
+    const user = await getSessionUser()
 
     if (!user) return { user: null, unread: 0 }
 

@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { listNotifications } from '@/core/notifications'
 import { NotificationsList } from '@/features/notifications/components/notifications-list'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -22,9 +22,7 @@ export default async function NotificationsPage() {
   }
 
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   if (!user) {
     redirect('/login?next=/notifications')

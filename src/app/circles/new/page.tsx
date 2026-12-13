@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { ArrowLeft } from 'lucide-react'
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { getManagedMosques } from '@/core/mosques'
 import { NewCircleForm } from '@/features/circles/components/new-circle-form'
 import { Button } from '@/components/ui/button'
@@ -23,9 +23,7 @@ export default async function NewCirclePage() {
   }
 
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   if (!user) {
     redirect('/login?next=/circles/new')

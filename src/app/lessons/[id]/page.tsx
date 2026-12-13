@@ -3,9 +3,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { BookOpen, Calendar, Clock, MapPin, Navigation, User } from 'lucide-react'
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { absoluteUrl } from '@/lib/site-url'
-import { getLessonFilePublicUrl, getSeries, type ResourceRow } from '@/core/lessons'
+import { getLessonFilePublicUrl, getSeries, getSeriesSummary, type ResourceRow } from '@/core/lessons'
 import { isFollowingMosque } from '@/core/mosques'
 import { formatOccurrence, nextOccurrences } from '@/core/schedule'
 import { FollowMosqueButton } from '@/features/mosques/components/follow-mosque-button'
@@ -31,29 +31,29 @@ export async function generateMetadata({ params }: LessonPageProps): Promise<Met
   }
 
   try {
-    const supabase = await createClient()
-    const detail = await getSeries(supabase, id)
-    if (!detail) {
+    // Light query: this also runs when a lesson link is prefetched.
+    const series = await getSeriesSummary(await createClient(), id)
+    if (!series) {
       return { title: 'Lesson' }
     }
 
-    const { series, mosque } = detail
+    const mosqueName = series.mosque?.name ?? ''
     const description =
       series.description?.trim() ||
-      [series.teacher_name, mosque.name, mosque.city].filter(Boolean).join(' · ')
+      [series.teacher_name, mosqueName, series.mosque?.city].filter(Boolean).join(' · ')
 
     return {
       title: series.title,
       description,
       openGraph: {
-        title: `${series.title} · ${mosque.name}`,
+        title: [series.title, mosqueName].filter(Boolean).join(' · '),
         description,
         url,
         type: 'article',
       },
       twitter: {
         card: 'summary_large_image',
-        title: `${series.title} · ${mosque.name}`,
+        title: [series.title, mosqueName].filter(Boolean).join(' · '),
         description,
       },
     }
@@ -81,16 +81,13 @@ export default async function LessonPage({ params }: LessonPageProps) {
   }
 
   const supabase = await createClient()
-  const detail = await getSeries(supabase, id)
+  const [detail, currentUser] = await Promise.all([getSeries(supabase, id), getSessionUser()])
 
   if (!detail) {
     notFound()
   }
 
   const { series, mosque, sessions, unattachedResources } = detail
-  const {
-    data: { user: currentUser },
-  } = await supabase.auth.getUser()
   const following = currentUser
     ? await isFollowingMosque(supabase, mosque.id, currentUser.id)
     : false

@@ -26,8 +26,11 @@ export async function updateSession(request: NextRequest) {
     },
   })
 
-  // Refresh the auth session cookie if expired.
-  await supabase.auth.getUser()
+  // Refresh the auth session cookie if expired. getClaims() verifies the JWT
+  // locally against the project's (cached) ES256 signing key, so — unlike
+  // getUser() — it does not cost a network round trip to Supabase Auth on
+  // every request and every link prefetch.
+  await supabase.auth.getClaims()
 
   return supabaseResponse
 }

@@ -20,6 +20,13 @@ const nextConfig: NextConfig = {
     ...(devDomain ? [devDomain] : []),
   ],
   experimental: {
+    // Keep visited pages in the client router cache for 30 s (Next 15 defaults
+    // to 0 for dynamic pages), so switching back to a tab is instant like a
+    // social app. Server actions that write data still invalidate it.
+    staleTimes: {
+      dynamic: 30,
+      static: 180,
+    },
     serverActions: {
       allowedOrigins: ['*.replit.dev', '*.replit.app', 'localhost:3000', 'localhost:5000'],
       bodySizeLimit: '25mb',

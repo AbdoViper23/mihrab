@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { ArrowLeft, BookOpen, CalendarCheck } from 'lucide-react'
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { getCircle, parseLearningSettings } from '@/core/circles'
 import {
   formatStars,
@@ -38,9 +38,7 @@ export default async function StudentDetailPage({
   }
 
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   if (!user) {
     redirect(`/login?next=${encodeURIComponent(`/circles/${id}/students/${studentId}`)}`)

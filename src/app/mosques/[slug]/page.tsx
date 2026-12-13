@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -16,7 +17,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react'
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { absoluteUrl } from '@/lib/site-url'
 import {
   getMosqueBySlug,
@@ -31,6 +32,9 @@ import { WhatsAppShareButton } from '@/features/share/whatsapp-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+
+// One mosque lookup per request, shared by generateMetadata and the page.
+const loadMosque = cache(async (slug: string) => getMosqueBySlug(await createClient(), slug))
 
 interface MosquePageProps {
   params: Promise<{ slug: string }>
@@ -50,8 +54,7 @@ export async function generateMetadata({ params }: MosquePageProps): Promise<Met
   }
 
   try {
-    const supabase = await createClient()
-    const mosque = await getMosqueBySlug(supabase, slug)
+    const mosque = await loadMosque(slug)
     if (!mosque) {
       return { title: slug }
     }
@@ -126,21 +129,18 @@ export default async function MosquePage({ params }: MosquePageProps) {
   }
 
   const supabase = await createClient()
-  const mosque = await getMosqueBySlug(supabase, slug)
+  const [mosque, currentUser] = await Promise.all([loadMosque(slug), getSessionUser()])
 
   if (!mosque) {
     notFound()
   }
 
-  const [weekData, authResult] = await Promise.all([
+  // Schedule/posts and the follow state don't depend on each other: fetch together.
+  const [weekData, following] = await Promise.all([
     getMosqueWeek(supabase, mosque.id),
-    supabase.auth.getUser(),
+    currentUser ? isFollowingMosque(supabase, mosque.id, currentUser.id) : Promise.resolve(false),
   ])
   const { series, posts, circles } = weekData
-  const currentUser = authResult.data.user
-  const following = currentUser
-    ? await isFollowingMosque(supabase, mosque.id, currentUser.id)
-    : false
 
   const mosqueTz = safeTimeZone(mosque.timezone)
   const now = new Date()

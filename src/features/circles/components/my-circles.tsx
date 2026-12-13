@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { ChevronRight, MessageSquare, Plus, Users } from 'lucide-react'
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { getMyCircles } from '@/core/circles'
 import { formatSurahRange } from '@/core/progress'
 import { Badge } from '@/components/ui/badge'
@@ -29,9 +29,7 @@ export async function MyCircles() {
   }
 
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   if (!user) {
     return null

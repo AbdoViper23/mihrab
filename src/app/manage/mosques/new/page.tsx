@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { CreateMosqueForm } from '@/features/mosques/components/create-mosque-form'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
@@ -20,10 +20,7 @@ export default async function NewMosquePage() {
     )
   }
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   if (!user) {
     redirect('/login?next=/manage/mosques/new')

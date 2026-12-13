@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { OG_SIZE, OgFrame } from '@/lib/og-brand'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
-import { getSeries } from '@/core/lessons'
+import { getSeriesSummary } from '@/core/lessons'
 
 export const size = OG_SIZE
 export const contentType = 'image/png'
@@ -20,11 +20,11 @@ export default async function LessonOpenGraphImage({ params }: LessonOgImageProp
   if (isSupabaseConfigured()) {
     try {
       const supabase = await createClient()
-      const detail = await getSeries(supabase, id)
-      if (detail) {
-        title = detail.series.title
-        topic = detail.series.topic
-        subtitle = [detail.series.teacher_name, detail.mosque.name, detail.mosque.city]
+      const series = await getSeriesSummary(supabase, id)
+      if (series) {
+        title = series.title
+        topic = series.topic
+        subtitle = [series.teacher_name, series.mosque?.name, series.mosque?.city]
           .filter(Boolean)
           .join(' · ')
       }

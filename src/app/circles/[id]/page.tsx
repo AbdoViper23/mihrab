@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { ArrowLeft, ChevronRight, MapPin, User } from 'lucide-react'
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { getSiteUrl } from '@/lib/site-url'
 import { getCircle, listInvites, parseLearningSettings } from '@/core/circles'
 import { getTodaySessionState, type TodaySessionState } from '@/core/progress'
@@ -32,9 +32,7 @@ export default async function CircleDetailPage({
   }
 
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   if (!user) {
     redirect(`/login?next=${encodeURIComponent(`/circles/${id}`)}`)

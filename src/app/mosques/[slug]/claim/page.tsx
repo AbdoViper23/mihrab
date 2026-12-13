@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { AlertCircle } from 'lucide-react'
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { getMosqueBySlug } from '@/core/mosques'
 import { ClaimMosqueForm } from '@/features/mosques/components/claim-mosque-form'
 import { Button } from '@/components/ui/button'
@@ -30,9 +30,7 @@ export default async function ClaimMosquePage({ params }: ClaimMosquePageProps) 
   }
 
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   if (!user) {
     redirect(`/login?next=${encodeURIComponent(`/mosques/${slug}/claim`)}`)

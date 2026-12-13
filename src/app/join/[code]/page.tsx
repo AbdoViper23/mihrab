@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { AlertCircle, Users } from 'lucide-react'
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
+import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { getInvitePreview } from '@/core/circles'
 import { AcceptInviteButton } from '@/features/circles/components/join-circle-card'
 import { Badge } from '@/components/ui/badge'
@@ -28,14 +28,9 @@ export default async function JoinCirclePage({
   }
 
   const supabase = await createClient()
-  const [
-    preview,
-    {
-      data: { user },
-    },
-  ] = await Promise.all([
+  const [preview, user] = await Promise.all([
     getInvitePreview(supabase, code).catch(() => null),
-    supabase.auth.getUser(),
+    getSessionUser(),
   ])
 
   if (!preview) {
