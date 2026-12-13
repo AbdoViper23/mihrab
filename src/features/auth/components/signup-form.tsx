@@ -14,7 +14,11 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
-export function SignupForm() {
+interface SignupFormProps {
+  nextPath?: string
+}
+
+export function SignupForm({ nextPath }: SignupFormProps) {
   const t = useTranslations('auth')
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
@@ -26,7 +30,7 @@ export function SignupForm() {
 
   function onSubmit(values: SignupInput) {
     startTransition(async () => {
-      const result = await signUpAction(values)
+      const result = await signUpAction({ ...values, next: nextPath })
       if (!result.ok) {
         toast.error(result.error)
         return
@@ -97,7 +101,9 @@ export function SignupForm() {
         </CardContent>
         <CardFooter className="justify-center gap-1 text-sm text-muted-foreground">
           <span>{t('signup.hasAccount')}</span>
-          <Link href="/login" className="font-medium text-primary hover:underline">
+          <Link
+            href={nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : '/login'}
+            className="font-medium text-primary hover:underline">
             {t('signup.signInLink')}
           </Link>
         </CardFooter>

@@ -24,7 +24,7 @@ import {
   isFollowingMosque,
   type MosqueRow,
 } from '@/core/mosques'
-import { nextOccurrences } from '@/core/schedule'
+import { nextOccurrences, safeTimeZone } from '@/core/schedule'
 import { FollowMosqueButton } from '@/features/mosques/components/follow-mosque-button'
 import { OccurrenceTime } from '@/features/lessons/components/occurrence-display'
 import { WhatsAppShareButton } from '@/features/share/whatsapp-button'
@@ -142,6 +142,7 @@ export default async function MosquePage({ params }: MosquePageProps) {
     ? await isFollowingMosque(supabase, mosque.id, currentUser.id)
     : false
 
+  const mosqueTz = safeTimeZone(mosque.timezone)
   const now = new Date()
   const weekEndMs = now.getTime() + 7 * 24 * 60 * 60 * 1000
 
@@ -155,7 +156,7 @@ export default async function MosquePage({ params }: MosquePageProps) {
           starts_on: s.starts_on,
           ends_on: s.ends_on,
         },
-        mosque.timezone,
+        mosqueTz,
         { from: now, count: 7 },
       )
       return occs
@@ -306,7 +307,7 @@ export default async function MosquePage({ params }: MosquePageProps) {
                   <Clock className="size-3.5 shrink-0" />
                   <OccurrenceTime
                     isoDate={date.toISOString()}
-                    mosqueTimezone={mosque.timezone}
+                    mosqueTimezone={mosqueTz}
                   />
                   <ChevronRight className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
                 </div>
@@ -340,7 +341,7 @@ export default async function MosquePage({ params }: MosquePageProps) {
                   starts_on: s.starts_on,
                   ends_on: s.ends_on,
                 },
-                mosque.timezone,
+                mosqueTz,
                 { from: now, count: 1 },
               )
 
@@ -372,7 +373,7 @@ export default async function MosquePage({ params }: MosquePageProps) {
                           <Clock className="size-3.5 text-primary" />
                           <OccurrenceTime
                             isoDate={nextDate.toISOString()}
-                            mosqueTimezone={mosque.timezone}
+                            mosqueTimezone={mosqueTz}
                           />
                         </span>
                       </CardContent>
@@ -403,7 +404,8 @@ export default async function MosquePage({ params }: MosquePageProps) {
             {posts.map((post) => {
               const dateText = new Intl.DateTimeFormat(locale, {
                 dateStyle: 'medium',
-                timeZone: mosque.timezone,
+                timeStyle: post.kind === 'event' && post.starts_at ? 'short' : undefined,
+                timeZone: mosqueTz,
               }).format(new Date(post.starts_at ?? post.created_at))
 
               return (

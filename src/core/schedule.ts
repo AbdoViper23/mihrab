@@ -19,6 +19,71 @@ export interface FormatOccurrenceOptions {
   locale?: string
 }
 
+const tzValidityCache = new Map<string, boolean>()
+
+/** True when `tz` is an IANA time zone the runtime understands (e.g. "Africa/Cairo"). */
+export function isValidTimeZone(tz: string | null | undefined): tz is string {
+  if (!tz || typeof tz !== 'string') return false
+  const cached = tzValidityCache.get(tz)
+  if (cached !== undefined) return cached
+  let valid = false
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: tz }).format(0)
+    valid = true
+  } catch {
+    valid = false
+  }
+  tzValidityCache.set(tz, valid)
+  return valid
+}
+
+/** Returns `tz` if it is valid, otherwise `fallback` (UTC). Never throws. */
+export function safeTimeZone(tz: string | null | undefined, fallback = 'UTC'): string {
+  return isValidTimeZone(tz) ? tz : fallback
+}
+
+/** All IANA time zones the runtime knows, for pickers. */
+export function listTimeZones(): string[] {
+  try {
+    const supported = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] })
+      .supportedValuesOf
+    if (supported) return supported('timeZone')
+  } catch {
+    // fall through
+  }
+  return ['UTC', 'Africa/Cairo', 'Europe/London', 'America/Toronto', 'America/Chicago']
+}
+
+/**
+ * Converts a wall-clock value from an `<input type="datetime-local">` ("YYYY-MM-DDTHH:mm")
+ * into a UTC ISO string, interpreting it in `timeZone` (the mosque's), not the server's.
+ * Returns null when the input cannot be parsed.
+ */
+export function zonedLocalToIso(local: string, timeZone: string): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(local.trim())
+  if (!match) return null
+  const [, y, mo, d, h, mi, sec] = match
+  const instant = makeInstantInTz(
+    Number(y),
+    Number(mo),
+    Number(d),
+    Number(h),
+    Number(mi),
+    sec ? Number(sec) : 0,
+    safeTimeZone(timeZone),
+  )
+  return Number.isNaN(instant.getTime()) ? null : instant.toISOString()
+}
+
+/** Formats a UTC instant as a datetime-local value in `timeZone` (inverse of zonedLocalToIso). */
+export function isoToZonedLocal(iso: string, timeZone: string): string {
+  const zoned = new TZDate(new Date(iso).getTime(), safeTimeZone(timeZone))
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${zoned.getFullYear()}-${pad(zoned.getMonth() + 1)}-${pad(zoned.getDate())}T${pad(
+    zoned.getHours(),
+  )}:${pad(zoned.getMinutes())}`
+}
+
 function parseTime(startTime: string): { hours: number; minutes: number; seconds: number } {
   const parts = startTime.split(':').map((p) => Number.parseInt(p, 10))
   return {
@@ -61,9 +126,10 @@ function makeInstantInTz(
  */
 export function nextOccurrences(
   series: ScheduleSeries,
-  mosqueTimezone: string,
+  rawMosqueTimezone: string,
   opts?: NextOccurrencesOptions,
 ): Date[] {
+  const mosqueTimezone = safeTimeZone(rawMosqueTimezone)
   const from = opts?.from ?? new Date()
   const count = opts?.count ?? 3
   if (count <= 0) return []
@@ -176,10 +242,12 @@ function formatRelative(date: Date, now: Date, viewerTz: string, locale: string)
  */
 export function formatOccurrence(
   date: Date,
-  viewerTz: string,
-  mosqueTz: string,
+  rawViewerTz: string,
+  rawMosqueTz: string,
   opts?: FormatOccurrenceOptions,
 ): string {
+  const mosqueTz = safeTimeZone(rawMosqueTz)
+  const viewerTz = safeTimeZone(rawViewerTz, mosqueTz)
   const now = opts?.now ?? new Date()
   const locale = opts?.locale ?? 'en'
 

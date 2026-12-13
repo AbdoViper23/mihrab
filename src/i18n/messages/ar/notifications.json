@@ -10,11 +10,21 @@
   "open": "فتح",
   "unread": "غير مقروء",
   "types": {
-    "lesson.new": "درس جديد في {mosque}",
-    "post.new": "{mosque}: {title}",
-    "recording.new": "تسجيل جديد: {series}",
-    "progress.new": "تقدّم جديد للطالب {student}",
-    "message.new": "رسالة جديدة بخصوص {student}"
+    "lesson": {
+      "new": "درس جديد في {mosque}"
+    },
+    "post": {
+      "new": "{mosque}: {title}"
+    },
+    "recording": {
+      "new": "تسجيل جديد: {series}"
+    },
+    "progress": {
+      "new": "تقدّم جديد للطالب {student}"
+    },
+    "message": {
+      "new": "رسالة جديدة بخصوص {student}"
+    }
   },
   "notConfigured": {
     "title": "يلزم ربط قاعدة البيانات",

@@ -1,5 +1,10 @@
 import { SignupForm } from '@/features/auth/components/signup-form'
 
-export default function SignupPage() {
-  return <SignupForm />
+interface SignupPageProps {
+  searchParams: Promise<{ next?: string }>
+}
+
+export default async function SignupPage({ searchParams }: SignupPageProps) {
+  const params = await searchParams
+  return <SignupForm nextPath={params.next} />
 }

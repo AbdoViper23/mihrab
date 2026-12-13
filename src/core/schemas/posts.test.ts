@@ -34,4 +34,13 @@ describe('createPostSchema', () => {
     })
     expect(validEvent.success).toBe(true)
   })
+
+  it('rejects event times without a timezone offset (would be read in server time)', () => {
+    const res = createPostSchema.safeParse({
+      kind: 'event',
+      title: 'Community Iftar',
+      starts_at: '2026-12-20T19:00',
+    })
+    expect(res.success).toBe(false)
+  })
 })

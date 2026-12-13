@@ -10,7 +10,7 @@ export type ActionResult<T = null> =
   | { ok: false; error: string }
 
 function sanitizeNextPath(next?: string | null): string {
-  if (!next || !next.startsWith('/') || next.startsWith('//')) {
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\')) {
     return '/me'
   }
   return next
@@ -20,8 +20,13 @@ export async function signUpAction(input: {
   displayName: string
   email: string
   password: string
+  next?: string
 }): Promise<ActionResult<{ redirectTo: string }>> {
-  const parsed = signupSchema.safeParse(input)
+  const parsed = signupSchema.safeParse({
+    displayName: input.displayName,
+    email: input.email,
+    password: input.password,
+  })
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid input' }
   }
@@ -50,7 +55,7 @@ export async function signUpAction(input: {
   }
 
   revalidatePath('/', 'layout')
-  return { ok: true, data: { redirectTo: '/me' } }
+  return { ok: true, data: { redirectTo: sanitizeNextPath(input.next) } }
 }
 
 export async function loginAction(input: {

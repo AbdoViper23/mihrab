@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Calendar, ExternalLink, Megaphone, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import type { PostRow } from '@/core/mosques'
+import { safeTimeZone, zonedLocalToIso } from '@/core/schedule'
 import { createPostAction, deletePostAction } from '@/features/mosques/actions'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -49,13 +50,19 @@ export function MosquePostsPanel({
   function handlePublish(e: React.FormEvent) {
     e.preventDefault()
 
+    // datetime-local values are wall-clock times at the mosque: convert them to
+    // real instants here so the server never guesses the timezone.
+    const startsIso =
+      kind === 'event' && startsAt ? zonedLocalToIso(startsAt, mosqueTimezone) : null
+    const endsIso = kind === 'event' && endsAt ? zonedLocalToIso(endsAt, mosqueTimezone) : null
+
     startTransition(async () => {
       const res = await createPostAction(mosqueId, mosqueSlug, {
         kind,
         title,
         body,
-        starts_at: kind === 'event' && startsAt ? startsAt : undefined,
-        ends_at: kind === 'event' && endsAt ? endsAt : undefined,
+        starts_at: startsIso ?? undefined,
+        ends_at: endsIso ?? undefined,
       })
 
       if (!res.ok) {
@@ -148,6 +155,9 @@ export function MosquePostsPanel({
                     onChange={(e) => setEndsAt(e.target.value)}
                   />
                 </div>
+                <p className="text-xs text-muted-foreground sm:col-span-2">
+                  {t('manage.posts.timesInMosqueTz', { tz: safeTimeZone(mosqueTimezone) })}
+                </p>
               </div>
             )}
 
@@ -184,7 +194,7 @@ export function MosquePostsPanel({
             const dateText = new Intl.DateTimeFormat(locale, {
               dateStyle: 'medium',
               timeStyle: post.kind === 'event' && post.starts_at ? 'short' : undefined,
-              timeZone: mosqueTimezone,
+              timeZone: safeTimeZone(mosqueTimezone),
             }).format(new Date(post.starts_at ?? post.created_at))
 
             return (

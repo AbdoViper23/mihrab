@@ -110,7 +110,9 @@ export function LoginForm({ nextPath, demoMode }: LoginFormProps) {
         </CardContent>
         <CardFooter className="justify-center gap-1 text-sm text-muted-foreground">
           <span>{t('login.noAccount')}</span>
-          <Link href="/signup" className="font-medium text-primary hover:underline">
+          <Link
+            href={nextPath ? `/signup?next=${encodeURIComponent(nextPath)}` : '/signup'}
+            className="font-medium text-primary hover:underline">
             {t('login.createAccount')}
           </Link>
         </CardFooter>

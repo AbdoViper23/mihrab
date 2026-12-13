@@ -10,6 +10,8 @@ import { updateMosqueInfoAction } from '@/features/mosques/actions'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { isValidTimeZone } from '@/core/schedule'
+import { TimezoneDatalist } from './timezone-datalist'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -37,7 +39,11 @@ export function MosqueInfoForm({ mosque }: MosqueInfoFormProps) {
   const t = useTranslations('mosques')
   const [isPending, startTransition] = useTransition()
 
-  const { register, handleSubmit } = useForm<MosqueInfoFormValues>({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<MosqueInfoFormValues>({
     defaultValues: {
       name: mosque.name,
       description: mosque.description ?? '',
@@ -70,7 +76,7 @@ export function MosqueInfoForm({ mosque }: MosqueInfoFormProps) {
         address: values.address,
         city: values.city,
         country_code: values.country_code,
-        timezone: values.timezone,
+        timezone: values.timezone.trim(),
         lat,
         lng,
         phone: values.phone,
@@ -149,7 +155,21 @@ export function MosqueInfoForm({ mosque }: MosqueInfoFormProps) {
 
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="info-timezone">{t('fields.timezone')} *</Label>
-              <Input id="info-timezone" {...register('timezone', { required: true })} />
+              <Input
+                id="info-timezone"
+                list="info-timezone-options"
+                autoComplete="off"
+                dir="ltr"
+                aria-invalid={Boolean(errors.timezone)}
+                {...register('timezone', {
+                  required: true,
+                  validate: (v) => isValidTimeZone(v.trim()) || t('fields.timezoneInvalid'),
+                })}
+              />
+              <TimezoneDatalist id="info-timezone-options" />
+              {errors.timezone?.message && (
+                <p className="text-xs text-destructive">{errors.timezone.message}</p>
+              )}
             </div>
           </div>
 

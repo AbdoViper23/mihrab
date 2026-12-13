@@ -10,6 +10,8 @@ import { createMosqueAction } from '@/features/mosques/actions'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { isValidTimeZone } from '@/core/schedule'
+import { TimezoneDatalist } from './timezone-datalist'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -94,7 +96,7 @@ export function CreateMosqueForm() {
         address: values.address,
         city: values.city,
         country_code: values.country_code,
-        timezone: values.timezone,
+        timezone: values.timezone.trim(),
         lat,
         lng,
         description: values.description,
@@ -162,8 +164,23 @@ export function CreateMosqueForm() {
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="mosque-timezone">{t('fields.timezone')} *</Label>
-            <Input id="mosque-timezone" {...register('timezone', { required: true })} />
-            <p className="text-xs text-muted-foreground">{t('fields.timezoneHint')}</p>
+            <Input
+              id="mosque-timezone"
+              list="mosque-timezone-options"
+              autoComplete="off"
+              dir="ltr"
+              aria-invalid={Boolean(errors.timezone)}
+              {...register('timezone', {
+                required: true,
+                validate: (v) => isValidTimeZone(v.trim()) || t('fields.timezoneInvalid'),
+              })}
+            />
+            <TimezoneDatalist id="mosque-timezone-options" />
+            {errors.timezone?.message ? (
+              <p className="text-xs text-destructive">{errors.timezone.message}</p>
+            ) : (
+              <p className="text-xs text-muted-foreground">{t('fields.timezoneHint')}</p>
+            )}
           </div>
 
           {/* TODO(A2): Replace manual lat/lng inputs with Dev B's <MosqueMap onMapClick={(lat, lng) => ...} />
