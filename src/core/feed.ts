@@ -16,6 +16,8 @@ export interface FeedMosque {
   name: string
   city: string | null
   status: string
+  /** IANA zone of the mosque — event and lesson times are shown in it. */
+  timezone: string
 }
 
 export interface FeedSeries {
@@ -137,7 +139,7 @@ interface PostJoinedRow {
 const MOSQUE_COLUMNS = 'id, slug, name, city, status, timezone'
 
 function toFeedMosque(m: JoinedMosque): FeedMosque {
-  return { id: m.id, slug: m.slug, name: m.name, city: m.city, status: m.status }
+  return { id: m.id, slug: m.slug, name: m.name, city: m.city, status: m.status, timezone: m.timezone }
 }
 
 /**

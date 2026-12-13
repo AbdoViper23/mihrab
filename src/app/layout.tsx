@@ -5,6 +5,7 @@ import { getLocale, getMessages, getTranslations } from 'next-intl/server'
 import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { unreadCount } from '@/core/notifications'
 import { AppNav, type ShellUser } from '@/components/shell/app-nav'
+import { DirectionProvider } from '@/components/shell/direction-provider'
 import { SiteFooter } from '@/components/shell/site-footer'
 import { Toaster } from '@/components/ui/sonner'
 import { getSiteUrl } from '@/lib/site-url'
@@ -98,6 +99,7 @@ export default async function RootLayout({
     <html lang={locale} dir={dir} className={readex.variable}>
       <body className="min-h-dvh bg-background text-foreground">
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <DirectionProvider dir={dir}>
           <AppNav user={user} initialUnreadCount={unread} />
           {/* Desktop: room for the fixed sidebar (72px md, 244px lg+).
               Mobile: room for the fixed bottom tab bar (--tabbar-h + safe area). */}
@@ -111,6 +113,7 @@ export default async function RootLayout({
             <SiteFooter />
           </div>
           <Toaster position={dir === 'rtl' ? 'top-left' : 'top-right'} />
+          </DirectionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -158,7 +158,7 @@ export function FeedPost({ item, now, showFollow, isAuthenticated, priority }: F
       <article className="pb-2 pt-3">
         {header}
         <div className="grid gap-2 px-4">
-          {item.startsAt ? <EventWhen startsAt={item.startsAt} title={titleNode} /> : titleNode}
+          {item.startsAt ? <EventWhen startsAt={item.startsAt} timeZone={item.mosque.timezone} title={titleNode} /> : titleNode}
           {item.body && <p dir="auto" className="line-clamp-4 whitespace-pre-line break-words">{item.body}</p>}
           {ics && (
             <AddToCalendarButton

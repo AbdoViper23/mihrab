@@ -1,26 +1,24 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
 import { useLocale } from 'next-intl'
-
-const noop = () => () => {}
+import { safeTimeZone } from '@/core/schedule'
 
 /**
- * The event's date tile and "Saturday · 05:30" line, in the viewer's time zone.
- * The server renders UTC (it can't know the viewer's zone); the client re-renders with
- * the local zone right after hydration, so there is no hydration mismatch.
+ * The event's date tile and "Saturday · 05:30" line, in the mosque's time zone —
+ * the same wall-clock time the mosque announced (and identical on server and client).
  */
 export function EventWhen({
   startsAt,
+  timeZone: rawTimeZone,
   title,
 }: {
   startsAt: string
+  timeZone: string
   title: React.ReactNode
 }) {
   const locale = useLocale()
-  const isClient = useSyncExternalStore(noop, () => true, () => false)
   const date = new Date(startsAt)
-  const timeZone = isClient ? undefined : 'UTC'
+  const timeZone = safeTimeZone(rawTimeZone)
 
   const month = new Intl.DateTimeFormat(locale, { month: 'short', timeZone }).format(date)
   const day = new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone }).format(date)

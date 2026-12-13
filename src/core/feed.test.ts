@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mergeFeed, youtubeThumbnail, type FeedItem } from './feed'
 
-const mosque = { id: 'm1', slug: 'al-noor', name: 'Masjid Al-Noor', city: 'Cairo', status: 'verified' }
+const mosque = { id: 'm1', slug: 'al-noor', name: 'Masjid Al-Noor', city: 'Cairo', status: 'verified', timezone: 'Africa/Cairo' }
 
 function item(kind: FeedItem['kind'], id: string, createdAt: string): FeedItem {
   return { kind, id, createdAt, mosque, title: `${kind} ${id}`, body: null, href: `/x/${id}` }

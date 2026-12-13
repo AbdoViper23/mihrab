@@ -11,3 +11,6 @@ tsconfig.tsbuildinfo
 
 # generated from node_modules by scripts/copy-maplibre-worker.mjs
 public/vendor/
+
+# agent worktrees
+.claude/worktrees/
