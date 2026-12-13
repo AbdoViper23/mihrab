@@ -34,7 +34,7 @@ Open the deployed app, go to **Sign in**, and use the **"Try a demo account"** b
 | `parent@mihrab.demo` | Parent of *Yusuf* | Yusuf's progress timeline, attendance, and the teacher thread. |
 | `user@mihrab.demo` | Member who follows 2 mosques | The **bell**: unread notifications, then open a lesson and play its recording. |
 
-The password for typed sign-in is shared with the judges privately. It is not in this repository.
+Use the demo buttons. The accounts' password is kept in the deployment's secrets (`DEMO_PASSWORD`), never in this repository.
 
 **A two-minute demo path:** sign in as `user@` in one browser and `admin@` in another. As admin, open *Manage mosques → Masjid Al-Noor → Lessons* and add a series. The member's bell updates without a refresh.
 
@@ -61,6 +61,7 @@ Requirements: **Node 20+** and a Supabase project (the free tier is fine).
 ```bash
 npm ci
 cp .env.example .env.local      # then fill in the values (see below)
+set -a; . ./.env.local; set +a  # scripts read env from the shell (on Replit, Secrets already do this)
 npm run db:push                 # apply supabase/migrations to your project
 npm run import:osm              # optional: import real mosques from OpenStreetMap
 npm run seed                    # demo accounts + mosques, lessons, circle, notifications

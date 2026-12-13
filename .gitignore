@@ -8,3 +8,6 @@ out/
 supabase/.temp/
 *.zip
 tsconfig.tsbuildinfo
+
+# generated from node_modules by scripts/copy-maplibre-worker.mjs
+public/vendor/

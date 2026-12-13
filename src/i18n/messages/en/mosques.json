@@ -60,7 +60,7 @@
     "submit": "Create mosque",
     "submitting": "Creating…",
     "success": "Mosque created! You can now add lessons and details.",
-    "mapTodo": "Map pin picker will be enabled here once the shared map component is available. Enter latitude and longitude below, or use your current location.",
+    "mapHint": "Click the map to drop the pin on the mosque, use your location, or type the coordinates.",
     "useMyLocation": "Use my location",
     "locationDenied": "Could not access your location. Enter coordinates manually."
   },

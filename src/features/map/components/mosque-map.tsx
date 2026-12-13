@@ -11,6 +11,7 @@
  */
 
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { setWorkerUrl } from 'maplibre-gl';
 
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -51,6 +52,10 @@ export interface MosqueMapProps {
   onMoveEnd?: (bounds: MosqueMapBounds) => void;
   className?: string;
 }
+
+// The bundled MapLibre can't find its worker (webpack turns import.meta.url into
+// a file:// path), so serve it ourselves. Copied by scripts/copy-maplibre-worker.mjs.
+setWorkerUrl('/vendor/maplibre-gl-worker.mjs');
 
 const OPENFREEMAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const DEFAULT_CENTER = { lat: 30.0444, lng: 31.2357 }; // Cairo

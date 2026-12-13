@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState, useTransition } from 'react'
+import { useEffect, useMemo, useState, useTransition } from 'react'
+import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { useTranslations } from 'next-intl'
@@ -13,7 +14,13 @@ import { Input } from '@/components/ui/input'
 import { isValidTimeZone } from '@/core/schedule'
 import { TimezoneDatalist } from './timezone-datalist'
 import { Label } from '@/components/ui/label'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
+
+const MosqueMap = dynamic(
+  () => import('@/features/map/components/mosque-map').then((mod) => mod.MosqueMap),
+  { ssr: false, loading: () => <Skeleton className="h-full w-full rounded-xl" /> },
+)
 
 interface CreateMosqueFormValues {
   name: string
@@ -36,6 +43,7 @@ export function CreateMosqueForm() {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<CreateMosqueFormValues>({
     defaultValues: {
@@ -49,6 +57,26 @@ export function CreateMosqueForm() {
       description: '',
     },
   })
+
+  const latValue = Number(watch('lat'))
+  const lngValue = Number(watch('lng'))
+  const pinValid =
+    Number.isFinite(latValue) &&
+    Number.isFinite(lngValue) &&
+    Math.abs(latValue) <= 90 &&
+    Math.abs(lngValue) <= 180
+  const pinMarkers = useMemo(
+    () =>
+      pinValid
+        ? [{ id: 'new-mosque', lat: latValue, lng: lngValue, label: '', status: 'claimed' as const }]
+        : [],
+    [pinValid, latValue, lngValue],
+  )
+
+  function handlePickOnMap(lat: number, lng: number) {
+    setValue('lat', lat.toFixed(6), { shouldValidate: true })
+    setValue('lng', lng.toFixed(6), { shouldValidate: true })
+  }
 
   useEffect(() => {
     try {
@@ -183,8 +211,6 @@ export function CreateMosqueForm() {
             )}
           </div>
 
-          {/* TODO(A2): Replace manual lat/lng inputs with Dev B's <MosqueMap onMapClick={(lat, lng) => ...} />
-              from src/features/map/components/mosque-map.tsx once merged to main. */}
           <div className="flex flex-col gap-3 rounded-xl border border-dashed border-border bg-secondary/40 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-medium text-foreground">
@@ -204,7 +230,16 @@ export function CreateMosqueForm() {
                 <span>{t('create.useMyLocation')}</span>
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">{t('create.mapTodo')}</p>
+            <p className="text-xs text-muted-foreground">{t('create.mapHint')}</p>
+            <div className="h-64 overflow-hidden rounded-xl border border-border sm:h-72">
+              <MosqueMap
+                markers={pinMarkers}
+                center={{ lat: 30.0444, lng: 31.2357 }}
+                zoom={11}
+                onMapClick={handlePickOnMap}
+                className="h-full w-full"
+              />
+            </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="mosque-lat">{t('fields.lat')} *</Label>
