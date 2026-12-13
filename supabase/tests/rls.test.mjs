@@ -296,6 +296,87 @@ await fails('owner cannot demote themself', async () => {
 await ok('bad storage path is a clean denial', async () => {
   await as('stranger', `insert into storage.objects (bucket_id, name) values ('lesson-files', 'not-a-uuid/x.pdf')`).then(() => { throw new Error('allowed') }, e => { if (!/row-level security/.test(e.message)) throw e })
 })
+
+// ---- B8: Circle chat, reactions & consistency heatmaps ----------------------
+let friendsCircle, friendsMsgId, learningMsgId
+await ok('friends circle: non-staff member can send/read messages and react with 👍', async () => {
+  const fc = await as('teacher', `select * from create_circle('friends', 'Fajr Friends', 'Daily Quran', null, '{"heatmap": true}'::jsonb)`)
+  friendsCircle = fc.rows[0]
+  const inv = await as('teacher', `insert into circle_invites (circle_id, role) values ($1, 'member') returning code`, [friendsCircle.id])
+  await as('follower', `select accept_invite($1)`, [inv.rows[0].code])
+
+  const m = await as('follower', `insert into circle_messages (circle_id, body) values ($1, 'Assalamu alaikum everyone!') returning id`, [friendsCircle.id])
+  friendsMsgId = m.rows[0].id
+  const read = await as('teacher', `select body from circle_messages where circle_id = $1`, [friendsCircle.id])
+  eq(read.rows.map(x => x.body), ['Assalamu alaikum everyone!'], 'teacher reads friend message')
+
+  await as('follower', `insert into circle_message_reactions (message_id, reaction) values ($1, '👍')`, [friendsMsgId])
+  const rx = await as('teacher', `select reaction from circle_message_reactions where message_id = $1`, [friendsMsgId])
+  eq(rx.rows.map(x => x.reaction), ['👍'], 'reaction visible to members')
+})
+await ok('learning circle: staff can send messages; parent/student can react and delete own reaction', async () => {
+  const m = await as('teacher', `insert into circle_messages (circle_id, body) values ($1, 'Reminder: bring mushaf Saturday') returning id`, [circle.id])
+  learningMsgId = m.rows[0].id
+  const read = await as('parent2', `select body from circle_messages where circle_id = $1`, [circle.id])
+  eq(read.rows.length, 1, 'parent2 reads staff message')
+
+  await as('parent2', `insert into circle_message_reactions (message_id, reaction) values ($1, '👍'), ($1, '🤲')`, [learningMsgId])
+  const del = await as('parent2', `delete from circle_message_reactions where message_id = $1 and reaction = '👍'`, [learningMsgId])
+  eq(del.affectedRows, 1, 'parent2 deleted own reaction')
+  const left = await as('teacher', `select reaction from circle_message_reactions where message_id = $1`, [learningMsgId])
+  eq(left.rows.map(x => x.reaction), ['🤲'], 'remaining reaction')
+})
+await fails('learning circle: non-staff parent cannot send circle message', () =>
+  as('parent2', `insert into circle_messages (circle_id, body) values ($1, 'Hello class')`, [circle.id]), /row-level security/)
+await fails('learning circle: adult student cannot send circle message', () =>
+  as('adult', `insert into circle_messages (circle_id, body) values ($1, 'Hello class')`, [adultCircle]), /row-level security/)
+await fails('disallowed reaction emoji is rejected by CHECK constraint', () =>
+  as('parent2', `insert into circle_message_reactions (message_id, reaction) values ($1, '🔥')`, [learningMsgId]), /check constraint/)
+await ok('non-member cannot read messages, reactions, or check-ins', async () => {
+  const m = await as('stranger', `select count(*)::int c from circle_messages`); eq(m.rows[0].c, 0, 'messages hidden')
+  const r = await as('stranger', `select count(*)::int c from circle_message_reactions`); eq(r.rows[0].c, 0, 'reactions hidden')
+  const h = await as('stranger', `select count(*)::int c from circle_heatmap_checkins`); eq(h.rows[0].c, 0, 'checkins hidden')
+})
+await fails('non-member cannot call get_circle_heatmap', () =>
+  as('stranger', `select * from get_circle_heatmap($1, '2026-12-01', '2026-12-31')`, [friendsCircle.id]), /forbidden/)
+await fails('anon cannot call get_circle_heatmap', () =>
+  as('anon', `select * from get_circle_heatmap($1, '2026-12-01', '2026-12-31')`, [friendsCircle.id]), /permission denied/)
+await fails('check-in rejected when settings.heatmap is false/missing', () =>
+  as('teacher', `insert into circle_heatmap_checkins (circle_id, checkin_date) values ($1, '2026-12-13')`, [circle.id]), /row-level security/)
+await ok('check-in privacy: hidden while heatmap_visible=false, visible when true, always counted in aggregate', async () => {
+  // User A (follower) and User B (teacher) are both in friendsCircle (heatmap=true)
+  await as('follower', `insert into circle_heatmap_checkins (circle_id, checkin_date) values ($1, '2026-12-13')`, [friendsCircle.id])
+  await as('teacher', `insert into circle_heatmap_checkins (circle_id, checkin_date) values ($1, '2026-12-13')`, [friendsCircle.id])
+
+  // User A sees own check-in, not User B's (both default heatmap_visible = false)
+  const aBefore = await as('follower', `select user_id from circle_heatmap_checkins where circle_id = $1`, [friendsCircle.id])
+  eq(aBefore.rows.map(x => x.user_id), [users.follower], 'follower sees only own checkin')
+
+  // User B does not see User A's check-in yet
+  const bBefore = await as('teacher', `select user_id from circle_heatmap_checkins where circle_id = $1`, [friendsCircle.id])
+  eq(bBefore.rows.map(x => x.user_id), [users.teacher], 'teacher sees only own checkin while private')
+
+  // Aggregate RPC counts BOTH contributors even while private
+  const aggBefore = await as('teacher', `select checkin_date::text d, contributor_count from get_circle_heatmap($1, '2026-12-01', '2026-12-31')`, [friendsCircle.id])
+  eq(aggBefore.rows, [{ d: '2026-12-13', contributor_count: 2 }], 'aggregate counts private checkins')
+
+  // User A opts in to sharing heatmap_visible = true
+  const upd = await as('follower', `update circle_members set heatmap_visible = true where circle_id = $1 and user_id = $2`, [friendsCircle.id, users.follower])
+  eq(upd.affectedRows, 1, 'member updated own heatmap_visible')
+
+  // Now User B sees User A's check-in as well
+  const bAfter = await as('teacher', `select count(*)::int c from circle_heatmap_checkins where circle_id = $1`, [friendsCircle.id])
+  eq(bAfter.rows[0].c, 2, 'teacher sees shared checkin')
+
+  // Aggregate RPC still counts both
+  const aggAfter = await as('follower', `select checkin_date::text d, contributor_count from get_circle_heatmap($1, '2026-12-01', '2026-12-31')`, [friendsCircle.id])
+  eq(aggAfter.rows, [{ d: '2026-12-13', contributor_count: 2 }], 'aggregate still counts both')
+
+  // Member cannot self-promote role while updating circle_members
+  const esc = await as('follower', `update circle_members set role = 'teacher' where circle_id = $1 and user_id = $2`, [friendsCircle.id, users.follower])
+  eq(esc.affectedRows, 0, 'self role promotion blocked')
+})
+
 const noRls = await db.query(`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`)
 await ok('every public table has RLS', async () => eq(noRls.rows.map(r => r.relname), [], 'tables without RLS'))
 const openDefiner = await db.query(`select proname from pg_proc where pronamespace = 'public'::regnamespace and prosecdef
