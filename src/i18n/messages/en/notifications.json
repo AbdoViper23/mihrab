@@ -3,7 +3,7 @@
   "subtitle": "Updates from mosques you follow and learning circles you belong to.",
   "markAllRead": "Mark all as read",
   "markedAllRead": "All notifications marked as read.",
-  "empty": "You are all caught up.",
+  "empty": "You're all caught up",
   "emptyHint": "Follow a mosque to get notified when new lessons, recordings, or announcements are posted.",
   "today": "Today",
   "yesterday": "Yesterday",
@@ -29,5 +29,23 @@
   "notConfigured": {
     "title": "Database connection required",
     "description": "Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in Secrets to load notifications."
-  }
+  },
+  "activity": "Activity",
+  "newLabel": "New",
+  "earlier": "Earlier",
+  "emptyAction": "Find mosques",
+  "loadError": "Couldn’t load your activity. Please try again.",
+  "rows": {
+    "lesson": "<b>{actor}</b> added a new lesson: {title}",
+    "event": "<b>{actor}</b> posted an event: {title}",
+    "announcement": "<b>{actor}</b> shared an announcement: {title}",
+    "recording": "<b>{actor}</b> posted a new recording: {title}",
+    "recordingInSeries": "New recording in <b>{actor}</b>: {title}",
+    "progress": "<b>{actor}</b> recorded progress for {student}",
+    "progressNoActor": "New progress for <b>{actor}</b>",
+    "message": "<b>{actor}</b> sent a message about {student}",
+    "messageNoActor": "New message about <b>{actor}</b>",
+    "other": "{text}"
+  },
+  "watch": "Watch the recording"
 }

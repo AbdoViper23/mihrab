@@ -1,42 +1,20 @@
-import { getTranslations } from 'next-intl/server'
-import { Bell, CalendarClock, Users } from 'lucide-react'
-import { BrandSymbol } from '@/components/shell/brand-mark'
+import { GlobeSimpleIcon } from '@phosphor-icons/react/dist/ssr'
+import { LocaleSwitcher } from '@/components/shell/locale-switcher'
 
-export default async function AuthLayout({ children }: { children: React.ReactNode }) {
-  const t = await getTranslations('auth.panel')
-  const points = [
-    { icon: CalendarClock, text: t('points.lessons') },
-    { icon: Bell, text: t('points.follow') },
-    { icon: Users, text: t('points.circles') },
-  ]
-
+/**
+ * Sign-in / sign-up: a clean centred column (Instagram-style), full-bleed on the white
+ * canvas. The language switch sits at the top so guests on phones can change it too.
+ */
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-12 lg:py-6">
-      <aside className="on-navy relative hidden overflow-hidden rounded-3xl bg-brand-navy p-10 lg:flex lg:min-h-[34rem] lg:flex-col lg:justify-between">
-        <BrandSymbol
-          variant="full"
-          tone="ivory"
-          dotOpacity={0.12}
-          className="pointer-events-none absolute -bottom-16 -end-10 size-96"
-        />
-        <BrandSymbol variant="full" tone="ivory" className="relative size-16" />
-        <div className="relative flex max-w-md flex-col gap-8">
-          <p className="text-3xl font-semibold leading-snug tracking-tight text-brand-ivory">
-            {t('title')}
-          </p>
-          <ul className="flex flex-col gap-4">
-            {points.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-start gap-3 text-brand-ivory/80">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-brand-gold">
-                  <Icon className="size-4" />
-                </span>
-                <span className="leading-relaxed">{text}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </aside>
-      <div className="w-full">{children}</div>
+    <div data-bleed="" className="flex min-h-[calc(100dvh-var(--tabbar-h)-24px)] flex-col md:min-h-dvh">
+      <div className="flex items-center justify-end gap-0.5 px-2 pt-2 text-ink">
+        <GlobeSimpleIcon aria-hidden="true" className="size-5" />
+        <LocaleSwitcher />
+      </div>
+      <div className="mx-auto flex w-full max-w-[382px] flex-1 flex-col justify-center px-4 pb-10 pt-2 sm:max-w-[400px] sm:pb-16">
+        {children}
+      </div>
     </div>
   )
 }

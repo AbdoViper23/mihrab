@@ -12,6 +12,8 @@ import { cn } from '@/lib/utils'
 import { formatNotificationBody, formatNotificationTitle } from './notification-text'
 
 export const NOTIFICATIONS_READ_EVENT = 'mihrab:notifications-read'
+/** Dispatched on window with `detail: NotificationRow` for each realtime INSERT (the Activity list listens). */
+export const NOTIFICATION_RECEIVED_EVENT = 'mihrab:notification-received'
 
 interface NotificationBellProps {
   userId: string | null
@@ -66,6 +68,7 @@ export function useUnreadNotifications(userId: string | null, initialUnreadCount
         (payload) => {
           const row = payload.new as NotificationRow
           setUnread((prev) => prev + 1)
+          window.dispatchEvent(new CustomEvent(NOTIFICATION_RECEIVED_EVENT, { detail: row }))
 
           const title = formatNotificationTitle(row, (key, values) =>
             tNotif(key as Parameters<typeof tNotif>[0], values),
