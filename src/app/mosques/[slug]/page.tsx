@@ -4,40 +4,47 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import {
-  BadgeCheck,
-  BookOpen,
-  Calendar,
-  ChevronRight,
-  Clock,
-  Globe,
-  MapPin,
-  Megaphone,
-  MessageCircle,
-  Phone,
-  ShieldCheck,
-  Users,
-} from 'lucide-react'
+  BookOpenIcon,
+  MegaphoneIcon,
+  PlayIcon,
+  PlugsIcon,
+  UsersThreeIcon,
+} from '@phosphor-icons/react/dist/ssr'
 import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { absoluteUrl } from '@/lib/site-url'
-import {
-  getMosqueBySlug,
-  getMosqueWeek,
-  isFollowingMosque,
-  type MosqueRow,
-} from '@/core/mosques'
+import { getMosqueBySlug, getMosqueWeek, isFollowingMosque } from '@/core/mosques'
+import { searchLibrary } from '@/core/library'
+import { buildEventIcs } from '@/core/ics'
 import { nextOccurrences, safeTimeZone } from '@/core/schedule'
-import { FollowMosqueButton } from '@/features/mosques/components/follow-mosque-button'
-import { OccurrenceTime } from '@/features/lessons/components/occurrence-display'
-import { WhatsAppShareButton } from '@/features/share/whatsapp-button'
-import { Badge } from '@/components/ui/badge'
+import { PageHeader } from '@/components/shell/page-header'
+import { EmptyState } from '@/components/social/empty-state'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ShareButton } from '@/features/share/share-button'
+import { ProfileHero } from '@/features/mosques/components/profile-hero'
+import { ProfileTabLink, ProfileTabs } from '@/features/mosques/components/profile-tabs'
+import {
+  CircleList,
+  ProfilePost,
+  RecordingGrid,
+  SectionHeader,
+  SeriesList,
+  Timetable,
+  type ProfilePostItem,
+} from '@/features/mosques/components/profile-sections'
+import { isProfileTab, slotLabels, timeAgo, weekTimetable } from '@/features/mosques/profile'
 
 // One mosque lookup per request, shared by generateMetadata and the page.
 const loadMosque = cache(async (slug: string) => getMosqueBySlug(await createClient(), slug))
 
+/** Enough for any real mosque's archive; the count shown is what this returns. */
+const RECORDINGS_LIMIT = 500
+
+/** Lists read best at the feed's width; the recordings grid uses the full 935px. */
+const listColumn = 'mx-auto w-full max-w-[630px]'
+
 interface MosquePageProps {
   params: Promise<{ slug: string }>
+  searchParams: Promise<{ tab?: string }>
 }
 
 export async function generateMetadata({ params }: MosquePageProps): Promise<Metadata> {
@@ -83,48 +90,25 @@ export async function generateMetadata({ params }: MosquePageProps): Promise<Met
   }
 }
 
-function StatusBadge({
-  status,
-  label,
-}: {
-  status: MosqueRow['status']
-  label: string
-}) {
-  if (status === 'verified') {
-    return (
-      <Badge variant="solid" className="gap-1">
-        <BadgeCheck className="size-3.5" />
-        <span>{label}</span>
-      </Badge>
-    )
-  }
-  if (status === 'claimed') {
-    return (
-      <Badge variant="secondary" className="gap-1 text-primary">
-        <ShieldCheck className="size-3.5" />
-        <span>{label}</span>
-      </Badge>
-    )
-  }
-  return <Badge variant="outline">{label}</Badge>
-}
-
-export default async function MosquePage({ params }: MosquePageProps) {
-  const { slug } = await params
-  const locale = await getLocale()
-  const t = await getTranslations('mosques')
-  const tLessons = await getTranslations('lessons')
+export default async function MosquePage({ params, searchParams }: MosquePageProps) {
+  const [{ slug }, { tab }, locale, t, tLessons] = await Promise.all([
+    params,
+    searchParams,
+    getLocale(),
+    getTranslations('mosques'),
+    getTranslations('lessons'),
+  ])
 
   if (!isSupabaseConfigured()) {
     return (
-      <section className="mx-auto flex w-full max-w-3xl flex-col gap-4 py-8">
-        <Card>
-          <CardHeader className="text-start">
-            <CardTitle>{t('notConfigured.title')}</CardTitle>
-            <CardDescription>{t('notConfigured.description')}</CardDescription>
-          </CardHeader>
-        </Card>
-      </section>
+      <>
+        <PageHeader back title={slug} />
+        <EmptyState
+          icon={PlugsIcon}
+          title={t('notConfigured.title')}
+          body={t('notConfigured.description')}
+        />
+      </>
     )
   }
 
@@ -135,333 +119,244 @@ export default async function MosquePage({ params }: MosquePageProps) {
     notFound()
   }
 
-  // Schedule/posts and the follow state don't depend on each other: fetch together.
-  const [weekData, following] = await Promise.all([
+  // Schedule/posts/circles, recordings and the follow state are independent: fetch together.
+  const [weekData, library, following] = await Promise.all([
     getMosqueWeek(supabase, mosque.id),
+    searchLibrary(supabase, { mosqueId: mosque.id, limit: RECORDINGS_LIMIT }),
     currentUser ? isFollowingMosque(supabase, mosque.id, currentUser.id) : Promise.resolve(false),
   ])
   const { series, posts, circles } = weekData
+  const recordings = library.filter((r) => r.kind === 'recording')
 
-  const mosqueTz = safeTimeZone(mosque.timezone)
+  const tz = safeTimeZone(mosque.timezone)
   const now = new Date()
-  const weekEndMs = now.getTime() + 7 * 24 * 60 * 60 * 1000
-
-  const thisWeek = series
-    .flatMap((s) => {
-      const occs = nextOccurrences(
-        {
-          recurrence: s.recurrence,
-          days_of_week: s.days_of_week,
-          start_time: s.start_time,
-          starts_on: s.starts_on,
-          ends_on: s.ends_on,
-        },
-        mosqueTz,
-        { from: now, count: 7 },
-      )
-      return occs
-        .filter((d) => d.getTime() <= weekEndMs)
-        .map((date) => ({ series: s, date }))
-    })
-    .sort((a, b) => a.date.getTime() - b.date.getTime())
-
   const shareUrl = absoluteUrl(`/mosques/${mosque.slug}`)
-  const shareText = t('share.mosqueMessage', { name: mosque.name })
+  const verified = mosque.status === 'verified'
+  const postMosque = { name: mosque.name, city: mosque.city, verified }
+
+  const week = weekTimetable(series, tz, locale, now)
+
+  // ---- Posts: recordings, events and announcements, newest first.
+  const dateParts = (iso: string) => {
+    const d = new Date(iso)
+    const f = (o: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat(locale, { ...o, timeZone: tz }).format(d)
+    return { month: f({ month: 'short' }), day: f({ day: 'numeric' }), weekday: f({ weekday: 'long' }) }
+  }
+
+  const postItems: ProfilePostItem[] = [
+    ...recordings.slice(0, 30).map(
+      (r): ProfilePostItem => ({
+        kind: 'recording',
+        id: r.id,
+        createdAt: r.created_at,
+        title: r.title,
+        body: r.series_title,
+        href: `/lessons/${r.series_id}?r=${r.id}`,
+        topicLabel: tLessons(`topics.${r.topic}`),
+        teacher: r.teacher_name,
+        mediaUrl: r.public_url,
+      }),
+    ),
+    ...posts.map((p): ProfilePostItem => {
+      const base = {
+        id: p.id,
+        createdAt: p.created_at,
+        title: p.title,
+        body: p.body,
+        href: `/mosques/${mosque.slug}#post-${p.id}`,
+      }
+      if (p.kind === 'event' && p.starts_at) {
+        const start = slotLabels(new Date(p.starts_at), tz, locale)
+        const end = p.ends_at ? slotLabels(new Date(p.ends_at), tz, locale) : null
+        return {
+          ...base,
+          kind: 'event',
+          event: {
+            ...dateParts(p.starts_at),
+            when: [end ? `${start.time}–${end.time}` : start.time, mosque.city]
+              .filter(Boolean)
+              .join(' · '),
+            ics: buildEventIcs({
+              uid: `post-${p.id}@mihrab`,
+              title: p.title,
+              description: p.body ?? undefined,
+              location: [mosque.name, mosque.address, mosque.city].filter(Boolean).join(', '),
+              startsAt: p.starts_at,
+              endsAt: p.ends_at,
+              now,
+            }),
+          },
+        }
+      }
+      return { ...base, kind: p.kind === 'event' ? 'event' : 'announcement' }
+    }),
+  ].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+
+  // ---- Lessons: every active series with its weekly slot.
+  const seriesItems = series.map((s) => {
+    const [next] = nextOccurrences(s, tz, { from: now, count: 1 })
+    const time = next ? slotLabels(next, tz, locale).time : s.start_time.slice(0, 5)
+    const when =
+      s.recurrence === 'weekly'
+        ? s.days_of_week.map((d) => tLessons(`days.${d}`)).join(locale.startsWith('ar') ? '، ' : ', ')
+        : next
+          ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: tz }).format(next)
+          : (s.starts_on ?? '')
+    return {
+      id: s.id,
+      title: s.title,
+      teacher: s.teacher_name,
+      topicLabel: tLessons(`topics.${s.topic}`),
+      schedule: [when, time, tLessons('duration', { minutes: s.duration_minutes })]
+        .filter(Boolean)
+        .join(' · '),
+    }
+  })
+
+  const exploreAction = (
+    <Button asChild variant="secondary">
+      <Link href="/explore">{t('profile.explore')}</Link>
+    </Button>
+  )
+
+  const postsPanel =
+    week.length === 0 && postItems.length === 0 ? (
+      <EmptyState
+        icon={MegaphoneIcon}
+        title={t('profile.empty.posts.title')}
+        body={t('profile.empty.posts.body')}
+        action={exploreAction}
+      />
+    ) : (
+      <>
+        {week.length > 0 && (
+          <>
+            <SectionHeader
+              title={t('profile.thisWeek')}
+              aside={<ProfileTabLink tab="lessons">{t('profile.seeAll')}</ProfileTabLink>}
+            />
+            <Timetable rows={week.slice(0, 3)} />
+          </>
+        )}
+        {postItems.length > 0 && (
+          <div className="border-t border-line">
+            {postItems.map((item) => (
+              <ProfilePost
+                key={`${item.kind}:${item.id}`}
+                item={item}
+                mosque={postMosque}
+                ago={timeAgo(item.createdAt, now, locale)}
+              />
+            ))}
+          </div>
+        )}
+      </>
+    )
+
+  const lessonsPanel =
+    series.length === 0 ? (
+      <EmptyState
+        icon={BookOpenIcon}
+        title={t('profile.empty.lessons.title')}
+        body={t('profile.empty.lessons.body')}
+        action={exploreAction}
+      />
+    ) : (
+      <>
+        <SectionHeader
+          title={t('profile.thisWeek')}
+          aside={
+            <span className="text-small text-ink-2">
+              {t('profile.lessonCount', { count: series.length })}
+            </span>
+          }
+        />
+        {week.length > 0 ? (
+          <Timetable rows={week} />
+        ) : (
+          <p className="px-4 pb-2 text-small text-ink-2">{t('profile.noLessonsThisWeek')}</p>
+        )}
+        <SectionHeader title={t('profile.allLessons')} />
+        <SeriesList items={seriesItems} />
+      </>
+    )
+
+  const recordingsPanel =
+    recordings.length === 0 ? (
+      <EmptyState
+        icon={PlayIcon}
+        title={t('profile.empty.recordings.title')}
+        body={t('profile.empty.recordings.body')}
+        action={exploreAction}
+      />
+    ) : (
+      <RecordingGrid
+        items={recordings.map((r) => ({
+          id: r.id,
+          title: r.title,
+          url: r.public_url,
+          href: `/lessons/${r.series_id}?r=${r.id}`,
+        }))}
+      />
+    )
+
+  const circlesPanel =
+    circles.length === 0 ? (
+      <EmptyState
+        icon={UsersThreeIcon}
+        title={t('profile.empty.circles.title')}
+        body={t('profile.empty.circles.body')}
+      />
+    ) : (
+      <CircleList circles={circles} typeLabel={(type) => t(`circleType.${type}`)} />
+    )
 
   return (
-    <article className="mx-auto flex w-full max-w-4xl flex-col gap-6 py-4">
-      {/* Header */}
-      <Card>
-        <CardHeader className="gap-4 text-start">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusBadge status={mosque.status} label={t(`status.${mosque.status}`)} />
-                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                  <Users className="size-3.5" />
-                  <span>{t('followers', { count: mosque.follower_count })}</span>
-                </span>
-              </div>
-
-              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                {mosque.name}
-              </h1>
-
-              {(mosque.city || mosque.address) && (
-                <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
-                  <span>{[mosque.address, mosque.city].filter(Boolean).join(' · ')}</span>
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <FollowMosqueButton
-                mosqueId={mosque.id}
-                mosqueSlug={mosque.slug}
-                initialFollowing={following}
-                isAuthenticated={Boolean(currentUser)}
-                size="sm"
-              />
-              <WhatsAppShareButton
-                text={shareText}
-                url={shareUrl}
-                label={t('share.button')}
-                size="sm"
-              />
-            </div>
-          </div>
-
-          {mosque.description && (
-            <p className="text-sm leading-relaxed text-foreground/90">{mosque.description}</p>
-          )}
-
-          {(mosque.website || mosque.whatsapp_url || mosque.phone) && (
-            <div className="flex flex-wrap items-center gap-3 pt-1 text-sm">
-              {mosque.website && (
-                <a
-                  href={mosque.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
-                >
-                  <Globe className="size-4" />
-                  <span>{t('contact.website')}</span>
-                </a>
-              )}
-              {mosque.whatsapp_url && (
-                <a
-                  href={mosque.whatsapp_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
-                >
-                  <MessageCircle className="size-4" />
-                  <span>{t('contact.whatsapp')}</span>
-                </a>
-              )}
-              {mosque.phone && (
-                <a
-                  href={`tel:${mosque.phone}`}
-                  className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
-                >
-                  <Phone className="size-4" />
-                  <span>{t('contact.phone')}</span>
-                </a>
-              )}
-            </div>
-          )}
-        </CardHeader>
-      </Card>
-
-      {/* Claim banner when unclaimed */}
-      {mosque.status === 'unclaimed' && (
-        <Card className="border-amber-300/70 bg-accent/40">
-          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col gap-1 text-start">
-              <CardTitle className="text-base text-accent-foreground">
-                {t('claimCard.title')}
-              </CardTitle>
-              <CardDescription className="text-accent-foreground/80">
-                {t('claimCard.description')}
-              </CardDescription>
-            </div>
-            <Button asChild size="sm" className="shrink-0">
-              <Link href={`/mosques/${mosque.slug}/claim`}>{t('claimCard.cta')}</Link>
-            </Button>
-          </CardHeader>
-        </Card>
-      )}
-
-      {/* This week schedule */}
-      <section className="flex flex-col gap-3">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-          <Calendar className="size-5 text-primary" />
-          <span>{t('sections.thisWeek')}</span>
-        </h2>
-
-        {thisWeek.length === 0 ? (
-          <Card>
-            <CardContent className="py-6 text-sm text-muted-foreground">
-              {t('sections.thisWeekEmpty')}
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {thisWeek.map(({ series: s, date }) => (
-              <Link
-                key={`${s.id}-${date.toISOString()}`}
-                href={`/lessons/${s.id}`}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40"
-              >
-                <div className="flex min-w-0 flex-col gap-1 text-start">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium text-foreground">{s.title}</span>
-                    <Badge variant="secondary">{tLessons(`topics.${s.topic}`)}</Badge>
-                  </div>
-                  {s.teacher_name && (
-                    <span className="text-xs text-muted-foreground">{s.teacher_name}</span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2 text-xs font-medium text-primary">
-                  <Clock className="size-3.5 shrink-0" />
-                  <OccurrenceTime
-                    isoDate={date.toISOString()}
-                    mosqueTimezone={mosqueTz}
-                  />
-                  <ChevronRight className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Lesson series */}
-      <section className="flex flex-col gap-3">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-          <BookOpen className="size-5 text-primary" />
-          <span>{t('sections.series')}</span>
-        </h2>
-
-        {series.length === 0 ? (
-          <Card>
-            <CardContent className="py-6 text-sm text-muted-foreground">
-              {t('sections.seriesEmpty')}
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {series.map((s) => {
-              const [nextDate] = nextOccurrences(
-                {
-                  recurrence: s.recurrence,
-                  days_of_week: s.days_of_week,
-                  start_time: s.start_time,
-                  starts_on: s.starts_on,
-                  ends_on: s.ends_on,
-                },
-                mosqueTz,
-                { from: now, count: 1 },
-              )
-
-              return (
-                <Link key={s.id} href={`/lessons/${s.id}`} className="group block">
-                  <Card className="h-full transition-colors group-hover:border-primary/40">
-                    <CardHeader className="pb-2 text-start">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant="default">{tLessons(`topics.${s.topic}`)}</Badge>
-                        {s.audience !== 'everyone' && (
-                          <Badge variant="secondary">
-                            {tLessons(`audiences.${s.audience}`)}
-                          </Badge>
-                        )}
-                        {s.level !== 'all' && (
-                          <Badge variant="outline">{tLessons(`levels.${s.level}`)}</Badge>
-                        )}
-                      </div>
-                      <CardTitle className="mt-1.5 text-base group-hover:text-primary">
-                        {s.title}
-                      </CardTitle>
-                      {s.teacher_name && (
-                        <CardDescription>{s.teacher_name}</CardDescription>
-                      )}
-                    </CardHeader>
-                    {nextDate && (
-                      <CardContent className="pt-0 text-xs text-muted-foreground">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Clock className="size-3.5 text-primary" />
-                          <OccurrenceTime
-                            isoDate={nextDate.toISOString()}
-                            mosqueTimezone={mosqueTz}
-                          />
-                        </span>
-                      </CardContent>
-                    )}
-                  </Card>
-                </Link>
-              )
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* Announcements & events */}
-      <section className="flex flex-col gap-3">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-          <Megaphone className="size-5 text-primary" />
-          <span>{t('sections.announcements')}</span>
-        </h2>
-
-        {posts.length === 0 ? (
-          <Card>
-            <CardContent className="py-6 text-sm text-muted-foreground">
-              {t('sections.announcementsEmpty')}
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {posts.map((post) => {
-              const dateText = new Intl.DateTimeFormat(locale, {
-                dateStyle: 'medium',
-                timeStyle: post.kind === 'event' && post.starts_at ? 'short' : undefined,
-                timeZone: mosqueTz,
-              }).format(new Date(post.starts_at ?? post.created_at))
-
-              return (
-                <Card key={post.id} id={`post-${post.id}`} className="scroll-mt-20">
-                  <CardHeader className="pb-2 text-start">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Badge variant={post.kind === 'event' ? 'accent' : 'secondary'}>
-                        {t(`postKind.${post.kind}`)}
-                      </Badge>
-                      <span className="text-xs text-muted-foreground">{dateText}</span>
-                    </div>
-                    <CardTitle className="text-base">{post.title}</CardTitle>
-                  </CardHeader>
-                  {post.body && (
-                    <CardContent className="whitespace-pre-line text-sm text-muted-foreground">
-                      {post.body}
-                    </CardContent>
-                  )}
-                </Card>
-              )
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* Listed circles */}
-      <section className="flex flex-col gap-3">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-          <Users className="size-5 text-primary" />
-          <span>{t('sections.circles')}</span>
-        </h2>
-
-        {circles.length === 0 ? (
-          <Card>
-            <CardContent className="py-6 text-sm text-muted-foreground">
-              {t('sections.circlesEmpty')}
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {circles.map((circle) => (
-              <Card key={circle.id}>
-                <CardHeader className="text-start">
-                  <Badge variant="outline" className="mb-1">
-                    {t(`circleType.${circle.type}`)}
-                  </Badge>
-                  <CardTitle className="text-base">{circle.name}</CardTitle>
-                  {circle.description && (
-                    <CardDescription>{circle.description}</CardDescription>
-                  )}
-                </CardHeader>
-              </Card>
-            ))}
-          </div>
-        )}
-      </section>
-    </article>
+    <>
+      <PageHeader
+        variant="dark"
+        back
+        title={mosque.name}
+        end={
+          <ShareButton
+            title={mosque.name}
+            url={shareUrl}
+            text={t('share.mosqueMessage', { name: mosque.name })}
+            className="text-ivory hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold"
+          />
+        }
+      />
+      <article>
+        <ProfileHero
+          mosque={mosque}
+          locale={locale}
+          stats={{
+            followers: mosque.follower_count,
+            lessons: series.length,
+            recordings: recordings.length,
+          }}
+          following={following}
+          isAuthenticated={Boolean(currentUser)}
+          shareUrl={shareUrl}
+        />
+        <ProfileTabs
+          initialTab={isProfileTab(tab) ? tab : 'posts'}
+          ariaLabel={t('profile.tabsLabel')}
+          labels={{
+            posts: t('profile.tabs.posts'),
+            lessons: t('profile.tabs.lessons'),
+            recordings: t('profile.tabs.recordings'),
+            circles: t('profile.tabs.circles'),
+          }}
+          panels={{
+            posts: <div className={listColumn}>{postsPanel}</div>,
+            lessons: <div className={listColumn}>{lessonsPanel}</div>,
+            recordings: recordingsPanel,
+            circles: <div className={listColumn}>{circlesPanel}</div>,
+          }}
+        />
+      </article>
+    </>
   )
 }

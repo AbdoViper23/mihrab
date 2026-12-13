@@ -3,16 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import {
-  ExternalLink,
-  FileText,
-  Link2,
-  Pencil,
-  PlayCircle,
-  Plus,
-  Trash2,
-  Upload,
-} from 'lucide-react'
+import { ArrowSquareOutIcon, FileTextIcon, LinkSimpleIcon, PencilSimpleIcon, PlayCircleIcon, PlusIcon, TrashIcon, UploadSimpleIcon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import type { LessonSessionWithResources, ResourceRow } from '@/core/lessons'
 import { detectResourceProvider } from '@/core/library'
@@ -27,7 +18,6 @@ import {
 } from '@/features/lessons/actions'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -234,21 +224,21 @@ export function LessonSessionsManager({
         </div>
 
         <Button type="button" size="sm" onClick={openNewSession}>
-          <Plus className="size-4" />
+          <PlusIcon className="size-4" />
           <span>{t('manage.sessionsManager.addSession')}</span>
         </Button>
       </div>
 
       {sessions.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-start gap-3 py-8 text-start">
+        <section className="border-b border-line last:border-b-0">
+          <div className="flex flex-col items-start gap-3 py-8 text-start">
             <p className="text-sm text-muted-foreground">{t('manage.sessionsManager.empty')}</p>
             <Button type="button" size="sm" onClick={openNewSession}>
-              <Plus className="size-4" />
+              <PlusIcon className="size-4" />
               <span>{t('manage.sessionsManager.addSession')}</span>
             </Button>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       ) : (
         <div className="flex flex-col gap-4">
           {sessions.map((session) => {
@@ -258,47 +248,49 @@ export function LessonSessionsManager({
             }).format(new Date(`${session.session_date}T00:00:00Z`))
 
             return (
-              <Card key={session.id}>
-                <CardHeader className="gap-2 pb-3 text-start">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
+              <section key={session.id} className="border-b border-line last:border-b-0">
+                <div className="flex flex-col py-4 text-start gap-2">
+                  <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="text-xs font-medium text-primary">{formattedDate}</span>
-                      <CardTitle className="text-base">
+                      <h3 className="text-heading font-semibold leading-snug text-ink">
                         {session.title || formattedDate}
-                      </CardTitle>
+                      </h3>
                       {session.summary && (
-                        <CardDescription className="whitespace-pre-line">
+                        <p className="text-small text-ink-2 whitespace-pre-line">
                           {session.summary}
-                        </CardDescription>
+                        </p>
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="-me-2 flex shrink-0 items-center">
                       <Button
                         type="button"
-                        variant="outline"
-                        size="sm"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={t('manage.sessionsManager.editSession')}
+                        title={t('manage.sessionsManager.editSession')}
                         onClick={() => openEditSession(session)}
                       >
-                        <Pencil className="size-3.5" />
-                        <span>{t('manage.edit')}</span>
+                        <PencilSimpleIcon />
                       </Button>
                       <Button
                         type="button"
                         variant="ghost"
-                        size="sm"
+                        size="icon-sm"
                         disabled={isPending}
+                        aria-label={t('manage.sessionsManager.deleteSession')}
+                        title={t('manage.sessionsManager.deleteSession')}
                         onClick={() => handleDeleteSession(session.id)}
                         className="text-destructive hover:text-destructive"
                       >
-                        <Trash2 className="size-3.5" />
-                        <span>{t('manage.sessionsManager.deleteResource')}</span>
+                        <TrashIcon />
                       </Button>
                     </div>
                   </div>
-                </CardHeader>
+                </div>
 
-                <CardContent className="flex flex-col gap-3">
+                <div className="pb-5 flex flex-col gap-3">
                   {session.resources.length === 0 ? (
                     <p className="text-xs text-muted-foreground">
                       {t('manage.sessionsManager.noResources')}
@@ -308,10 +300,10 @@ export function LessonSessionsManager({
                       {session.resources.map((resource) => {
                         const Icon =
                           resource.kind === 'recording'
-                            ? PlayCircle
+                            ? PlayCircleIcon
                             : resource.kind === 'file'
-                              ? FileText
-                              : Link2
+                              ? FileTextIcon
+                              : LinkSimpleIcon
 
                         return (
                           <div
@@ -345,7 +337,7 @@ export function LessonSessionsManager({
                                     target="_blank"
                                     rel="noopener noreferrer"
                                   >
-                                    <ExternalLink className="size-3.5" />
+                                    <ArrowSquareOutIcon className="size-3.5" />
                                     <span>{t('resources.openLink')}</span>
                                   </a>
                                 </Button>
@@ -358,7 +350,7 @@ export function LessonSessionsManager({
                                 onClick={() => handleDeleteResource(resource.id)}
                                 className="text-destructive hover:text-destructive"
                               >
-                                <Trash2 className="size-3.5" />
+                                <TrashIcon className="size-3.5" />
                               </Button>
                             </div>
                           </div>
@@ -374,7 +366,7 @@ export function LessonSessionsManager({
                       size="sm"
                       onClick={() => openLinkDialog(session.id)}
                     >
-                      <PlayCircle className="size-4" />
+                      <PlayCircleIcon className="size-4" />
                       <span>{t('manage.sessionsManager.attachRecording')}</span>
                     </Button>
                     <Button
@@ -383,12 +375,12 @@ export function LessonSessionsManager({
                       size="sm"
                       onClick={() => openUploadDialog(session.id)}
                     >
-                      <Upload className="size-4" />
+                      <UploadSimpleIcon className="size-4" />
                       <span>{t('manage.sessionsManager.uploadFile')}</span>
                     </Button>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </section>
             )
           })}
         </div>

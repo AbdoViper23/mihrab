@@ -4,14 +4,12 @@ import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Clock, ExternalLink, FolderOpen, Pencil, Plus, Power, PowerOff } from 'lucide-react'
+import { ArrowSquareOutIcon, ClockIcon, FolderOpenIcon, PauseCircleIcon, PencilSimpleIcon, PlayCircleIcon, PlusIcon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import type { LessonSeriesRow } from '@/core/mosques'
 import { toggleLessonSeriesActiveAction } from '@/features/lessons/actions'
 import { LessonSeriesForm } from '@/features/lessons/components/lesson-series-form'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -55,31 +53,29 @@ export function LessonSeriesManager({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="text-start">
-          <h2 className="text-lg font-semibold text-foreground">{t('manage.title')}</h2>
-          <p className="text-sm text-muted-foreground">{t('manage.subtitle')}</p>
+    <div className="flex flex-col">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-2 pt-3">
+        <div className="min-w-0 text-start">
+          <h2 className="text-heading font-semibold text-ink">{t('manage.title')}</h2>
+          <p className="text-small text-ink-2">{t('manage.subtitle')}</p>
         </div>
 
         <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
-          <Plus className="size-4" />
+          <PlusIcon className="size-4" />
           <span>{t('manage.addSeries')}</span>
         </Button>
       </div>
 
       {seriesList.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-start gap-3 py-8 text-start">
-            <p className="text-sm text-muted-foreground">{t('manage.empty')}</p>
-            <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
-              <Plus className="size-4" />
-              <span>{t('manage.addSeries')}</span>
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col items-start gap-3 py-8 text-start">
+          <p className="text-small text-ink-2">{t('manage.empty')}</p>
+          <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
+            <PlusIcon className="size-4" />
+            <span>{t('manage.addSeries')}</span>
+          </Button>
+        </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <ul>
           {seriesList.map((series) => {
             const scheduleSummary =
               series.recurrence === 'weekly'
@@ -87,85 +83,83 @@ export function LessonSeriesManager({
                 : `${series.starts_on ?? ''} · ${series.start_time.slice(0, 5)}`
 
             return (
-              <Card key={series.id} className={series.is_active ? '' : 'opacity-70'}>
-                <CardHeader className="gap-3 pb-3 text-start">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant={series.is_active ? 'default' : 'outline'}>
-                          {series.is_active ? t('manage.active') : t('manage.inactive')}
-                        </Badge>
-                        <Badge variant="secondary">{t(`topics.${series.topic}`)}</Badge>
-                        {series.audience !== 'everyone' && (
-                          <Badge variant="outline">{t(`audiences.${series.audience}`)}</Badge>
-                        )}
-                        {series.level !== 'all' && (
-                          <Badge variant="outline">{t(`levels.${series.level}`)}</Badge>
-                        )}
-                      </div>
-                      <CardTitle className="text-base">{series.title}</CardTitle>
-                      {series.teacher_name && (
-                        <CardDescription>{series.teacher_name}</CardDescription>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Button asChild variant="secondary" size="sm">
-                        <Link href={`/manage/lessons/${series.id}`}>
-                          <FolderOpen className="size-4" />
-                          <span>{t('manage.manageSessions')}</span>
-                        </Link>
-                      </Button>
-                      <Button asChild variant="ghost" size="sm">
-                        <Link href={`/lessons/${series.id}`}>
-                          <ExternalLink className="size-4" />
-                          <span>{t('manage.viewPublic')}</span>
-                        </Link>
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setEditing(series)}
-                      >
-                        <Pencil className="size-4" />
-                        <span>{t('manage.edit')}</span>
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        disabled={isPending}
-                        onClick={() => handleToggleActive(series)}
-                      >
-                        {series.is_active ? (
-                          <>
-                            <PowerOff className="size-4" />
-                            <span>{t('manage.deactivate')}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Power className="size-4" />
-                            <span>{t('manage.reactivate')}</span>
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="size-3.5 text-primary" />
-                      <span>{scheduleSummary}</span>
-                    </span>
-                    <span>{t('duration', { minutes: series.duration_minutes })}</span>
-                    {series.location_note && <span>{series.location_note}</span>}
-                  </div>
-                </CardHeader>
-              </Card>
+              <li
+                key={series.id}
+                className={`flex flex-col gap-2 border-b border-line py-4 text-start last:border-b-0 ${series.is_active ? '' : 'opacity-70'}`}
+              >
+                <p className="text-meta text-ink-2">
+                  <span className={series.is_active ? 'font-semibold text-ink' : ''}>
+                    {series.is_active ? t('manage.active') : t('manage.inactive')}
+                  </span>
+                  {[
+                    t(`topics.${series.topic}`),
+                    series.audience !== 'everyone' ? t(`audiences.${series.audience}`) : null,
+                    series.level !== 'all' ? t(`levels.${series.level}`) : null,
+                  ]
+                    .filter(Boolean)
+                    .map((label) => ` · ${label}`)
+                    .join('')}
+                </p>
+                <div>
+                  <h3 className="text-name font-semibold leading-snug text-ink [overflow-wrap:anywhere]">
+                    <bdi>{series.title}</bdi>
+                  </h3>
+                  {series.teacher_name && (
+                    <p className="text-small text-ink-2">
+                      <bdi>{series.teacher_name}</bdi>
+                    </p>
+                  )}
+                </div>
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-meta text-ink-2">
+                  <span className="inline-flex items-center gap-1">
+                    <ClockIcon aria-hidden="true" className="size-3.5" />
+                    <span>{scheduleSummary}</span>
+                  </span>
+                  <span>{t('duration', { minutes: series.duration_minutes })}</span>
+                  {series.location_note && <bdi>{series.location_note}</bdi>}
+                </p>
+                <div className="flex items-center gap-1">
+                  <Button asChild variant="secondary" size="sm">
+                    <Link href={`/manage/lessons/${series.id}`}>
+                      <FolderOpenIcon className="size-4" />
+                      <span>{t('manage.manageSessions')}</span>
+                    </Link>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t('manage.edit')}
+                    title={t('manage.edit')}
+                    onClick={() => setEditing(series)}
+                  >
+                    <PencilSimpleIcon />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={isPending}
+                    aria-label={series.is_active ? t('manage.deactivate') : t('manage.reactivate')}
+                    title={series.is_active ? t('manage.deactivate') : t('manage.reactivate')}
+                    onClick={() => handleToggleActive(series)}
+                  >
+                    {series.is_active ? <PauseCircleIcon /> : <PlayCircleIcon />}
+                  </Button>
+                  <Button asChild variant="ghost" size="icon-sm">
+                    <Link
+                      href={`/lessons/${series.id}`}
+                      aria-label={t('manage.viewPublic')}
+                      title={t('manage.viewPublic')}
+                    >
+                      <ArrowSquareOutIcon />
+                    </Link>
+                  </Button>
+                </div>
+              </li>
             )
           })}
-        </div>
+        </ul>
       )}
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>

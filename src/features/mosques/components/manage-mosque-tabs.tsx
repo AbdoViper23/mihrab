@@ -26,19 +26,19 @@ export function ManageMosqueTabs({
   const t = useTranslations('mosques')
 
   return (
-    <Tabs defaultValue="lessons" className="w-full">
-      <TabsList className="w-full justify-start overflow-x-auto">
+    <Tabs defaultValue="lessons" className="w-full gap-0">
+      <TabsList className="no-scrollbar sticky top-14 z-20 w-full justify-start overflow-x-auto bg-background">
         <TabsTrigger value="info">{t('manage.tabs.info')}</TabsTrigger>
         <TabsTrigger value="lessons">{t('manage.tabs.lessons')}</TabsTrigger>
         <TabsTrigger value="posts">{t('manage.tabs.posts')}</TabsTrigger>
         {isOwner && <TabsTrigger value="admins">{t('manage.tabs.admins')}</TabsTrigger>}
       </TabsList>
 
-      <TabsContent value="info" className="mt-4">
+      <TabsContent value="info" className="px-4 pt-2">
         <MosqueInfoForm mosque={mosque} />
       </TabsContent>
 
-      <TabsContent value="lessons" className="mt-4">
+      <TabsContent value="lessons" className="px-4 pt-2">
         <LessonSeriesManager
           mosqueId={mosque.id}
           mosqueSlug={mosque.slug}
@@ -46,7 +46,7 @@ export function ManageMosqueTabs({
         />
       </TabsContent>
 
-      <TabsContent value="posts" className="mt-4">
+      <TabsContent value="posts" className="px-4 pt-2">
         <MosquePostsPanel
           mosqueId={mosque.id}
           mosqueSlug={mosque.slug}
@@ -56,7 +56,7 @@ export function ManageMosqueTabs({
       </TabsContent>
 
       {isOwner && (
-        <TabsContent value="admins" className="mt-4">
+        <TabsContent value="admins" className="px-4 pt-2">
           <MosqueAdminsPanel mosqueId={mosque.id} admins={admins} isOwner={isOwner} />
         </TabsContent>
       )}

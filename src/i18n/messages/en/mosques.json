@@ -161,5 +161,61 @@
       "userNotFound": "No Mihrab account found with that email address.",
       "ownerOnly": "Only the mosque owner can add or remove administrators."
     }
+  },
+  "profile": {
+    "statFollowers": "{count, plural, =1 {follower} other {followers}}",
+    "statLessons": "{count, plural, =1 {lesson} other {lessons}}",
+    "statRecordings": "{count, plural, =1 {recording} other {recordings}}",
+    "follow": "Follow",
+    "following": "Following",
+    "whatsapp": "Message on WhatsApp",
+    "shareWhatsapp": "Share on WhatsApp",
+    "directions": "Directions",
+    "website": "Website",
+    "call": "Call",
+    "tabsLabel": "Mosque content",
+    "tabs": {
+      "posts": "Posts",
+      "lessons": "Lessons",
+      "recordings": "Recordings",
+      "circles": "Circles"
+    },
+    "thisWeek": "This week",
+    "seeAll": "See all",
+    "allLessons": "All lessons",
+    "lessonCount": "{count, plural, =1 {1 lesson} other {# lessons}}",
+    "noLessonsThisWeek": "No lessons in the next 7 days.",
+    "kinds": {
+      "recording": "New recording",
+      "event": "Event",
+      "announcement": "Announcement"
+    },
+    "withTeacher": "with {teacher}",
+    "watch": "Watch",
+    "next": "Next: {when}",
+    "empty": {
+      "posts": {
+        "title": "No posts yet",
+        "body": "Announcements, events and new recordings from this mosque will appear here."
+      },
+      "lessons": {
+        "title": "No lessons yet",
+        "body": "When the mosque publishes its lesson schedule, it will appear here."
+      },
+      "recordings": {
+        "title": "No recordings yet",
+        "body": "Recorded lessons from this mosque will be collected here."
+      },
+      "circles": {
+        "title": "No public circles",
+        "body": "Quran circles are shared privately with parents and teachers."
+      }
+    },
+    "explore": "Explore mosques",
+    "claim": {
+      "title": "Is this your mosque?",
+      "body": "Claim this page to publish lessons, recordings and announcements for your community.",
+      "cta": "Claim this mosque"
+    }
   }
 }

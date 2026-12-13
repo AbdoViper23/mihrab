@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { Calendar, Clock } from 'lucide-react'
 import { formatOccurrence, nextOccurrences, safeTimeZone, type ScheduleSeries } from '@/core/schedule'
 
 interface OccurrenceTimeProps {
@@ -68,16 +67,16 @@ export function NextOccurrencesList({
   }, [series, mosqueTimezone, count])
 
   if (dates.length === 0) {
-    return <p className="text-sm text-muted-foreground">{t('empty')}</p>
+    return <p className="text-small text-ink-2">{t('empty')}</p>
   }
 
   return (
-    <div className="flex flex-col gap-2.5">
-      <ul className="flex flex-col gap-2">
+    <div className="flex flex-col">
+      <ul>
         {dates.map((iso) => {
           const date = new Date(iso)
           const dateLabel = new Intl.DateTimeFormat(locale, {
-            weekday: 'short',
+            weekday: 'long',
             month: 'short',
             day: 'numeric',
             timeZone: viewerTz,
@@ -86,24 +85,19 @@ export function NextOccurrencesList({
           return (
             <li
               key={iso}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-secondary/40 px-3.5 py-2.5 text-sm"
+              className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-line py-2.5 last:border-b-0"
             >
-              <span className="inline-flex items-center gap-2 font-medium text-foreground">
-                <Calendar className="size-4 shrink-0 text-primary" />
-                <span suppressHydrationWarning>{dateLabel}</span>
+              <span className="text-name font-semibold text-ink" suppressHydrationWarning>
+                {dateLabel}
               </span>
-              <span
-                className="inline-flex items-center gap-1.5 text-muted-foreground"
-                suppressHydrationWarning
-              >
-                <Clock className="size-3.5 shrink-0" />
-                <span>{formatOccurrence(date, viewerTz, mosqueTimezone, { locale })}</span>
+              <span className="text-meta text-ink-2" suppressHydrationWarning>
+                {formatOccurrence(date, viewerTz, mosqueTimezone, { locale })}
               </span>
             </li>
           )
         })}
       </ul>
-      <p className="text-xs text-muted-foreground" suppressHydrationWarning>
+      <p className="mt-1 text-meta text-ink-2" suppressHydrationWarning>
         {t('viewerTzNote')} ({viewerTz})
       </p>
     </div>

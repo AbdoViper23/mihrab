@@ -23,5 +23,12 @@
   "notConfigured": {
     "title": "يلزم ربط قاعدة البيانات",
     "description": "أضف NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY في الأسرار لتصفح المكتبة."
-  }
+  },
+  "recordings": "التسجيلات",
+  "filesAndLinks": "ملفات وروابط",
+  "moreFilters": "مزيد من التصفية",
+  "searchLabel": "البحث في المكتبة",
+  "topicsLabel": "المواضيع",
+  "count": "{count, plural, =1 {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}",
+  "explore": "استكشف المساجد"
 }
