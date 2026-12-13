@@ -25,7 +25,21 @@ import {
   sendMessage,
   type StudentMessageRow,
 } from '@/core/progress'
+import {
+  deleteCircleMessage,
+  sendCircleMessage,
+  toggleCircleReaction,
+  type CircleMessageRow,
+} from '@/core/circle-chat'
 import { isUuid } from '@/core/mosques'
+import {
+  deleteCircleMessageSchema,
+  sendCircleMessageSchema,
+  toggleCircleReactionSchema,
+  type DeleteCircleMessageInput,
+  type SendCircleMessageInput,
+  type ToggleCircleReactionInput,
+} from '@/core/schemas/circle-chat'
 import {
   acceptInviteSchema,
   createCircleSchema,
@@ -402,4 +416,103 @@ export async function sendMessageAction(
     return { ok: false, error: message }
   }
 }
+
+export async function sendCircleMessageAction(
+  input: SendCircleMessageInput,
+): Promise<CircleActionResult<CircleMessageRow>> {
+  const parsed = sendCircleMessageSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid message' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    const msg = await sendCircleMessage(supabase, parsed.data.circle_id, parsed.data.body)
+    revalidatePath(`/circles/${parsed.data.circle_id}`)
+    return { ok: true, data: msg }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to send message'
+    return { ok: false, error: message }
+  }
+}
+
+export async function deleteCircleMessageAction(
+  input: DeleteCircleMessageInput,
+): Promise<CircleActionResult<null>> {
+  const parsed = deleteCircleMessageSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid message' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    await deleteCircleMessage(supabase, parsed.data.message_id)
+    revalidatePath(`/circles/${parsed.data.circle_id}`)
+    return { ok: true, data: null }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to delete message'
+    return { ok: false, error: message }
+  }
+}
+
+export async function toggleCircleReactionAction(
+  input: ToggleCircleReactionInput,
+): Promise<CircleActionResult<{ active: boolean }>> {
+  const parsed = toggleCircleReactionSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid reaction' }
+  }
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    const result = await toggleCircleReaction(
+      supabase,
+      parsed.data.message_id,
+      user.id,
+      parsed.data.reaction,
+    )
+    revalidatePath(`/circles/${parsed.data.circle_id}`)
+    return { ok: true, data: result }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to update reaction'
+    return { ok: false, error: message }
+  }
+}
+
 

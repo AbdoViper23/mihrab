@@ -105,12 +105,27 @@
     "memberNote": "Only the teachers can see the whole roster. You see your own child's progress and messages.",
     "inviteOnly": "This circle is private. To join, ask its teacher for an invite link.",
     "tabs": {
+      "overview": "Overview",
       "today": "Today",
       "roster": "Roster",
       "members": "Members",
       "progress": "Progress",
       "chat": "Chat",
       "invite": "Invite"
+    },
+    "circleChat": {
+      "listLabel": "Circle messages",
+      "emptyTitle": "No messages yet",
+      "emptyFriendsBody": "Say salam and start the conversation with your circle.",
+      "emptyLearningStaffBody": "Post announcements or reminders for everyone in this circle.",
+      "emptyLearningMemberBody": "Updates from the circle teachers will appear here.",
+      "readOnlyNotice": "Only circle admins can post messages here. You can react to updates with 👍, ❤️, 🤲, or ✅.",
+      "placeholder": "Write a message…",
+      "send": "Send",
+      "sending": "Sending…",
+      "deleteMessage": "Delete message",
+      "deleted": "Message deleted.",
+      "reactWith": "React with {emoji}"
     },
     "groupChat": {
       "title": "Group chat is coming",
