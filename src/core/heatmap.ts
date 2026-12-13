@@ -105,6 +105,65 @@ export function computeStreak(datesSet: ReadonlySet<string>, today: string): num
   return streak
 }
 
+export interface OverallHeatmapSummary {
+  counts: Record<string, number>
+  activeDays: number
+  totalCheckins: number
+}
+
+/**
+ * Aggregates a user's daily check-ins across all circles.
+ * Deduplicates by `(circle_id, checkin_date)` so each circle counts at most once per day.
+ */
+export function aggregateUserCheckinsAcrossCircles(
+  rows: ReadonlyArray<{ circle_id: string; checkin_date: string }>,
+): Record<string, number> {
+  const circlesByDate = new Map<string, Set<string>>()
+  for (const row of rows) {
+    let set = circlesByDate.get(row.checkin_date)
+    if (!set) {
+      set = new Set<string>()
+      circlesByDate.set(row.checkin_date, set)
+    }
+    set.add(row.circle_id)
+  }
+
+  const counts: Record<string, number> = {}
+  for (const [date, circleSet] of circlesByDate.entries()) {
+    counts[date] = circleSet.size
+  }
+  return counts
+}
+
+export async function getUserOverallHeatmap(
+  db: DB,
+  userId: string,
+  from: string,
+  to: string,
+): Promise<OverallHeatmapSummary> {
+  if (!isUuid(userId)) {
+    return { counts: {}, activeDays: 0, totalCheckins: 0 }
+  }
+
+  const { data, error } = await db
+    .from('circle_heatmap_checkins')
+    .select('circle_id, checkin_date')
+    .eq('user_id', userId)
+    .gte('checkin_date', from)
+    .lte('checkin_date', to)
+
+  if (error) {
+    throw new Error(`Failed to load overall heatmap: ${error.message}`)
+  }
+
+  const counts = aggregateUserCheckinsAcrossCircles(data ?? [])
+  const values = Object.values(counts)
+  const activeDays = values.length
+  const totalCheckins = values.reduce((sum, n) => sum + n, 0)
+
+  return { counts, activeDays, totalCheckins }
+}
+
 export async function getMyCircleCheckins(
   db: DB,
   circleId: string,

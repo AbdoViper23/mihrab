@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  aggregateUserCheckinsAcrossCircles,
   computeStreak,
   getBinaryHeatmapLevel,
   getHeatmapRange,
@@ -75,5 +76,34 @@ describe('heatmap pure helpers & schemas', () => {
         visible: true,
       }).success,
     ).toBe(true)
+  })
+
+  it('aggregates check-ins across multiple circles and maps 0/1/2/3+ color levels', () => {
+    const counts = aggregateUserCheckinsAcrossCircles([
+      { circle_id: 'c1', checkin_date: '2026-12-10' }, // 1 circle
+      { circle_id: 'c1', checkin_date: '2026-12-10' }, // duplicate ignored
+      { circle_id: 'c1', checkin_date: '2026-12-11' },
+      { circle_id: 'c2', checkin_date: '2026-12-11' }, // 2 circles
+      { circle_id: 'c1', checkin_date: '2026-12-12' },
+      { circle_id: 'c2', checkin_date: '2026-12-12' },
+      { circle_id: 'c3', checkin_date: '2026-12-12' }, // 3 circles
+      { circle_id: 'c1', checkin_date: '2026-12-13' },
+      { circle_id: 'c2', checkin_date: '2026-12-13' },
+      { circle_id: 'c3', checkin_date: '2026-12-13' },
+      { circle_id: 'c4', checkin_date: '2026-12-13' }, // 4 circles -> capped at level 3
+    ])
+
+    expect(counts).toEqual({
+      '2026-12-10': 1,
+      '2026-12-11': 2,
+      '2026-12-12': 3,
+      '2026-12-13': 4,
+    })
+
+    expect(getMultiHeatmapLevel(counts['2026-12-09'] ?? 0)).toBe(0) // white
+    expect(getMultiHeatmapLevel(counts['2026-12-10'])).toBe(1) // light green
+    expect(getMultiHeatmapLevel(counts['2026-12-11'])).toBe(2) // green
+    expect(getMultiHeatmapLevel(counts['2026-12-12'])).toBe(3) // dark green
+    expect(getMultiHeatmapLevel(counts['2026-12-13'])).toBe(3) // dark green
   })
 })

@@ -310,6 +310,13 @@
     "today": "Today",
     "yesterday": "Yesterday"
   },
+  "overallHeatmap": {
+    "title": "My consistency",
+    "summary": "{checkins, plural, one {1 check-in} other {# check-ins}} across {days, plural, one {1 active day} other {# active days}} in the last year",
+    "emptyHint": "Confirm today inside any circle with a heatmap to start building your consistency grid.",
+    "streakActive": "{count, plural, one {1-day streak} other {#-day streak}}",
+    "unitLabel": "circles"
+  },
   "notConfigured": {
     "title": "Database connection required",
     "description": "Configure Supabase environment variables to use circles."
