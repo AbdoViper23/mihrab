@@ -265,6 +265,16 @@ export async function getFeed(
 const FRESH_DAYS = 7
 
 /**
+ * Ids of the mosques a user follows — one round trip. The Following feed needs only
+ * these, so it doesn't wait for getStoryMosques' freshness checks.
+ */
+export async function getFollowedMosqueIds(db: DB, userId: string): Promise<string[]> {
+  const { data, error } = await db.from('mosque_follows').select('mosque_id').eq('user_id', userId)
+  if (error) throw new Error(`Failed to load followed mosques: ${error.message}`)
+  return (data ?? []).map((row) => row.mosque_id)
+}
+
+/**
  * Mosques for the stories row: the ones `userId` follows (newest follow first), or for
  * guests the most-followed claimed/verified mosques. `fresh` = new content in 7 days;
  * fresh mosques come first. Two round trips: the mosques, then three batched checks.

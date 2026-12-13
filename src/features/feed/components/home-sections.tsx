@@ -11,7 +11,13 @@ import { createClient } from '@/lib/supabase/server'
 import { EmptyState } from '@/components/social/empty-state'
 import { MosqueAvatar } from '@/components/social/mosque-avatar'
 import { VerifiedSeal } from '@/components/social/verified-seal'
-import { loadFollowedMosques, loadPopularMosques, loadSuggestedMosques, loadThisWeek } from '../data'
+import {
+  loadFollowedIds,
+  loadFollowedMosques,
+  loadPopularMosques,
+  loadSuggestedMosques,
+  loadThisWeek,
+} from '../data'
 import { occurrenceParts, shortMosqueName } from '../format'
 import { ErrorToast } from './error-toast'
 import { FeedPost } from './feed-post'
@@ -53,17 +59,17 @@ export async function HomeFeed({ userId, tab }: { userId: string | null; tab: Fe
   try {
     const db = await createClient()
     if (tab === 'following' && userId) {
-      const followed = await loadFollowedMosques(userId)
-      followsAny = followed.length > 0
-      followedIds = new Set(followed.map((m) => m.id))
-      items = followsAny ? await getFeed(db, { mosqueIds: [...followedIds], limit: FEED_LIMIT }) : []
+      const ids = await loadFollowedIds(userId)
+      followsAny = ids.length > 0
+      followedIds = new Set(ids)
+      items = followsAny ? await getFeed(db, { mosqueIds: ids, limit: FEED_LIMIT }) : []
     } else {
       const [feed, followed] = await Promise.all([
         getFeed(db, { mosqueIds: null, limit: FEED_LIMIT }),
-        userId ? loadFollowedMosques(userId) : Promise.resolve([] as StoryMosque[]),
+        userId ? loadFollowedIds(userId) : Promise.resolve([] as string[]),
       ])
       items = feed
-      followedIds = new Set(followed.map((m) => m.id))
+      followedIds = new Set(followed)
     }
   } catch {
     return (

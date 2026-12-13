@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
-import { getStoryMosques, type StoryMosque } from '@/core/feed'
+import { getFollowedMosqueIds, getStoryMosques, type StoryMosque } from '@/core/feed'
 import { searchLessons } from '@/core/discover'
 import type { SearchLessonsRow } from '@/core/lessons'
 import { nextOccurrences } from '@/core/schedule'
@@ -14,6 +14,12 @@ import { nextOccurrences } from '@/core/schedule'
 export const loadFollowedMosques = cache(async (userId: string): Promise<StoryMosque[]> => {
   const db = await createClient()
   return getStoryMosques(db, userId, 100)
+})
+
+/** Just the followed mosque ids (one query): what the feed and Follow buttons need. */
+export const loadFollowedIds = cache(async (userId: string): Promise<string[]> => {
+  const db = await createClient()
+  return getFollowedMosqueIds(db, userId)
 })
 
 /** Most-followed claimed/verified mosques: guests' stories and "Suggested mosques". */
