@@ -1,13 +1,12 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import {
   CaretRightIcon,
   ChalkboardTeacherIcon,
-  ChatsCircleIcon,
   CheckIcon,
   CircleNotchIcon,
   CopyIcon,
@@ -27,6 +26,7 @@ import type {
   CircleType,
   LearningCircleSettings,
 } from '@/core/circles'
+import type { CircleMessageItem } from '@/core/circle-chat'
 import { buildWhatsAppShareUrl } from '@/core/lessons'
 import type { TodaySessionState } from '@/core/progress'
 import type { StudentWithGuardianInfo } from '@/core/students'
@@ -58,10 +58,10 @@ import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { CircleAvatar, MetaChip } from './circle-ui'
-import { GroupChatNotice } from './group-chat-notice'
+import { CircleChat } from './circle-chat'
 import { MemberList } from './member-list'
 
-export type StaffTab = 'today' | 'roster' | 'members' | 'progress' | 'chat' | 'invite'
+export type StaffTab = 'today' | 'roster' | 'members' | 'progress' | 'chat' | 'heatmap' | 'invite'
 
 export interface CircleStaffTabsProps {
   /** From `?tab=`; ignored when that tab isn't available for this circle. */
@@ -79,6 +79,8 @@ export interface CircleStaffTabsProps {
   invites: CircleInviteWithStudent[]
   members: CircleTeacher[]
   currentUserId: string
+  initialMessages: CircleMessageItem[]
+  heatmapPanel?: ReactNode
 }
 
 interface ShareDialogState {
@@ -96,7 +98,6 @@ export function CircleStaffTabs({
   circleName,
   circleType,
   settings,
-  groupChat,
   sessionDate,
   todayState,
   siteUrl,
@@ -104,6 +105,8 @@ export function CircleStaffTabs({
   invites,
   members,
   currentUserId,
+  initialMessages,
+  heatmapPanel,
 }: CircleStaffTabsProps) {
   const router = useRouter()
   const t = useTranslations('circles')
@@ -123,15 +126,17 @@ export function CircleStaffTabs({
   const [copiedCode, setCopiedCode] = useState<string | null>(null)
 
   const learning = circleType === 'learning'
+  const hasHeatmap = Boolean(heatmapPanel)
   const tabs: StaffTab[] = learning
     ? [
         ...(settings.attendance || settings.progress ? (['today'] as const) : []),
         'roster',
         ...(settings.progress ? (['progress'] as const) : []),
-        ...(settings.parent_notes ? (['chat'] as const) : []),
+        'chat',
+        ...(hasHeatmap ? (['heatmap'] as const) : []),
         'invite',
       ]
-    : ['members', ...(groupChat ? (['chat'] as const) : []), 'invite']
+    : ['members', 'chat', ...(hasHeatmap ? (['heatmap'] as const) : []), 'invite']
   const [tab, setTab] = useState<StaffTab>(
     initialTab && tabs.includes(initialTab) ? initialTab : tabs[0],
   )
@@ -449,45 +454,20 @@ export function CircleStaffTabs({
         {/* Chat */}
         {tabs.includes('chat') && (
           <TabsContent value="chat">
-            {!learning ? (
-              <div className="px-4 pt-4">
-                <GroupChatNotice enabled={groupChat} />
-              </div>
-            ) : students.length === 0 ? (
-              <EmptyState icon={ChatsCircleIcon} title={t('detail.students.emptyTitle')} body={t('detail.chatTab.empty')} />
-            ) : (
-              <>
-                <p className="px-4 pb-1 pt-4 text-start text-small text-ink-2">{t('detail.chatTab.intro')}</p>
-                <ul>
-                  {students.map((student) => (
-                    <li key={student.id} className="flex min-h-16 items-center gap-3 px-4 py-2">
-                      <CircleAvatar name={student.display_name} size={44} />
-                      <span className="min-w-0 flex-1 text-start">
-                        <span className="block truncate text-name font-semibold text-ink">
-                          {student.display_name}
-                        </span>
-                        <span className="block text-meta leading-snug text-ink-2">
-                          {student.guardianCount > 0
-                            ? t('detail.chatTab.parents', { count: student.guardianCount })
-                            : t('detail.chatTab.noParent')}
-                        </span>
-                      </span>
-                      {student.guardianCount > 0 ? (
-                        <Button asChild size="sm">
-                          <Link href={`${studentPage(student.id)}?tab=chat`}>
-                            <ChatsCircleIcon />
-                            {t('detail.chatTab.openChat')}
-                          </Link>
-                        </Button>
-                      ) : (
-                        inviteParentButton(student)
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
+            <CircleChat
+              circleId={circleId}
+              circleType={circleType}
+              canSend={true}
+              currentUserId={currentUserId}
+              isStaff={true}
+              initialMessages={initialMessages}
+            />
           </TabsContent>
+        )}
+
+        {/* Heatmap */}
+        {tabs.includes('heatmap') && heatmapPanel && (
+          <TabsContent value="heatmap">{heatmapPanel}</TabsContent>
         )}
 
         {/* Invite */}

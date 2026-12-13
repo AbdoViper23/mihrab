@@ -16,6 +16,8 @@ describe('createCircleSchema settings by circle type', () => {
       progress: true,
       grades: true,
       parent_notes: false,
+      heatmap: false,
+      heatmap_goal: null,
     })
   })
 
@@ -24,13 +26,21 @@ describe('createCircleSchema settings by circle type', () => {
     expect(parsed.settings).toBeUndefined()
   })
 
-  it('keeps a friends circle group-chat choice, including off', () => {
+  it('keeps a friends circle group-chat and heatmap choices, including off', () => {
     const off = createCircleSchema.parse({ ...base, type: 'friends', settings: { chat: false } })
     expect(off.type).toBe('friends')
-    expect(off.settings).toEqual({ chat: false })
+    expect(off.settings).toEqual({ chat: false, heatmap: false, heatmap_goal: null })
 
-    const on = createCircleSchema.parse({ ...base, type: 'friends', settings: { chat: true } })
-    expect(on.settings).toEqual({ chat: true })
+    const on = createCircleSchema.parse({
+      ...base,
+      type: 'friends',
+      settings: { chat: true, heatmap: true, heatmap_goal: '  Read 2 pages daily  ' },
+    })
+    expect(on.settings).toEqual({
+      chat: true,
+      heatmap: true,
+      heatmap_goal: 'Read 2 pages daily',
+    })
   })
 
   it('does not leak learning settings into a friends circle', () => {
@@ -39,7 +49,7 @@ describe('createCircleSchema settings by circle type', () => {
       type: 'friends',
       settings: { chat: false, attendance: true, grades: true },
     })
-    expect(parsed.settings).toEqual({ chat: false })
+    expect(parsed.settings).toEqual({ chat: false, heatmap: false, heatmap_goal: null })
   })
 
   it('does not read friends settings as learning settings', () => {
@@ -54,6 +64,8 @@ describe('createCircleSchema settings by circle type', () => {
       progress: true,
       grades: false,
       parent_notes: true,
+      heatmap: false,
+      heatmap_goal: null,
     })
   })
 

@@ -5,6 +5,7 @@ import {
   ChalkboardTeacherIcon,
   ChatsCircleIcon,
   ExamIcon,
+  FireIcon,
   UsersThreeIcon,
 } from '@phosphor-icons/react/dist/ssr'
 import type { CircleType } from '@/core/circles'
@@ -26,6 +27,7 @@ export const FEATURE_ICON: Record<CircleFeature, PhosphorIcon> = {
   grades: ExamIcon,
   parentChat: ChatsCircleIcon,
   groupChat: ChatsCircleIcon,
+  heatmap: FireIcon,
 }
 
 /** Centred column used by every circles screen. */

@@ -17,6 +17,7 @@ import { getStoryMosques, type StoryMosque } from '@/core/feed'
 import { getManagedMosques, type ManagedMosqueItem } from '@/core/mosques'
 import { getMyCircles, type MyCirclesResult } from '@/core/circles'
 import { formatSurahRange } from '@/core/progress'
+import { MyOverallHeatmap } from '@/features/circles/components/my-overall-heatmap'
 import { logoutAction } from '@/features/auth/actions'
 import { LocaleSwitcher } from '@/components/shell/locale-switcher'
 import { PageHeader } from '@/components/shell/page-header'
@@ -141,6 +142,9 @@ export default async function MePage() {
           </p>
         </div>
       </div>
+
+      {/* Personal overall consistency heatmap (signed-in user only) */}
+      <MyOverallHeatmap />
 
       {/* Mosques you follow */}
       <section aria-labelledby="me-following">

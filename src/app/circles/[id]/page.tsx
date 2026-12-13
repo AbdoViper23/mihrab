@@ -11,12 +11,22 @@ import {
 import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { getSiteUrl } from '@/lib/site-url'
 import { getCircle, listInvites, parseLearningSettings } from '@/core/circles'
+import { listCircleMessages } from '@/core/circle-chat'
+import {
+  getCircleAggregateHeatmap,
+  getHeatmapRange,
+  getMyCircleCheckins,
+  getMyCircleHeatmapVisibility,
+  getSharedMemberHeatmaps,
+  readHeatmapSettings,
+} from '@/core/heatmap'
 import { getTodaySessionState, type TodaySessionState } from '@/core/progress'
 import { listStudents } from '@/core/students'
 import { PageHeader } from '@/components/shell/page-header'
 import { EmptyState } from '@/components/social/empty-state'
+import { CircleHeatmapPanel } from '@/features/circles/components/circle-heatmap-panel'
+import { CircleMemberTabs } from '@/features/circles/components/circle-member-tabs'
 import { CircleStaffTabs, type StaffTab } from '@/features/circles/components/circle-staff-tabs'
-import { GroupChatNotice } from '@/features/circles/components/group-chat-notice'
 import { MemberList } from '@/features/circles/components/member-list'
 import {
   CircleAvatar,
@@ -66,6 +76,7 @@ export default async function CircleDetailPage({
   const { circle } = detail
   const sessionDate = new Date().toISOString().slice(0, 10)
   const settings = parseLearningSettings(circle.settings)
+  const heatmapSettings = readHeatmapSettings(circle.settings)
   const features = enabledFeatures(circle.type, circle.settings)
   const groupChat = circle.type === 'friends' && readFriendsChat(circle.settings)
   const emptyTodayState: TodaySessionState = {
@@ -74,15 +85,39 @@ export default async function CircleDetailPage({
     progressCountByStudent: {},
   }
 
-  const [students, invites, todayState] = detail.isStaff
-    ? await Promise.all([
-        listStudents(supabase, id),
-        listInvites(supabase, id),
-        circle.type === 'learning'
-          ? getTodaySessionState(supabase, id, sessionDate)
-          : Promise.resolve(emptyTodayState),
-      ])
-    : [[], [], emptyTodayState]
+  const heatmapRange = getHeatmapRange(sessionDate, 52)
+  const shouldLoadHeatmap = Boolean(detail.myRole && heatmapSettings.enabled)
+
+  const [students, invites, todayState, initialMessages, heatmapData] = await Promise.all([
+    detail.isStaff ? listStudents(supabase, id) : Promise.resolve([]),
+    detail.isStaff ? listInvites(supabase, id) : Promise.resolve([]),
+    detail.isStaff && circle.type === 'learning'
+      ? getTodaySessionState(supabase, id, sessionDate)
+      : Promise.resolve(emptyTodayState),
+    detail.myRole
+      ? listCircleMessages(supabase, id, { limit: 50, currentUserId: user.id })
+      : Promise.resolve([]),
+    shouldLoadHeatmap
+      ? Promise.all([
+          getMyCircleCheckins(supabase, id, user.id, heatmapRange.from, heatmapRange.to),
+          getMyCircleHeatmapVisibility(supabase, id, user.id),
+          getCircleAggregateHeatmap(supabase, id, heatmapRange.from, heatmapRange.to),
+          getSharedMemberHeatmaps(supabase, id, user.id, heatmapRange.from, heatmapRange.to),
+        ])
+      : Promise.resolve(null),
+  ])
+
+  const heatmapPanel = heatmapData ? (
+    <CircleHeatmapPanel
+      circleId={circle.id}
+      goal={heatmapSettings.goal}
+      serverToday={sessionDate}
+      initialMyDates={heatmapData[0]}
+      initialVisible={heatmapData[1]}
+      initialCircleCounts={heatmapData[2]}
+      sharedMembers={heatmapData[3]}
+    />
+  ) : undefined
 
   // Counts we can state truthfully: staff see the whole roster and all members;
   // in a friends circle members see each other. Parents/students only see the teachers.
@@ -145,9 +180,6 @@ export default async function CircleDetailPage({
                 >
                   <Icon aria-hidden="true" className="size-4" />
                   {t(`features.${f}`)}
-                  {f === 'groupChat' && (
-                    <span className="text-ink-2">· {t('features.nextUpdate')}</span>
-                  )}
                 </li>
               )
             })}
@@ -170,60 +202,78 @@ export default async function CircleDetailPage({
               invites={invites}
               members={detail.members}
               currentUserId={user.id}
+              initialMessages={initialMessages}
+              heatmapPanel={heatmapPanel}
             />
           ) : !detail.myRole ? (
             <p className="mx-4 flex items-start gap-2 rounded-xl bg-muted p-3 text-start text-small text-ink-2">
               <LockSimpleIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               {t('detail.inviteOnly')}
             </p>
-          ) : circle.type === 'friends' ? (
-            <div className="border-t border-line">
-              <SectionHeading>{t('detail.membersTitle')}</SectionHeading>
-              <MemberList members={detail.members} currentUserId={user.id} />
-              <div className="px-4 pt-4">
-                <GroupChatNotice enabled={groupChat} />
-              </div>
-            </div>
           ) : (
-            <div className="border-t border-line">
-              {detail.myChildren.length > 0 && (
-                <section aria-labelledby="circle-children">
-                  <SectionHeading id="circle-children">{t('detail.yourChildrenTitle')}</SectionHeading>
-                  <ul>
-                    {detail.myChildren.map((child) => (
-                      <li key={child.id}>
-                        <Link
-                          href={`/circles/${circle.id}/students/${child.id}`}
-                          className="flex min-h-16 items-center gap-3 px-4 py-2 transition-colors hover:bg-muted/60"
-                        >
-                          <CircleAvatar name={child.display_name} size={44} ring="fresh" />
-                          <span className="min-w-0 flex-1 text-start">
-                            <span className="block text-name font-semibold text-ink">
-                              {child.display_name}
-                            </span>
-                            <span className="flex items-center gap-1 text-meta text-ink-2">
-                              {settings.parent_notes && (
-                                <ChatsCircleIcon aria-hidden="true" className="size-3.5" />
-                              )}
-                              {t('detail.openChildChat')}
-                            </span>
-                          </span>
-                          <CaretRightIcon aria-hidden="true" className="size-5 text-ink-2 rtl:-scale-x-100" />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-              <section aria-labelledby="circle-teachers">
-                <SectionHeading id="circle-teachers">{t('detail.teachersTitle')}</SectionHeading>
-                <MemberList members={detail.teachers} currentUserId={user.id} />
-              </section>
-              <p className="mx-4 mt-4 flex items-start gap-2 rounded-xl bg-muted p-3 text-start text-small text-ink-2">
-                <LockSimpleIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                {t('detail.memberNote')}
-              </p>
-            </div>
+            <CircleMemberTabs
+              initialTab={tab}
+              circleId={circle.id}
+              circleType={circle.type}
+              currentUserId={user.id}
+              initialMessages={initialMessages}
+              heatmapPanel={heatmapPanel}
+              overview={
+                circle.type === 'friends' ? (
+                  <div className="border-t border-line">
+                    <SectionHeading>{t('detail.membersTitle')}</SectionHeading>
+                    <MemberList members={detail.members} currentUserId={user.id} />
+                  </div>
+                ) : (
+                  <div className="border-t border-line">
+                    {detail.myChildren.length > 0 && (
+                      <section aria-labelledby="circle-children">
+                        <SectionHeading id="circle-children">
+                          {t('detail.yourChildrenTitle')}
+                        </SectionHeading>
+                        <ul>
+                          {detail.myChildren.map((child) => (
+                            <li key={child.id}>
+                              <Link
+                                href={`/circles/${circle.id}/students/${child.id}`}
+                                className="flex min-h-16 items-center gap-3 px-4 py-2 transition-colors hover:bg-muted/60"
+                              >
+                                <CircleAvatar name={child.display_name} size={44} ring="fresh" />
+                                <span className="min-w-0 flex-1 text-start">
+                                  <span className="block text-name font-semibold text-ink">
+                                    {child.display_name}
+                                  </span>
+                                  <span className="flex items-center gap-1 text-meta text-ink-2">
+                                    {settings.parent_notes && (
+                                      <ChatsCircleIcon aria-hidden="true" className="size-3.5" />
+                                    )}
+                                    {t('detail.openChildChat')}
+                                  </span>
+                                </span>
+                                <CaretRightIcon
+                                  aria-hidden="true"
+                                  className="size-5 text-ink-2 rtl:-scale-x-100"
+                                />
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    )}
+                    <section aria-labelledby="circle-teachers">
+                      <SectionHeading id="circle-teachers">
+                        {t('detail.teachersTitle')}
+                      </SectionHeading>
+                      <MemberList members={detail.teachers} currentUserId={user.id} />
+                    </section>
+                    <p className="mx-4 mt-4 flex items-start gap-2 rounded-xl bg-muted p-3 text-start text-small text-ink-2">
+                      <LockSimpleIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                      {t('detail.memberNote')}
+                    </p>
+                  </div>
+                )
+              }
+            />
           )}
         </div>
       </CircleColumn>
