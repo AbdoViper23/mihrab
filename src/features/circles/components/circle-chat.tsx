@@ -26,6 +26,7 @@ import {
   toggleCircleReactionAction,
 } from '@/features/circles/actions'
 import { createClient } from '@/lib/supabase/client'
+import { authorizeRealtime } from '@/lib/supabase/realtime'
 import { EmptyState } from '@/components/social/empty-state'
 import { cn } from '@/lib/utils'
 import { CircleAvatar } from './circle-ui'
@@ -100,7 +101,12 @@ export function CircleChat({
     } catch {
       return
     }
-    const channel = supabase
+    let channel: ReturnType<typeof supabase.channel> | null = null
+    let cancelled = false
+    // Subscribe only once Realtime carries the user's token (see authorizeRealtime).
+    void authorizeRealtime(supabase).then(() => {
+      if (cancelled) return
+      channel = supabase
       .channel(`circle-chat:${circleId}`)
       .on(
         'postgres_changes',
@@ -126,9 +132,11 @@ export function CircleChat({
         },
       )
       .subscribe()
+    })
 
     return () => {
-      void supabase.removeChannel(channel)
+      cancelled = true
+      if (channel) void supabase.removeChannel(channel)
     }
   }, [circleId, reloadMessages])
 

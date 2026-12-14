@@ -8,6 +8,7 @@ import { BellIcon } from '@phosphor-icons/react/dist/ssr'
 import { toast } from 'sonner'
 import type { NotificationRow } from '@/core/notifications'
 import { createClient } from '@/lib/supabase/client'
+import { authorizeRealtime } from '@/lib/supabase/realtime'
 import { cn } from '@/lib/utils'
 import { formatNotificationBody, formatNotificationTitle } from './notification-text'
 
@@ -55,7 +56,12 @@ export function useUnreadNotifications(userId: string | null, initialUnreadCount
     if (!userId || !configured) return
 
     const supabase = createClient()
-    const channel = supabase
+    let channel: ReturnType<typeof supabase.channel> | null = null
+    let cancelled = false
+    // Subscribe only once Realtime carries the user's token (see authorizeRealtime).
+    void authorizeRealtime(supabase).then(() => {
+      if (cancelled) return
+      channel = supabase
       .channel(`notifications:${userId}`)
       .on(
         'postgres_changes',
@@ -87,9 +93,11 @@ export function useUnreadNotifications(userId: string | null, initialUnreadCount
         },
       )
       .subscribe()
+    })
 
     return () => {
-      void supabase.removeChannel(channel)
+      cancelled = true
+      if (channel) void supabase.removeChannel(channel)
     }
   }, [userId, router, tNotif])
 
