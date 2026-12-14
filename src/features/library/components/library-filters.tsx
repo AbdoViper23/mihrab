@@ -95,7 +95,7 @@ export function LibraryFilters({
   const chip = (active: boolean) =>
     cn(
       'inline-flex h-8 shrink-0 items-center rounded-full px-3.5 text-small font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
-      active ? 'bg-ink text-white' : 'bg-fill text-ink hover:bg-[#e3e3e3]',
+      active ? 'bg-ink text-on-ink' : 'bg-fill text-ink hover:bg-fill-2',
     )
 
   return (
@@ -121,7 +121,7 @@ export function LibraryFilters({
           onClick={() => setMoreOpen((v) => !v)}
           className={cn(
             'relative grid size-10 shrink-0 place-items-center rounded-[10px] transition-colors',
-            moreOpen ? 'bg-ink text-white' : 'bg-fill text-ink hover:bg-[#e3e3e3]',
+            moreOpen ? 'bg-ink text-on-ink' : 'bg-fill text-ink hover:bg-fill-2',
           )}
         >
           <SlidersHorizontalIcon className="size-5" />

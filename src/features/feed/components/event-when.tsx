@@ -34,9 +34,9 @@ export function EventWhen({
     <div className="grid grid-cols-[64px_minmax(0,1fr)] items-start gap-3.5">
       <div
         aria-hidden="true"
-        className="grid size-16 place-content-center rounded-[8px] bg-ink text-center leading-[1.1] text-white"
+        className="grid size-16 place-content-center rounded-[8px] bg-ink text-center leading-[1.1] text-on-ink"
       >
-        <span className="text-[12px] font-medium text-white/80">{month}</span>
+        <span className="text-[12px] font-medium text-on-ink/80">{month}</span>
         <span className="mt-0.5 text-[24px] font-semibold tracking-[-0.02em] [html[lang=ar]_&]:tracking-normal">
           {day}
         </span>

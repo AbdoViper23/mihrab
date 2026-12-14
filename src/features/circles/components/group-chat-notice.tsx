@@ -16,7 +16,7 @@ export function GroupChatNotice({ enabled }: { enabled: boolean }) {
         <p className="flex flex-wrap items-center gap-2 text-name font-semibold text-ink">
           {enabled ? t('detail.groupChat.title') : t('detail.groupChat.offTitle')}
           {enabled && (
-            <span className="inline-flex h-5 items-center rounded-full bg-gold px-2 text-[11px] font-semibold text-ink">
+            <span className="inline-flex h-5 items-center rounded-full bg-gold px-2 text-[11px] font-semibold text-brand-navy">
               {t('features.nextUpdate')}
             </span>
           )}

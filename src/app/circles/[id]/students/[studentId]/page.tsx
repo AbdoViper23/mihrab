@@ -199,7 +199,7 @@ export default async function StudentDetailPage({
                             className={cn(
                               'inline-flex h-6 items-center rounded-full px-2.5 text-meta font-semibold',
                               day.attendance === 'present'
-                                ? 'bg-ink text-white'
+                                ? 'bg-ink text-on-ink'
                                 : day.attendance === 'absent'
                                   ? 'bg-destructive text-white'
                                   : 'bg-fill text-ink',
@@ -223,7 +223,7 @@ export default async function StudentDetailPage({
                                   {t(`detail.session.kinds.${entry.kind}`)}
                                 </MetaChip>
                                 {settings.grades && entry.grade != null && (
-                                  <span className="ms-auto inline-flex h-6 items-center rounded-full bg-gold px-2.5 text-meta font-semibold text-ink">
+                                  <span className="ms-auto inline-flex h-6 items-center rounded-full bg-gold px-2.5 text-meta font-semibold text-brand-navy">
                                     {t('studentPage.gradeLabel', { grade: entry.grade })}
                                   </span>
                                 )}

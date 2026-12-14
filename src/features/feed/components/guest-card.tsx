@@ -12,7 +12,7 @@ export function GuestCard({ next, compact = false }: { next: string; compact?: b
   if (compact) {
     return (
       <div className="mx-4 mt-4 flex items-start gap-3 rounded-xl bg-muted p-3.5">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-white">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-on-ink">
           <UsersThreeIcon className="size-5" />
         </span>
         <div className="min-w-0 flex-1 text-small leading-snug">
@@ -21,13 +21,13 @@ export function GuestCard({ next, compact = false }: { next: string; compact?: b
           <div className="mt-2.5 flex flex-wrap gap-2">
             <Link
               href={login}
-              className="inline-flex h-[34px] items-center rounded-[8px] bg-ink px-3.5 text-small font-semibold text-white hover:bg-ink/90"
+              className="inline-flex h-[34px] items-center rounded-[8px] bg-ink px-3.5 text-small font-semibold text-on-ink hover:bg-ink/90"
             >
               {t('signIn')}
             </Link>
             <Link
               href={signup}
-              className="inline-flex h-[34px] items-center rounded-[8px] bg-background px-3.5 text-small font-semibold text-ink hover:bg-[#f7f7f7]"
+              className="inline-flex h-[34px] items-center rounded-[8px] bg-background px-3.5 text-small font-semibold text-ink hover:bg-muted"
             >
               {t('signUp')}
             </Link>
@@ -47,13 +47,13 @@ export function GuestCard({ next, compact = false }: { next: string; compact?: b
       <div className="mt-5 flex flex-wrap justify-center gap-2">
         <Link
           href={login}
-          className="inline-flex h-[34px] items-center rounded-[8px] bg-ink px-4 text-small font-semibold text-white hover:bg-ink/90"
+          className="inline-flex h-[34px] items-center rounded-[8px] bg-ink px-4 text-small font-semibold text-on-ink hover:bg-ink/90"
         >
           {t('signIn')}
         </Link>
         <Link
           href={signup}
-          className="inline-flex h-[34px] items-center rounded-[8px] bg-fill px-4 text-small font-semibold text-ink hover:bg-[#e3e3e3]"
+          className="inline-flex h-[34px] items-center rounded-[8px] bg-fill px-4 text-small font-semibold text-ink hover:bg-fill-2"
         >
           {t('signUp')}
         </Link>

@@ -24,7 +24,7 @@ export function StoriesRow({ mosques }: { mosques: StoryMosque[] }) {
         >
           {/* Same footprint as a fresh ring: 64 + 2 × (2.5 + 2). */}
           <span className="grid size-[73px] place-items-center rounded-full border border-dashed border-ink/35 transition-colors group-hover:border-ink">
-            <span className="grid size-16 place-items-center rounded-full bg-ink text-white">
+            <span className="grid size-16 place-items-center rounded-full bg-ink text-on-ink">
               <MapPinIcon weight="fill" className="size-7" />
             </span>
           </span>

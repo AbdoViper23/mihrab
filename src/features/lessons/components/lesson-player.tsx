@@ -76,7 +76,7 @@ export function LessonPlayer({ seriesId, initial }: LessonPlayerProps) {
                   href={recording.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gold px-4 text-small font-semibold text-ink transition-colors hover:bg-[#e0ad24]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gold px-4 text-small font-semibold text-brand-navy transition-colors hover:bg-[#e0ad24]"
                 >
                   <ArrowSquareOutIcon className="size-[18px]" />
                   <span>{t('openRecording')}</span>
@@ -152,7 +152,7 @@ export function PlayRecordingButton({
         )}
       >
         {playing ? (
-          <span className="rounded-full bg-gold px-2 py-0.5 text-[11px] font-semibold text-ink">
+          <span className="rounded-full bg-gold px-2 py-0.5 text-[11px] font-semibold text-brand-navy">
             {t('playing')}
           </span>
         ) : (

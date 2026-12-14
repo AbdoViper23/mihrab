@@ -66,7 +66,7 @@ export function ShareButton({ title, url, text, variant = 'icon', className }: S
         type="button"
         onClick={() => void onClick()}
         className={cn(
-          'inline-flex h-9 items-center justify-center gap-1.5 rounded-[8px] bg-secondary px-4 text-small font-semibold text-ink transition-colors hover:bg-[#e3e3e3] active:opacity-70',
+          'inline-flex h-9 items-center justify-center gap-1.5 rounded-[8px] bg-secondary px-4 text-small font-semibold text-ink transition-colors hover:bg-fill-2 active:opacity-70',
           className,
         )}
       >

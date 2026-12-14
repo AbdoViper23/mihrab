@@ -29,7 +29,7 @@ export function ExploreTiles() {
           tone="ivory"
           className="absolute -top-1 end-1 size-[72px] opacity-25 transition-transform group-hover:scale-105"
         />
-        <span className="relative grid size-9 place-items-center rounded-full bg-gold text-ink">
+        <span className="relative grid size-9 place-items-center rounded-full bg-gold text-brand-navy">
           <MapTrifoldIcon weight="fill" className="size-5" />
         </span>
         <span className="relative leading-tight">
@@ -39,7 +39,7 @@ export function ExploreTiles() {
       </Link>
       <Link
         href="/library"
-        className="flex h-[92px] flex-col justify-between rounded-xl bg-fill p-3 transition-colors hover:bg-[#e6e6e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="flex h-[92px] flex-col justify-between rounded-xl bg-fill p-3 transition-colors hover:bg-fill-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <span className="grid size-9 place-items-center rounded-full bg-background">
           <BooksIcon className="size-5" />
@@ -165,7 +165,7 @@ export function OpenMapRow() {
   return (
     <Link
       href="/map"
-      className="mx-4 mt-2 flex h-12 items-center gap-3 rounded-xl bg-fill px-3.5 text-small font-semibold hover:bg-[#e6e6e6]"
+      className="mx-4 mt-2 flex h-12 items-center gap-3 rounded-xl bg-fill px-3.5 text-small font-semibold hover:bg-fill-2"
     >
       <MapTrifoldIcon className="size-5" />
       <span className="flex-1">{t('openMap')}</span>

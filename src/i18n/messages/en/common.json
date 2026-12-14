@@ -66,5 +66,9 @@
     "addToCalendar": "Add to calendar",
     "calendarDownloaded": "Calendar file downloaded. Open it to add the lesson.",
     "calendarFailed": "Couldn’t create the calendar file"
+  },
+  "theme": {
+    "dark": "Dark mode",
+    "light": "Light mode"
   }
 }

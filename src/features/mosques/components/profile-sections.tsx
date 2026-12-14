@@ -133,9 +133,9 @@ export function ProfilePost({ item, mosque, ago }: ProfilePostProps) {
               <div className="mt-2.5 flex items-center gap-3">
                 <div
                   aria-hidden="true"
-                  className="grid size-[52px] shrink-0 place-content-center rounded-[8px] bg-ink text-center leading-[1.1] text-white"
+                  className="grid size-[52px] shrink-0 place-content-center rounded-[8px] bg-ink text-center leading-[1.1] text-on-ink"
                 >
-                  <span className="text-meta font-medium text-white/80">{item.event.month}</span>
+                  <span className="text-meta font-medium text-on-ink/80">{item.event.month}</span>
                   <span className="mt-0.5 text-[20px] font-semibold">{item.event.day}</span>
                 </div>
                 <div className="min-w-0">

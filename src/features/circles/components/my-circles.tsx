@@ -61,7 +61,7 @@ export async function MyCircles() {
                 <span className="flex items-center gap-1.5">
                   <span className="truncate text-name font-semibold text-ink">{child.studentName}</span>
                   {child.unreadMessages > 0 && (
-                    <span className="inline-flex h-5 shrink-0 items-center gap-1 rounded-full bg-gold px-1.5 text-[11px] font-semibold text-ink">
+                    <span className="inline-flex h-5 shrink-0 items-center gap-1 rounded-full bg-gold px-1.5 text-[11px] font-semibold text-brand-navy">
                       <ChatsCircleIcon weight="fill" aria-hidden="true" className="size-3" />
                       {child.unreadMessages}
                       <span className="sr-only">{t('list.unreadMessages', { count: child.unreadMessages })}</span>

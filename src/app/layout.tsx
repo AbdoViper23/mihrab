@@ -9,6 +9,8 @@ import { DirectionProvider } from '@/components/shell/direction-provider'
 import { SiteFooter } from '@/components/shell/site-footer'
 import { Toaster } from '@/components/ui/sonner'
 import { getSiteUrl } from '@/lib/site-url'
+import { cookies } from 'next/headers'
+import { THEME_COOKIE, parseTheme } from '@/lib/theme'
 import './globals.css'
 
 // One family for both scripts (social redesign): Readex Pro, latin + arabic.
@@ -19,10 +21,17 @@ const readex = Readex_Pro({
   display: 'swap',
 })
 
-export const viewport: Viewport = {
-  themeColor: '#FFFFFF',
-  width: 'device-width',
-  initialScale: 1,
+async function getTheme() {
+  return parseTheme((await cookies()).get(THEME_COOKIE)?.value)
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  const theme = await getTheme()
+  return {
+    themeColor: theme === 'dark' ? '#0B1220' : '#FFFFFF',
+    width: 'device-width',
+    initialScale: 1,
+  }
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -94,13 +103,20 @@ export default async function RootLayout({
   const messages = await getMessages()
   const { user, unread } = await getShellSession()
   const dir = locale === 'ar' ? 'rtl' : 'ltr'
+  // Light is the default; dark only when the user picked it (cookie).
+  const theme = await getTheme()
 
   return (
-    <html lang={locale} dir={dir} className={readex.variable}>
+    <html
+      lang={locale}
+      dir={dir}
+      className={theme === 'dark' ? `${readex.variable} dark` : readex.variable}
+      suppressHydrationWarning
+    >
       <body className="min-h-dvh bg-background text-foreground">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <DirectionProvider dir={dir}>
-          <AppNav user={user} initialUnreadCount={unread} />
+          <AppNav user={user} initialUnreadCount={unread} theme={theme} />
           {/* Desktop: room for the fixed sidebar (72px md, 244px lg+).
               Mobile: room for the fixed bottom tab bar (--tabbar-h + safe area). */}
           <div className="flex min-h-dvh flex-col md:ps-[72px] lg:ps-[244px]">

@@ -121,7 +121,7 @@ async function Results({ state }: { state: DiscoverState }) {
   // With a location the RPC already sorts by distance; otherwise show the soonest first.
   if (!hasCoords) lessons = sortBySoonest(lessons, now)
   const suggestion =
-    'inline-flex h-[34px] items-center rounded-full bg-fill px-3.5 text-small font-medium hover:bg-[#e3e3e3]'
+    'inline-flex h-[34px] items-center rounded-full bg-fill px-3.5 text-small font-medium hover:bg-fill-2'
 
   return (
     <section aria-labelledby="explore-results" className="pb-4">
@@ -151,7 +151,7 @@ async function Results({ state }: { state: DiscoverState }) {
               </Link>
               <Link
                 href="/explore"
-                className="inline-flex h-[34px] items-center rounded-full bg-ink px-3.5 text-small font-semibold text-white hover:bg-ink/90"
+                className="inline-flex h-[34px] items-center rounded-full bg-ink px-3.5 text-small font-semibold text-on-ink hover:bg-ink/90"
               >
                 {t('results.suggestionAll')}
               </Link>

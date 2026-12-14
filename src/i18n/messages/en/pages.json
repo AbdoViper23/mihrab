@@ -57,6 +57,7 @@
     "languageName": "English",
     "signOut": "Sign out",
     "loadError": "Some of your profile couldn't load. Please try again.",
-    "forMosques": "For mosque teams"
+    "forMosques": "For mosque teams",
+    "darkMode": "Dark mode"
   }
 }

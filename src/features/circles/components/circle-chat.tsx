@@ -317,7 +317,7 @@ export function CircleChat({
                       className={cn(
                         'max-w-full whitespace-pre-wrap break-words rounded-[20px] px-3.5 py-2 text-start text-body leading-normal',
                         mine
-                          ? 'rounded-ee-[6px] bg-ink text-white'
+                          ? 'rounded-ee-[6px] bg-ink text-on-ink'
                           : 'rounded-es-[6px] bg-fill text-ink',
                       )}
                     >
@@ -391,13 +391,13 @@ export function CircleChat({
             placeholder={t('placeholder')}
             rows={1}
             maxLength={2000}
-            className="max-h-32 min-h-11 flex-1 resize-none rounded-[22px] border border-input bg-[#fafafa] px-4 py-2.5 text-base text-ink [field-sizing:content] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:bg-card focus-visible:outline-none md:text-body"
+            className="max-h-32 min-h-11 flex-1 resize-none rounded-[22px] border border-input bg-field px-4 py-2.5 text-base text-ink [field-sizing:content] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:bg-card focus-visible:outline-none md:text-body"
           />
           <button
             type="submit"
             disabled={isSending || !body.trim()}
             aria-label={isSending ? t('sending') : t('send')}
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-white transition-opacity disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-on-ink transition-opacity disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {isSending ? (
               <CircleNotchIcon className="size-5 animate-spin" />

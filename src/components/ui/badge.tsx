@@ -11,7 +11,7 @@ const badgeVariants = cva(
         solid: 'border-transparent bg-primary text-primary-foreground',
         secondary: 'border-transparent bg-muted text-ink-2',
         // Gold fill with navy text (gold is never used as text on white).
-        accent: 'border-transparent bg-gold text-ink',
+        accent: 'border-transparent bg-gold text-brand-navy',
         destructive: 'border-transparent bg-destructive text-destructive-foreground',
         outline: 'border-line text-foreground',
       },

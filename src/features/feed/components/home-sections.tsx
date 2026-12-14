@@ -29,9 +29,9 @@ import { StoriesRow } from './stories-row'
 const FEED_LIMIT = 30
 
 const primaryLink =
-  'inline-flex h-[34px] items-center gap-1.5 rounded-[8px] bg-ink px-4 text-small font-semibold text-white hover:bg-ink/90'
+  'inline-flex h-[34px] items-center gap-1.5 rounded-[8px] bg-ink px-4 text-small font-semibold text-on-ink hover:bg-ink/90'
 const secondaryLink =
-  'inline-flex h-[34px] items-center gap-1.5 rounded-[8px] bg-fill px-4 text-small font-semibold text-ink hover:bg-[#e3e3e3]'
+  'inline-flex h-[34px] items-center gap-1.5 rounded-[8px] bg-fill px-4 text-small font-semibold text-ink hover:bg-fill-2'
 
 /** Followed mosques; guests and users who follow nobody see the most-followed mosques. */
 export async function HomeStories({ userId }: { userId: string | null }) {
@@ -198,7 +198,7 @@ export async function HomeRail({ userId }: { userId: string | null }) {
         )}
         <Link
           href="/explore?near=1"
-          className="mt-2 inline-flex h-[34px] w-full items-center justify-center gap-1.5 rounded-[8px] bg-fill text-small font-semibold hover:bg-[#e3e3e3]"
+          className="mt-2 inline-flex h-[34px] w-full items-center justify-center gap-1.5 rounded-[8px] bg-fill text-small font-semibold hover:bg-fill-2"
         >
           {t('nearMe')}
         </Link>

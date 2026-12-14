@@ -36,7 +36,7 @@ const MosqueMap = dynamic(
   () => import('@/features/map/components/mosque-map').then((mod) => mod.MosqueMap),
   {
     ssr: false,
-    loading: () => <div className="h-full w-full animate-pulse bg-[#eceef1]" />,
+    loading: () => <div className="h-full w-full animate-pulse bg-muted" />,
   },
 )
 
@@ -190,7 +190,7 @@ export function MapExplorer({ initialMosques }: MapExplorerProps) {
   return (
     <div
       data-bleed=""
-      className="fixed inset-x-0 top-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-10 bg-[#eceef1] md:start-[72px] md:bottom-0 lg:start-[244px]"
+      className="fixed inset-x-0 top-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-10 bg-muted md:start-[72px] md:bottom-0 lg:start-[244px]"
     >
       <h1 className="sr-only">{t('title')}</h1>
       <MosqueMap
@@ -498,7 +498,7 @@ function MosqueSheet({
       <div className="mt-3 grid grid-cols-2 gap-2">
         <Link
           href={`/mosques/${mosque.slug}`}
-          className="inline-flex h-9 items-center justify-center gap-1 rounded-[8px] bg-ink px-3 text-small font-semibold text-white hover:bg-ink/90"
+          className="inline-flex h-9 items-center justify-center gap-1 rounded-[8px] bg-ink px-3 text-small font-semibold text-on-ink hover:bg-ink/90"
         >
           <span className="truncate">{t('viewMosque')}</span>
           <CaretRightIcon className="size-4 shrink-0 rtl:-scale-x-100" />
@@ -507,7 +507,7 @@ function MosqueSheet({
           href={directions}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[8px] bg-fill px-3 text-small font-semibold text-ink hover:bg-[#e3e3e3]"
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[8px] bg-fill px-3 text-small font-semibold text-ink hover:bg-fill-2"
         >
           <NavigationArrowIcon className="size-4 shrink-0" />
           {t('directions')}

@@ -47,6 +47,9 @@
   --color-line: var(--line);
   --color-seen: var(--seen);
   --color-fill: var(--fill);
+  --color-fill-2: var(--fill-2);
+  --color-field: var(--field);
+  --color-on-ink: var(--on-ink);
   --color-tint: var(--tint);
   --color-gold: var(--brand-gold);
   --color-gold-2: var(--gold-2);
@@ -98,6 +101,9 @@
   --line: #efefef; /* hairlines */
   --seen: #dbdbdb; /* seen story ring, input borders, switch off */
   --fill: #efefef; /* secondary buttons, chips, search pills */
+  --fill-2: #e3e3e3; /* hover on fill */
+  --field: #fafafa; /* input background */
+  --on-ink: #ffffff; /* text on solid ink surfaces (primary buttons, active chips) */
   --tint: #edf0f5; /* avatar monogram fill */
   --gold-2: #f2d27a;
   --hero: #0b1220; /* mosque profile hero */
@@ -135,6 +141,44 @@
   --border: #efefef;
   --input: #dbdbdb;
   --ring: #1b2a4a;
+}
+
+/* Dark mode (opt-in; light stays the default). `ink` flips to a light colour, so solid
+   ink surfaces (primary buttons, active chips) become light pills with dark text. */
+.dark {
+  color-scheme: dark;
+  --ink: #e8ecf4;
+  --ink-2: #9aa4b8;
+  --line: #222d42;
+  --seen: #3a4864;
+  --fill: #1c2639;
+  --fill-2: #26324a;
+  --field: #111a2b;
+  --tint: #22304a;
+  --on-ink: #0b1220;
+  --hero: #070c17;
+  --hero-2: #0f1727;
+  --hero-3: #1b2a4a;
+
+  --background: #0b1220;
+  --foreground: #e8ecf4;
+  --card: #111a2b;
+  --card-foreground: #e8ecf4;
+  --popover: #141e31;
+  --popover-foreground: #e8ecf4;
+  --primary: #e8ecf4;
+  --primary-foreground: #0b1220;
+  --secondary: #1c2639;
+  --secondary-foreground: #e8ecf4;
+  --muted: #141d2e;
+  --muted-foreground: #9aa4b8;
+  --accent: #1c2639;
+  --accent-foreground: #e8ecf4;
+  --destructive: #f0525a;
+  --destructive-foreground: #0b1220;
+  --border: #222d42;
+  --input: #3a4864;
+  --ring: #d4a017;
 }
 
 html[lang="ar"] {

@@ -89,7 +89,7 @@ export function FollowButton({
       aria-pressed={following}
       className={cn(
         'relative inline-flex h-[34px] shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] px-4 text-small font-semibold transition-colors before:absolute before:inset-x-0 before:-inset-y-[5px] before:content-[""] active:opacity-70 disabled:opacity-60',
-        following ? 'bg-fill text-ink hover:bg-[#e3e3e3]' : 'bg-ink text-white hover:bg-ink/90',
+        following ? 'bg-fill text-ink hover:bg-fill-2' : 'bg-ink text-on-ink hover:bg-ink/90',
         className,
       )}
     >

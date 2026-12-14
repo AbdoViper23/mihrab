@@ -25,6 +25,8 @@ import {
   useUnreadNotifications,
 } from '@/features/notifications/components/notification-bell'
 import { setLocaleAction } from '@/i18n/actions'
+import type { Theme } from '@/lib/theme'
+import { SidebarThemeSwitch } from './theme-toggle'
 import type { Locale } from '@/i18n/config'
 import { BrandSymbol } from './brand-mark'
 
@@ -37,6 +39,7 @@ export interface ShellUser {
 interface AppNavProps {
   user: ShellUser | null
   initialUnreadCount?: number
+  theme?: Theme
 }
 
 type NavKey = 'home' | 'explore' | 'map' | 'library' | 'circles' | 'activity' | 'me' | 'manage'
@@ -76,7 +79,7 @@ function MeAvatar({ user, active, size }: { user: ShellUser; active: boolean; si
  * - Desktop (md+): fixed start sidebar, 72px icon rail on md, 244px with labels on lg+.
  * One realtime subscription feeds the Activity badge in both.
  */
-export function AppNav({ user, initialUnreadCount = 0 }: AppNavProps) {
+export function AppNav({ user, initialUnreadCount = 0, theme = 'light' }: AppNavProps) {
   const pathname = usePathname()
   const t = useTranslations('common')
   const unread = useUnreadNotifications(user?.id ?? null, initialUnreadCount)
@@ -114,7 +117,7 @@ export function AppNav({ user, initialUnreadCount = 0 }: AppNavProps) {
     <>
       <a
         href="#main"
-        className="sr-only z-50 rounded-[8px] bg-ink px-3 py-2 text-small font-semibold text-white focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
+        className="sr-only z-50 rounded-[8px] bg-ink px-3 py-2 text-small font-semibold text-on-ink focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
       >
         {t('nav.skipToContent')}
       </a>
@@ -155,6 +158,7 @@ export function AppNav({ user, initialUnreadCount = 0 }: AppNavProps) {
 
         <div className="mt-auto flex flex-col gap-1">
           <SidebarLocaleSwitch />
+          <SidebarThemeSwitch initial={theme} />
           {user ? (
             <form action={logoutAction}>
               <button

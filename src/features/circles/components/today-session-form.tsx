@@ -246,7 +246,7 @@ export function TodaySessionForm({
   })()
 
   const selectClass =
-    'h-10 w-full rounded-[10px] border border-input bg-[#fafafa] px-2 text-small text-ink focus-visible:border-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
+    'h-10 w-full rounded-[10px] border border-input bg-field px-2 text-small text-ink focus-visible:border-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
   const fieldLabel = 'text-meta font-medium text-ink-2'
 
   return (
@@ -333,7 +333,7 @@ export function TodaySessionForm({
                           on
                             ? status === 'absent'
                               ? 'bg-destructive text-white'
-                              : 'bg-ink text-white'
+                              : 'bg-ink text-on-ink'
                             : 'text-ink-2 hover:text-ink',
                         )}
                       >
@@ -356,7 +356,7 @@ export function TodaySessionForm({
                         onClick={() => updateDraft(student.id, { kind })}
                         className={cn(
                           'h-8 rounded-full px-3 text-meta font-semibold transition-colors',
-                          draft.kind === kind ? 'bg-ink text-white' : 'bg-fill text-ink',
+                          draft.kind === kind ? 'bg-ink text-on-ink' : 'bg-fill text-ink',
                         )}
                       >
                         {t(`kinds.${kind}`)}

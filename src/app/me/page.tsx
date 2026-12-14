@@ -7,6 +7,7 @@ import {
   ChatCircleIcon,
   GearSixIcon,
   GlobeSimpleIcon,
+  MoonIcon,
   MosqueIcon,
   PlusIcon,
   SignOutIcon,
@@ -19,7 +20,10 @@ import { getMyCircles, type MyCirclesResult } from '@/core/circles'
 import { formatSurahRange } from '@/core/progress'
 import { MyOverallHeatmap } from '@/features/circles/components/my-overall-heatmap'
 import { logoutAction } from '@/features/auth/actions'
+import { cookies } from 'next/headers'
 import { LocaleSwitcher } from '@/components/shell/locale-switcher'
+import { ThemeSwitch } from '@/components/shell/theme-toggle'
+import { THEME_COOKIE, parseTheme } from '@/lib/theme'
 import { PageHeader } from '@/components/shell/page-header'
 import { MosqueAvatar } from '@/components/social/mosque-avatar'
 import { VerifiedSeal } from '@/components/social/verified-seal'
@@ -218,7 +222,7 @@ export default async function MePage() {
                     <MosqueAvatar name={child.studentName} size={40} ring="seen" />
                     <RowText name={child.studentName} meta={meta} />
                     {child.unreadMessages > 0 && (
-                      <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-gold px-2 text-meta font-semibold text-ink">
+                      <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-gold px-2 text-meta font-semibold text-brand-navy">
                         <ChatCircleIcon weight="fill" aria-hidden="true" className="size-3.5" />
                         <span className="sr-only">
                           {t('unreadMessages', { count: child.unreadMessages })}
@@ -297,6 +301,7 @@ export default async function MePage() {
 
 async function SettingsSection({ signedIn }: { signedIn: boolean }) {
   const t = await getTranslations('pages.meScreen')
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value)
   return (
     <section aria-labelledby="me-settings">
       <hr className="mt-3 border-0 border-t border-line" />
@@ -309,6 +314,15 @@ async function SettingsSection({ signedIn }: { signedIn: boolean }) {
           <span className="flex-1 text-body">{t('language')}</span>
           <span className="text-small text-ink-2">{t('languageName')}</span>
           <LocaleSwitcher />
+        </li>
+        <li className="flex min-h-14 items-center gap-3 px-4 py-2">
+          <RowIcon>
+            <MoonIcon />
+          </RowIcon>
+          <label htmlFor="me-theme" className="flex-1 cursor-pointer text-body">
+            {t('darkMode')}
+          </label>
+          <ThemeSwitch id="me-theme" initial={theme} />
         </li>
         {signedIn && (
           <li>

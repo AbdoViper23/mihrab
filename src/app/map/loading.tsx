@@ -4,7 +4,7 @@ export default function MapLoading() {
     <div
       data-bleed=""
       aria-busy="true"
-      className="fixed inset-x-0 top-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-10 animate-pulse bg-[#eceef1] md:start-[72px] md:bottom-0 lg:start-[244px]"
+      className="fixed inset-x-0 top-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-10 animate-pulse bg-muted md:start-[72px] md:bottom-0 lg:start-[244px]"
     >
       <div className="mx-auto flex max-w-[584px] flex-col gap-2 px-3 pt-[calc(env(safe-area-inset-top)+12px)]">
         <div className="flex gap-2">

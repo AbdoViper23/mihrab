@@ -165,7 +165,7 @@ export function NewCircleForm({ managedMosques, initialType = null }: NewCircleF
                 className={cn(
                   'flex flex-col gap-4 rounded-xl border p-5 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                   selected
-                    ? 'border-ink bg-[#f7f8fb] shadow-[inset_0_0_0_1px_var(--ink)]'
+                    ? 'border-ink bg-tint shadow-[inset_0_0_0_1px_var(--ink)]'
                     : 'border-line hover:border-seen',
                 )}
               >
@@ -173,7 +173,7 @@ export function NewCircleForm({ managedMosques, initialType = null }: NewCircleF
                   <span
                     className={cn(
                       'grid size-14 shrink-0 place-items-center rounded-xl transition-colors',
-                      selected ? 'bg-ink text-white' : 'bg-tint text-ink',
+                      selected ? 'bg-ink text-on-ink' : 'bg-tint text-ink',
                     )}
                   >
                     <KindIcon aria-hidden="true" className="size-8" weight={selected ? 'fill' : 'regular'} />
@@ -226,7 +226,7 @@ export function NewCircleForm({ managedMosques, initialType = null }: NewCircleF
 
       {/* Chosen type */}
       <div className="mx-4 mt-3 flex items-center gap-3 rounded-xl border border-line p-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-ink text-white">
+        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-ink text-on-ink">
           <TypeIcon weight="fill" aria-hidden="true" className="size-6" />
         </span>
         <div className="min-w-0 flex-1 text-start">

@@ -9,7 +9,7 @@ function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimi
     <SwitchPrimitive.Root
       data-slot="switch"
       className={cn(
-        'peer inline-flex h-[26px] w-11 shrink-0 cursor-pointer items-center rounded-full border border-transparent p-[2px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-ink data-[state=unchecked]:bg-seen',
+        'peer inline-flex h-[26px] w-11 shrink-0 cursor-pointer items-center rounded-full border border-transparent p-[2px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-ink dark:data-[state=checked]:bg-gold data-[state=unchecked]:bg-seen',
         className,
       )}
       {...props}

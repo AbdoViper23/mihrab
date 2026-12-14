@@ -172,7 +172,7 @@ export function ProfileHero({
             <p className="mt-1 text-small text-ivory/70">{t('profile.claim.body')}</p>
             <Link
               href={`/mosques/${mosque.slug}/claim`}
-              className="mt-3 inline-flex h-9 items-center justify-center rounded-full bg-gold px-5 text-small font-semibold text-ink transition-colors hover:bg-[#e0ad24] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              className="mt-3 inline-flex h-9 items-center justify-center rounded-full bg-gold px-5 text-small font-semibold text-brand-navy transition-colors hover:bg-[#e0ad24] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
               {t('profile.claim.cta')}
             </Link>

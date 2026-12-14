@@ -79,7 +79,7 @@ export function FollowMosqueButton({
           'inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-5 text-body font-semibold transition-colors active:opacity-70 disabled:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
           following
             ? 'bg-hero-3 text-ivory shadow-[inset_0_0_0_1px_rgb(247_243_234/0.14)] hover:bg-[#22345a]'
-            : 'bg-gold text-ink hover:bg-[#e0ad24]',
+            : 'bg-gold text-brand-navy hover:bg-[#e0ad24]',
           className,
         )}
       >

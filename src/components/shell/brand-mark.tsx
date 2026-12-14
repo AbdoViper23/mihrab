@@ -28,11 +28,12 @@ export function BrandSymbol({
 }: BrandSymbolProps) {
   const dots = variant === 'full' ? FULL_DOTS : SMALL_DOTS
   const r = variant === 'full' ? 11.5 : 19
-  const fill = tone === 'navy' ? '#1B2A4A' : '#F7F3EA'
+  // navy follows the text colour (`text-ink`), so the logo flips to light in dark mode
+  const fill = tone === 'navy' ? 'currentColor' : '#F7F3EA'
   return (
     <svg
       viewBox="0 0 256 256"
-      className={cn('shrink-0', className)}
+      className={cn('shrink-0', tone === 'navy' && 'text-ink', className)}
       role={title ? 'img' : undefined}
       aria-hidden={title ? undefined : true}
     >

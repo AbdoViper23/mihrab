@@ -160,7 +160,7 @@ export default async function CirclesPage() {
               <ChatsCircleIcon weight={child.unreadMessages > 0 ? 'fill' : 'regular'} />
               {t('detail.tabs.chat')}
               {child.unreadMessages > 0 && (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1.5 text-[11px] font-semibold tabular-nums text-ink">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1.5 text-[11px] font-semibold tabular-nums text-brand-navy">
                   {child.unreadMessages}
                   <span className="sr-only">{t('list.unreadMessages', { count: child.unreadMessages })}</span>
                 </span>
@@ -186,9 +186,9 @@ export default async function CirclesPage() {
         <div className="px-4 pt-4">
           <Link
             href="/circles/new"
-            className="flex items-center gap-3 rounded-xl bg-ink p-4 text-white transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="flex items-center gap-3 rounded-xl bg-ink p-4 text-on-ink transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gold text-ink">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gold text-brand-navy">
               <PlusIcon weight="bold" aria-hidden="true" className="size-6" />
             </span>
             <span className="min-w-0 flex-1 text-start">

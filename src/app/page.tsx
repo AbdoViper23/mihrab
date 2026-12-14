@@ -56,7 +56,7 @@ export default async function HomePage({
           <Link
             href="/map"
             aria-label={t('topbar.mapLabel')}
-            className="me-1 inline-flex h-8 items-center gap-1.5 rounded-full bg-fill ps-2.5 pe-3 text-small font-semibold transition-colors hover:bg-[#e3e3e3]"
+            className="me-1 inline-flex h-8 items-center gap-1.5 rounded-full bg-fill ps-2.5 pe-3 text-small font-semibold transition-colors hover:bg-fill-2"
           >
             <MapTrifoldIcon className="size-5" />
             {t('topbar.map')}

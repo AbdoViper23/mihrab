@@ -15,6 +15,7 @@ import { setWorkerUrl } from 'maplibre-gl';
 
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTheme } from '@/components/shell/theme-toggle';
 import Map, {
   AttributionControl,
   Marker,
@@ -70,6 +71,8 @@ export interface MosqueMapProps {
 setWorkerUrl('/vendor/maplibre-gl-worker.mjs');
 
 const OPENFREEMAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
+// Dark navy style for dark mode (same tiles, same attribution).
+const OPENFREEMAP_STYLE_DARK = 'https://tiles.openfreemap.org/styles/fiord';
 const DEFAULT_CENTER = { lat: 30.0444, lng: 31.2357 }; // Cairo
 const DEFAULT_ZOOM = 11;
 
@@ -96,6 +99,7 @@ export function MosqueMap({
   showNavigation = true,
   recenterKey = 0,
 }: MosqueMapProps) {
+  const theme = useTheme();
   const mapRef = useRef<MapRef | null>(null);
   const [internalSelectedId, setSelectedId] = useState<string | null>(null);
   const selectedId =
@@ -170,7 +174,7 @@ export function MosqueMap({
           longitude: center.lng,
           zoom,
         }}
-        mapStyle={OPENFREEMAP_STYLE}
+        mapStyle={theme === 'dark' ? OPENFREEMAP_STYLE_DARK : OPENFREEMAP_STYLE}
         attributionControl={false}
         onClick={handleMapClick}
         onMoveEnd={handleMoveEnd}

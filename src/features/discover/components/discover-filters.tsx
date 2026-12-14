@@ -32,8 +32,8 @@ const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const
 
 const chip =
   'relative inline-flex h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-small font-medium transition-colors before:absolute before:inset-x-0 before:-inset-y-[5px] before:content-[""] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60'
-const chipOff = 'bg-fill text-ink hover:bg-[#e3e3e3]'
-const chipOn = 'bg-ink text-white'
+const chipOff = 'bg-fill text-ink hover:bg-fill-2'
+const chipOn = 'bg-ink text-on-ink'
 
 /** Shared URL navigation with optimistic chip state. */
 function useDiscoverNavigation(state: DiscoverState) {
@@ -251,7 +251,7 @@ export function DiscoverFilters({ state, autoNearMe = false }: DiscoverFiltersPr
             aria-label={t('filters.audienceLabel')}
             className={cn(
               'h-[34px] w-auto gap-1.5 rounded-full border-0 px-3.5 text-small font-medium md:h-[34px] md:text-small',
-              optimistic.audience ? 'bg-ink text-white [&_svg]:text-white/80' : 'bg-fill text-ink',
+              optimistic.audience ? 'bg-ink text-on-ink [&_svg]:text-on-ink/80' : 'bg-fill text-ink',
             )}
           >
             <SelectValue placeholder={t('filters.allAudiences')} />

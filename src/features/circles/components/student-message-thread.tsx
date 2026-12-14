@@ -147,7 +147,7 @@ export function StudentMessageThread({
                     <div
                       className={cn(
                         'max-w-full whitespace-pre-wrap break-words rounded-[20px] px-3.5 py-2 text-start text-body leading-normal',
-                        mine ? 'bg-ink text-white' : 'bg-fill text-ink',
+                        mine ? 'bg-ink text-on-ink' : 'bg-fill text-ink',
                         mine && lastOfGroup && 'rounded-ee-[6px]',
                         !mine && lastOfGroup && 'rounded-es-[6px]',
                       )}
@@ -201,13 +201,13 @@ export function StudentMessageThread({
           placeholder={t('messagePlaceholder')}
           rows={1}
           maxLength={4000}
-          className="max-h-32 min-h-11 flex-1 resize-none rounded-[22px] border border-input bg-[#fafafa] px-4 py-2.5 text-base text-ink [field-sizing:content] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:bg-card focus-visible:outline-none md:text-body"
+          className="max-h-32 min-h-11 flex-1 resize-none rounded-[22px] border border-input bg-field px-4 py-2.5 text-base text-ink [field-sizing:content] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:bg-card focus-visible:outline-none md:text-body"
         />
         <button
           type="submit"
           disabled={isPending || !body.trim()}
           aria-label={isPending ? t('sendingMessage') : t('sendMessage')}
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-white transition-opacity disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-on-ink transition-opacity disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {isPending ? (
             <CircleNotchIcon className="size-5 animate-spin" />

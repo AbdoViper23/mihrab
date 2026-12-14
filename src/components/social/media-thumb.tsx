@@ -46,7 +46,7 @@ export function MediaThumb({
   const small = aspect !== '16/9'
 
   return (
-    <div className={cn('relative w-full overflow-hidden bg-[#f3f4f6]', ASPECT[aspect], className)}>
+    <div className={cn('relative w-full overflow-hidden bg-muted', ASPECT[aspect], className)}>
       {showImage ? (
         <Image
           src={src}
