@@ -1,7 +1,7 @@
 import type { DB } from './client'
 import type { Database, Json } from './database.types'
 import { isUuid } from './mosques'
-import type { CreateCircleValues, CreateInviteValues } from './schemas/circles'
+import type { CreateCircleValues, CreateInviteValues, UpdateCircleValues } from './schemas/circles'
 
 export type CircleRow = Database['public']['Tables']['circles']['Row']
 export type CircleMemberRow = Database['public']['Tables']['circle_members']['Row']
@@ -329,13 +329,14 @@ export async function getCircle(
   }
 }
 
-export async function createCircle(
-  db: DB,
-  values: CreateCircleValues,
-): Promise<CircleRow> {
-  let settingsJson: Json | undefined
-  if (values.type === 'learning' && values.settings) {
-    settingsJson = {
+/** The `circles.settings` JSON for a circle type (same shape create and edit write). */
+export function buildCircleSettings(
+  values:
+    | { type: 'learning'; settings: NonNullable<Extract<CreateCircleValues, { type: 'learning' }>['settings']> }
+    | { type: 'friends'; settings: NonNullable<Extract<CreateCircleValues, { type: 'friends' }>['settings']> },
+): { [key: string]: Json | undefined } {
+  if (values.type === 'learning') {
+    return {
       attendance: values.settings.attendance,
       progress: values.settings.progress,
       grades: values.settings.grades,
@@ -343,14 +344,25 @@ export async function createCircle(
       heatmap: values.settings.heatmap,
       heatmap_goal: values.settings.heatmap_goal,
     }
+  }
+  // Same shape as the create_circle default for friends circles.
+  return {
+    chat: values.settings.chat,
+    habit: null,
+    heatmap: values.settings.heatmap,
+    heatmap_goal: values.settings.heatmap_goal,
+  }
+}
+
+export async function createCircle(
+  db: DB,
+  values: CreateCircleValues,
+): Promise<CircleRow> {
+  let settingsJson: Json | undefined
+  if (values.type === 'learning' && values.settings) {
+    settingsJson = buildCircleSettings({ type: 'learning', settings: values.settings })
   } else if (values.type === 'friends' && values.settings) {
-    // Same shape as the create_circle default for friends circles.
-    settingsJson = {
-      chat: values.settings.chat,
-      habit: null,
-      heatmap: values.settings.heatmap,
-      heatmap_goal: values.settings.heatmap_goal,
-    }
+    settingsJson = buildCircleSettings({ type: 'friends', settings: values.settings })
   }
 
   const { data, error } = await db.rpc('create_circle', {
@@ -367,6 +379,40 @@ export async function createCircle(
   }
 
   return data
+}
+
+/**
+ * Renames / re-describes a circle and replaces its settings. RLS allows staff (owner or
+ * teacher); a refused update changes no row instead of erroring, so that is reported.
+ */
+export async function updateCircle(
+  db: DB,
+  circleId: string,
+  values: UpdateCircleValues,
+): Promise<void> {
+  const settings =
+    values.type === 'learning'
+      ? buildCircleSettings({ type: 'learning', settings: values.settings })
+      : buildCircleSettings({ type: 'friends', settings: values.settings })
+
+  const { data, error } = await db
+    .from('circles')
+    .update({ name: values.name, description: values.description, settings })
+    .eq('id', circleId)
+    .select('id')
+
+  if (error) throw new Error(error.message)
+  if (!data || data.length === 0) throw new Error('Not allowed to edit this circle.')
+}
+
+/**
+ * Deletes a circle; members, students, sessions, progress, chat and check-ins cascade.
+ * RLS allows only the owner; a refused delete removes no row, which is reported.
+ */
+export async function deleteCircle(db: DB, circleId: string): Promise<void> {
+  const { data, error } = await db.from('circles').delete().eq('id', circleId).select('id')
+  if (error) throw new Error(error.message)
+  if (!data || data.length === 0) throw new Error('Not allowed to delete this circle.')
 }
 
 export async function createInvite(

@@ -67,6 +67,25 @@ export const createCircleSchema = z.discriminatedUnion('type', [
   }),
 ])
 
+/**
+ * Editing a circle: name, description and settings. The type can't change after creation,
+ * so it only selects which settings shape applies (the action checks it against the circle).
+ */
+export const updateCircleSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('learning'),
+    name: circleBaseFields.name,
+    description: circleBaseFields.description,
+    settings: learningSettingsSchema,
+  }),
+  z.object({
+    type: z.literal('friends'),
+    name: circleBaseFields.name,
+    description: circleBaseFields.description,
+    settings: friendsSettingsSchema,
+  }),
+])
+
 export const studentNameSchema = z.object({
   display_name: z
     .string()
@@ -95,6 +114,8 @@ export const acceptInviteSchema = z.object({
     .max(64, 'Invite code is too long'),
 })
 
+export type UpdateCircleInput = z.input<typeof updateCircleSchema>
+export type UpdateCircleValues = z.output<typeof updateCircleSchema>
 export type CreateCircleInput = z.input<typeof createCircleSchema>
 export type CreateCircleValues = z.output<typeof createCircleSchema>
 export type CreateInviteInput = z.input<typeof createInviteSchema>

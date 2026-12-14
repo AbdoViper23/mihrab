@@ -320,5 +320,22 @@
   "notConfigured": {
     "title": "Database connection required",
     "description": "Configure Supabase environment variables to use circles."
+  },
+  "edit": {
+    "open": "Edit circle",
+    "title": "Edit circle",
+    "typeNote": "Circle type: {type}. The type can't be changed after the circle is created.",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Circle updated.",
+    "dangerTitle": "Delete this circle",
+    "dangerBody": "Deleting removes the circle for everyone, together with its members, students, sessions, progress, chat and streaks. This can't be undone.",
+    "delete": "Delete circle",
+    "confirmTitle": "Delete “{name}”?",
+    "confirmBody": "Everything in this circle will be deleted for all its members. This can't be undone.",
+    "confirmDelete": "Delete permanently",
+    "deleting": "Deleting…",
+    "cancel": "Cancel",
+    "deleted": "Circle deleted."
   }
 }

@@ -6,8 +6,10 @@ import {
   acceptInvite,
   createCircle,
   createInvite,
+  deleteCircle,
   getInvitePreview,
   revokeInvite,
+  updateCircle,
   type CircleInviteRow,
   type CircleRow,
 } from '@/core/circles'
@@ -55,8 +57,10 @@ import {
   createCircleSchema,
   createInviteSchema,
   studentNameSchema,
+  updateCircleSchema,
   type CreateCircleInput,
   type CreateInviteInput,
+  type UpdateCircleInput,
 } from '@/core/schemas/circles'
 import {
   saveSessionRecordsSchema,
@@ -100,6 +104,82 @@ export async function createCircleAction(
     return { ok: true, data: circle }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to create circle'
+    return { ok: false, error: message }
+  }
+}
+
+/** Edit a circle's name, description and settings (owner or teacher; RLS enforces it). */
+export async function updateCircleAction(
+  circleId: string,
+  input: UpdateCircleInput,
+): Promise<CircleActionResult<null>> {
+  if (!isUuid(circleId)) {
+    return { ok: false, error: 'Invalid circle id' }
+  }
+  const parsed = updateCircleSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid circle details' }
+  }
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    // The type picks the settings shape and can't change: it must match the circle.
+    const { data: current, error: typeErr } = await supabase
+      .from('circles')
+      .select('type')
+      .eq('id', circleId)
+      .maybeSingle()
+    if (typeErr) throw new Error(typeErr.message)
+    if (!current) return { ok: false, error: 'Circle not found.', code: 'FORBIDDEN' }
+    if (current.type !== parsed.data.type) {
+      return { ok: false, error: 'The circle type cannot be changed.' }
+    }
+
+    await updateCircle(supabase, circleId, parsed.data)
+    revalidatePath(`/circles/${circleId}`)
+    revalidatePath('/circles')
+    revalidatePath('/me')
+    return { ok: true, data: null }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to update circle'
+    return { ok: false, error: message }
+  }
+}
+
+/** Delete a circle and everything in it (owner only; RLS enforces it). */
+export async function deleteCircleAction(circleId: string): Promise<CircleActionResult<null>> {
+  if (!isUuid(circleId)) {
+    return { ok: false, error: 'Invalid circle id' }
+  }
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'Supabase is not configured.' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    if (!user) {
+      return { ok: false, error: 'Please sign in first.', code: 'UNAUTHENTICATED' }
+    }
+
+    await deleteCircle(supabase, circleId)
+    revalidatePath('/circles')
+    revalidatePath('/me')
+    return { ok: true, data: null }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to delete circle'
     return { ok: false, error: message }
   }
 }

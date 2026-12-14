@@ -6,6 +6,7 @@ import {
   ChatsCircleIcon,
   LockSimpleIcon,
   MapPinIcon,
+  PencilSimpleIcon,
   WarningCircleIcon,
 } from '@phosphor-icons/react/dist/ssr'
 import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
@@ -22,7 +23,7 @@ import {
 } from '@/core/heatmap'
 import { getTodaySessionState, type TodaySessionState } from '@/core/progress'
 import { listStudents } from '@/core/students'
-import { PageHeader } from '@/components/shell/page-header'
+import { PageHeader, headerIconButton } from '@/components/shell/page-header'
 import { EmptyState } from '@/components/social/empty-state'
 import { CircleHeatmapPanel } from '@/features/circles/components/circle-heatmap-panel'
 import { CircleMemberTabs } from '@/features/circles/components/circle-member-tabs'
@@ -133,7 +134,22 @@ export default async function CircleDetailPage({
 
   return (
     <>
-      <PageHeader back="/circles" title={circle.name} />
+      <PageHeader
+        back="/circles"
+        title={circle.name}
+        end={
+          detail.isStaff ? (
+            <Link
+              href={`/circles/${circle.id}/edit`}
+              aria-label={t('edit.open')}
+              title={t('edit.open')}
+              className={headerIconButton}
+            >
+              <PencilSimpleIcon />
+            </Link>
+          ) : undefined
+        }
+      />
       <CircleColumn className="pb-8">
         {/* Header */}
         <div className="flex items-center gap-4 px-4 pt-5">

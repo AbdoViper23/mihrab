@@ -377,6 +377,29 @@ await ok('check-in privacy: hidden while heatmap_visible=false, visible when tru
   eq(esc.affectedRows, 0, 'self role promotion blocked')
 })
 
+// ---- Edit / delete a circle ----------------------------------------------------
+await ok('circle edit: staff can rename and change settings; a parent cannot', async () => {
+  // (`parent` was promoted to co-teacher earlier in this file; parent2 is still a plain parent.)
+  const role = await db.query(`select role from circle_members where circle_id = $1 and user_id = $2`, [circle.id, users.parent2])
+  eq(role.rows[0]?.role, 'parent', 'parent2 is a parent member')
+  const denied = await as('parent2', `update circles set name = 'Hacked' where id = $1`, [circle.id])
+  eq(denied.affectedRows, 0, 'parent update blocked')
+  const done = await as('teacher', `update circles set name = 'Kids Hifz — Saturdays', settings = settings || '{"grades": true}'::jsonb where id = $1`, [circle.id])
+  eq(done.affectedRows, 1, 'owner updated')
+  const r = await as('teacher', `select name, settings->>'grades' g from circles where id = $1`, [circle.id])
+  eq([r.rows[0].name, r.rows[0].g], ['Kids Hifz — Saturdays', 'true'], 'updated values')
+})
+await ok('circle delete: only the owner; chat and check-ins go with it', async () => {
+  const notOwner = await as('follower', `delete from circles where id = $1`, [friendsCircle.id])
+  eq(notOwner.affectedRows, 0, 'member delete blocked')
+  const gone = await as('teacher', `delete from circles where id = $1`, [friendsCircle.id])
+  eq(gone.affectedRows, 1, 'owner deleted')
+  const left = await db.query(`select (select count(*) from circle_messages where circle_id = $1)::int m,
+                                      (select count(*) from circle_heatmap_checkins where circle_id = $1)::int c,
+                                      (select count(*) from circle_members where circle_id = $1)::int mem`, [friendsCircle.id])
+  eq(left.rows[0], { m: 0, c: 0, mem: 0 }, 'cascaded rows')
+})
+
 const noRls = await db.query(`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`)
 await ok('every public table has RLS', async () => eq(noRls.rows.map(r => r.relname), [], 'tables without RLS'))
 const openDefiner = await db.query(`select proname from pg_proc where pronamespace = 'public'::regnamespace and prosecdef

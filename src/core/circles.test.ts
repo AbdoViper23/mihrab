@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { DB } from './client'
-import { acceptInvite, createCircle, createInvite, getInvitePreview } from './circles'
+import {
+  acceptInvite,
+  createCircle,
+  createInvite,
+  deleteCircle,
+  getInvitePreview,
+  updateCircle,
+} from './circles'
 import { addStudent, renameStudent, removeStudent } from './students'
 import { createCircleSchema, createInviteSchema } from './schemas/circles'
 
@@ -140,5 +147,64 @@ describe('circles & students core helpers', () => {
 
     await removeStudent(db, '22222222-2222-4222-8222-222222222222')
     expect(deleteEq).toHaveBeenCalledWith('id', '22222222-2222-4222-8222-222222222222')
+  })
+})
+
+describe('editing and deleting a circle', () => {
+  function chain(result: { data: unknown; error: unknown }) {
+    const calls: Record<string, unknown[]> = {}
+    const builder: Record<string, unknown> = {}
+    for (const m of ['update', 'delete', 'eq', 'select']) {
+      builder[m] = vi.fn((...args: unknown[]) => {
+        calls[m] = args
+        return m === 'select' ? Promise.resolve(result) : builder
+      })
+    }
+    const from = vi.fn(() => builder)
+    return { db: { from } as unknown as DB, calls, from }
+  }
+
+  it('updates name, description and the whole settings object (friends keep habit: null)', async () => {
+    const { db, calls, from } = chain({ data: [{ id: 'c1' }], error: null })
+    await updateCircle(db, 'c1', {
+      type: 'friends',
+      name: 'Fajr Friends',
+      description: null,
+      settings: { chat: false, heatmap: true, heatmap_goal: 'One page' },
+    })
+    expect(from).toHaveBeenCalledWith('circles')
+    expect(calls.update?.[0]).toEqual({
+      name: 'Fajr Friends',
+      description: null,
+      settings: { chat: false, habit: null, heatmap: true, heatmap_goal: 'One page' },
+    })
+    expect(calls.eq).toEqual(['id', 'c1'])
+  })
+
+  it('treats a silent RLS refusal (no row changed) as an error', async () => {
+    const { db } = chain({ data: [], error: null })
+    await expect(
+      updateCircle(db, 'c1', {
+        type: 'learning',
+        name: 'Kids Hifz',
+        description: null,
+        settings: {
+          attendance: true,
+          progress: true,
+          grades: false,
+          parent_notes: true,
+          heatmap: false,
+          heatmap_goal: null,
+        },
+      }),
+    ).rejects.toThrow(/not allowed/i)
+    await expect(deleteCircle(chain({ data: [], error: null }).db, 'c1')).rejects.toThrow(/not allowed/i)
+  })
+
+  it('deletes by id', async () => {
+    const { db, calls } = chain({ data: [{ id: 'c1' }], error: null })
+    await deleteCircle(db, 'c1')
+    expect(calls.delete).toEqual([])
+    expect(calls.eq).toEqual(['id', 'c1'])
   })
 })
