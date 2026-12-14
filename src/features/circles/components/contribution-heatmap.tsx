@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import {
   getBinaryHeatmapLevel,
@@ -42,6 +42,7 @@ export function ContributionHeatmap({
 }: ContributionHeatmapProps) {
   const locale = useLocale()
   const t = useTranslations('circles.detail.heatmap')
+  const scrollRef = useRef<HTMLDivElement>(null)
 
   const { columns, monthHeaders, dayLabels } = useMemo(() => {
     const range = getHeatmapRange(today, weeks)
@@ -102,6 +103,15 @@ export function ContributionHeatmap({
     return `${label} — ${t('tooltipCount', { count })}`
   }
 
+  // Like GitHub, open on the most recent weeks (the grid is wider than most screens).
+  // In RTL the newest column sits at the left end, which Chrome reports as a negative scrollLeft.
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const rtl = getComputedStyle(el).direction === 'rtl'
+    el.scrollLeft = rtl ? -el.scrollWidth : el.scrollWidth
+  }, [columns.length])
+
   return (
     <div className="flex flex-col gap-2.5">
       {(title || subtitle) && (
@@ -111,7 +121,7 @@ export function ContributionHeatmap({
         </div>
       )}
 
-      <div className="overflow-x-auto pb-1 [scrollbar-width:thin]">
+      <div ref={scrollRef} className="overflow-x-auto pb-1 [scrollbar-width:thin]">
         <div className="inline-flex flex-col gap-1">
           {/* Month headers row */}
           <div className="flex items-end ps-6 text-[10px] leading-none text-ink-2">
