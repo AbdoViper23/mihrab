@@ -12,7 +12,7 @@ import {
 import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { getSiteUrl } from '@/lib/site-url'
 import { getCircle, listInvites, parseLearningSettings } from '@/core/circles'
-import { listCircleMessages } from '@/core/circle-chat'
+import { getCircleChatUnread, listCircleMessages } from '@/core/circle-chat'
 import {
   getCircleAggregateHeatmap,
   getHeatmapRange,
@@ -38,6 +38,7 @@ import {
   TypeChip,
 } from '@/features/circles/components/circle-ui'
 import { enabledFeatures, readFriendsChat } from '@/features/circles/settings'
+import { ChatEntryCard } from '@/features/chat/components/chat-entry-card'
 
 export default async function CircleDetailPage({
   params,
@@ -75,11 +76,13 @@ export default async function CircleDetailPage({
   }
 
   const { circle } = detail
+  const chatOn = Boolean(detail.myRole) && (circle.type === 'learning' || readFriendsChat(circle.settings))
+  // Old links (?tab=chat) and notifications land on the chat screen.
+  if (tab === 'chat' && chatOn) redirect(`/circles/${id}/chat`)
   const sessionDate = new Date().toISOString().slice(0, 10)
   const settings = parseLearningSettings(circle.settings)
   const heatmapSettings = readHeatmapSettings(circle.settings)
   const features = enabledFeatures(circle.type, circle.settings)
-  const groupChat = circle.type === 'friends' && readFriendsChat(circle.settings)
   const emptyTodayState: TodaySessionState = {
     session: null,
     attendanceByStudent: {},
@@ -89,15 +92,14 @@ export default async function CircleDetailPage({
   const heatmapRange = getHeatmapRange(sessionDate, 52)
   const shouldLoadHeatmap = Boolean(detail.myRole && heatmapSettings.enabled)
 
-  const [students, invites, todayState, initialMessages, heatmapData] = await Promise.all([
+  const [students, invites, todayState, latestMessages, chatUnread, heatmapData] = await Promise.all([
     detail.isStaff ? listStudents(supabase, id) : Promise.resolve([]),
     detail.isStaff ? listInvites(supabase, id) : Promise.resolve([]),
     detail.isStaff && circle.type === 'learning'
       ? getTodaySessionState(supabase, id, sessionDate)
       : Promise.resolve(emptyTodayState),
-    detail.myRole
-      ? listCircleMessages(supabase, id, { limit: 50, currentUserId: user.id })
-      : Promise.resolve([]),
+    chatOn ? listCircleMessages(supabase, id, { limit: 1, currentUserId: user.id }) : Promise.resolve([]),
+    chatOn ? getCircleChatUnread(supabase) : Promise.resolve(new Map<string, number>()),
     shouldLoadHeatmap
       ? Promise.all([
           getMyCircleCheckins(supabase, id, user.id, heatmapRange.from, heatmapRange.to),
@@ -202,6 +204,26 @@ export default async function CircleDetailPage({
           </ul>
         )}
 
+        {chatOn && (
+          <div className="pt-5">
+            <ChatEntryCard
+              href={`/circles/${circle.id}/chat`}
+              kind={circle.type === 'friends' ? 'group' : 'announcements'}
+              unread={chatUnread.get(circle.id) ?? 0}
+              last={
+                latestMessages[0]
+                  ? {
+                      body: latestMessages[0].body,
+                      authorName: latestMessages[0].author_name,
+                      mine: latestMessages[0].author_id === user.id,
+                      at: latestMessages[0].created_at,
+                    }
+                  : null
+              }
+            />
+          </div>
+        )}
+
         <div className="pt-5">
           {detail.isStaff ? (
             <CircleStaffTabs
@@ -210,7 +232,6 @@ export default async function CircleDetailPage({
               circleName={circle.name}
               circleType={circle.type}
               settings={settings}
-              groupChat={groupChat}
               sessionDate={sessionDate}
               todayState={todayState}
               siteUrl={getSiteUrl()}
@@ -218,7 +239,6 @@ export default async function CircleDetailPage({
               invites={invites}
               members={detail.members}
               currentUserId={user.id}
-              initialMessages={initialMessages}
               heatmapPanel={heatmapPanel}
             />
           ) : !detail.myRole ? (
@@ -229,10 +249,6 @@ export default async function CircleDetailPage({
           ) : (
             <CircleMemberTabs
               initialTab={tab}
-              circleId={circle.id}
-              circleType={circle.type}
-              currentUserId={user.id}
-              initialMessages={initialMessages}
               heatmapPanel={heatmapPanel}
               overview={
                 circle.type === 'friends' ? (
@@ -251,7 +267,11 @@ export default async function CircleDetailPage({
                           {detail.myChildren.map((child) => (
                             <li key={child.id}>
                               <Link
-                                href={`/circles/${circle.id}/students/${child.id}`}
+                                href={
+                                  settings.parent_notes
+                                    ? `/circles/${circle.id}/students/${child.id}/chat`
+                                    : `/circles/${circle.id}/students/${child.id}`
+                                }
                                 className="flex min-h-16 items-center gap-3 px-4 py-2 transition-colors hover:bg-muted/60"
                               >
                                 <CircleAvatar name={child.display_name} size={44} ring="fresh" />

@@ -1,6 +1,6 @@
 'use client'
 
-import { useTransition, type ReactNode } from 'react'
+import { useEffect, useState, useTransition, type ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
@@ -21,9 +21,11 @@ import type { Icon } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import { logoutAction } from '@/features/auth/actions'
 import {
+  NOTIFICATION_RECEIVED_EVENT,
   UnreadBadge,
   useUnreadNotifications,
 } from '@/features/notifications/components/notification-bell'
+import { getChatUnreadAction } from '@/features/circles/actions'
 import { setLocaleAction } from '@/i18n/actions'
 import type { Theme } from '@/lib/theme'
 import { SidebarThemeSwitch } from './theme-toggle'
@@ -36,9 +38,42 @@ export interface ShellUser {
   displayName: string
 }
 
+/**
+ * Unread messages for the Circles tab: from the server on first load, then refreshed on every
+ * navigation (the layout doesn't re-render) and when a new private message arrives.
+ */
+function useChatUnread(userId: string | null, initial: number, pathname: string): number {
+  const [count, setCount] = useState(initial)
+  useEffect(() => {
+    if (!userId) return
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      void getChatUnreadAction().then((n) => {
+        if (!cancelled) setCount(n)
+      })
+    }, 400)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [userId, pathname])
+  useEffect(() => {
+    if (!userId) return
+    const onNotification = (e: Event) => {
+      const row = (e as CustomEvent<{ type?: string; link?: string | null }>).detail
+      if (row?.type === 'message.new' && row.link !== window.location.pathname) setCount((n) => n + 1)
+    }
+    window.addEventListener(NOTIFICATION_RECEIVED_EVENT, onNotification)
+    return () => window.removeEventListener(NOTIFICATION_RECEIVED_EVENT, onNotification)
+  }, [userId])
+  return userId ? count : 0
+}
+
 interface AppNavProps {
   user: ShellUser | null
   initialUnreadCount?: number
+  /** Unread chat messages (Circles tab badge). */
+  initialChatUnread?: number
   theme?: Theme
 }
 
@@ -80,10 +115,11 @@ function MeAvatar({ user, active, size }: { user: ShellUser; active: boolean; si
  * - Desktop (md+): fixed start sidebar, 72px icon rail on md, 244px with labels on lg+.
  * One realtime subscription feeds the Activity badge in both.
  */
-export function AppNav({ user, initialUnreadCount = 0, theme = 'light' }: AppNavProps) {
+export function AppNav({ user, initialUnreadCount = 0, initialChatUnread = 0, theme = 'light' }: AppNavProps) {
   const pathname = usePathname()
   const t = useTranslations('common')
   const unread = useUnreadNotifications(user?.id ?? null, initialUnreadCount)
+  const chatUnread = useChatUnread(user?.id ?? null, initialChatUnread, pathname)
   const meHref = user ? '/me' : '/login?next=%2Fme'
 
   const sidebarItems: Array<{ key: NavKey; href: string; icon: Icon }> = [
@@ -110,6 +146,7 @@ export function AppNav({ user, initialUnreadCount = 0, theme = 'light' }: AppNav
           style={{ width: size, height: size }}
         />
         {key === 'activity' && <UnreadBadge count={unread} />}
+        {key === 'circles' && <UnreadBadge count={chatUnread} />}
       </span>
     )
   }

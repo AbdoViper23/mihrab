@@ -359,15 +359,24 @@ export async function sendMessage(
   db: DB,
   studentId: string,
   body: string,
+  opts: { id?: string } = {},
 ): Promise<StudentMessageRow> {
   const { data, error } = await db
     .from('student_messages')
     .insert({
       student_id: studentId,
       body: body.trim(),
+      // Client-picked id: the optimistic bubble and the stored message are the same one.
+      ...(opts.id ? { id: opts.id } : {}),
     })
     .select('*')
     .single()
+
+  // A retry of a message that already went through: return the stored one.
+  if (error?.code === '23505' && opts.id) {
+    const existing = await db.from('student_messages').select('*').eq('id', opts.id).maybeSingle()
+    if (existing.data) return existing.data
+  }
 
   if (error) {
     throw new Error(`Failed to send message: ${error.message}`)
@@ -376,19 +385,27 @@ export async function sendMessage(
   return data
 }
 
+/**
+ * Mark a student's notifications read: `progress` when the progress page opens, `messages`
+ * when the private chat opens (both links: the student page, and its /chat screen).
+ */
 export async function markStudentNotificationsRead(
   db: DB,
   circleId: string,
   studentId: string,
+  scope: 'all' | 'progress' | 'messages' = 'all',
 ): Promise<void> {
   if (!isUuid(circleId) || !isUuid(studentId)) return
 
   const link = `/circles/${circleId}/students/${studentId}`
-  await db
+  let query = db
     .from('notifications')
     .update({ read_at: new Date().toISOString() })
-    .eq('link', link)
+    .in('link', [link, `${link}/chat`])
     .is('read_at', null)
+  if (scope === 'progress') query = query.neq('type', 'message.new')
+  if (scope === 'messages') query = query.eq('type', 'message.new')
+  await query
 }
 
 export type { ProgressKind }

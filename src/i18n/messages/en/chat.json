@@ -1,0 +1,82 @@
+{
+  "inbox": {
+    "title": "Messages",
+    "subtitle": "Your circle chats and private threads with teachers, in one place.",
+    "empty": "No conversations yet. Join or start a circle to chat.",
+    "you": "You",
+    "noMessages": "No messages yet. Say salam.",
+    "announcements": "Announcements",
+    "private": "Private",
+    "unread": "{count, plural, one {# unread message} other {# unread messages}}",
+    "open": "Open chat with {name}",
+    "noAnnouncements": "No announcements yet."
+  },
+  "screen": {
+    "back": "Back",
+    "info": "Circle details",
+    "members": "{count, plural, one {# member} other {# members}}",
+    "announcements": "Announcements from the teachers",
+    "announcementsStaff": "Announcements · everyone in the circle reads them",
+    "private": "Private · teachers and {student}'s parent"
+  },
+  "thread": {
+    "listLabel": "Messages",
+    "newMessages": "New messages",
+    "jumpToLatest": "Jump to latest messages",
+    "newBelow": "{count, plural, one {# new message} other {# new messages}}",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "you": "You",
+    "sending": "Sending…",
+    "failed": "Not sent. Tap to retry",
+    "sent": "Sent",
+    "options": "Message options",
+    "replyTo": "Reply to {name}",
+    "showOriginal": "Show the original message",
+    "privateNotice": "Only the teachers and {student}'s parent can read this chat.",
+    "emptyTitle": "No messages yet",
+    "emptyFriends": "Say salam and start the conversation with your circle.",
+    "emptyStaff": "Post a reminder or an announcement for everyone in this circle.",
+    "emptyMember": "Announcements from the circle's teachers will appear here.",
+    "emptyPrivate": "Ask about progress, an absence, or anything about your child.",
+    "emptyPrivateStaff": "Send a note to the parent: progress, homework, or a reminder."
+  },
+  "composer": {
+    "placeholder": "Write a message…",
+    "announcePlaceholder": "Write an announcement for the circle…",
+    "send": "Send",
+    "replyingTo": "Replying to {name}",
+    "cancelReply": "Cancel reply"
+  },
+  "actions": {
+    "react": "React",
+    "reactWith": "React with {emoji}",
+    "reply": "Reply",
+    "copy": "Copy text",
+    "copied": "Copied",
+    "delete": "Delete",
+    "deleteTitle": "Delete this message for everyone?",
+    "deleteConfirm": "Yes, delete",
+    "cancel": "Cancel",
+    "deleted": "Message deleted",
+    "retry": "Send again",
+    "discard": "Discard"
+  },
+  "readOnly": {
+    "title": "Only teachers post here",
+    "body": "Tap a message to react to it.",
+    "messageTeacher": "Message the teacher about {student}"
+  },
+  "entry": {
+    "group": "Circle chat",
+    "announcements": "Circle announcements",
+    "private": "Chat with the teachers",
+    "privateStaff": "Chat with the parent",
+    "empty": "No messages yet. Open the chat",
+    "newCount": "{count} new"
+  },
+  "errors": {
+    "delete": "Couldn't delete the message. Try again.",
+    "react": "Couldn't save your reaction. Try again."
+  }
+}

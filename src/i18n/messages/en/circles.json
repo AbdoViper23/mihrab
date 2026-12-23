@@ -24,8 +24,7 @@
     "grades": "Grades",
     "parentChat": "Teacher ↔ parent chat",
     "groupChat": "Group chat",
-    "heatmap": "Consistency heatmap",
-    "nextUpdate": "Next update"
+    "heatmap": "Consistency heatmap"
   },
   "list": {
     "title": "Circles",
@@ -148,38 +147,11 @@
       "legendLess": "Less",
       "legendMore": "More"
     },
-    "circleChat": {
-      "listLabel": "Circle messages",
-      "emptyTitle": "No messages yet",
-      "emptyFriendsBody": "Say salam and start the conversation with your circle.",
-      "emptyLearningStaffBody": "Post announcements or reminders for everyone in this circle.",
-      "emptyLearningMemberBody": "Updates from the circle teachers will appear here.",
-      "readOnlyNotice": "Only circle admins can post messages here. You can react to updates with 👍, ❤️, 🤲, or ✅.",
-      "placeholder": "Write a message…",
-      "send": "Send",
-      "sending": "Sending…",
-      "deleteMessage": "Delete message",
-      "deleted": "Message deleted.",
-      "reactWith": "React with {emoji}"
-    },
-    "groupChat": {
-      "title": "Group chat is coming",
-      "body": "Group chat for friends circles opens in the next update. For now, invite your friends and share the circle link.",
-      "offTitle": "Group chat is off",
-      "offBody": "This circle was created without a group chat."
-    },
     "progressTab": {
       "intro": "Open a student to see their full timeline of attendance and progress.",
       "today": "Today: {status}",
       "notMarked": "Not marked today",
       "empty": "No students yet. Add them in the Roster tab."
-    },
-    "chatTab": {
-      "intro": "Each student has a private thread between the teachers and that student's parents.",
-      "parents": "{count, plural, one {1 parent in the chat} other {# parents in the chat}}",
-      "noParent": "No parent yet",
-      "openChat": "Open chat",
-      "empty": "No students yet. Add them in the Roster tab, then invite their parents."
     },
     "session": {
       "title": "Today's session",
@@ -298,14 +270,6 @@
     "fluency": "Fluency",
     "stars": "{count} of 5",
     "gradeLabel": "Grade {grade}",
-    "chatWith": "Teachers and {student}'s parents",
-    "chatPrivate": "Only the teachers and {student}'s parents can read this chat.",
-    "messagesEmpty": "No messages yet",
-    "messagesEmptyBody": "Say salam and start the conversation.",
-    "messagePlaceholder": "Write a message…",
-    "sendMessage": "Send",
-    "sendingMessage": "Sending…",
-    "messageSent": "Message sent.",
     "you": "You",
     "today": "Today",
     "yesterday": "Yesterday"

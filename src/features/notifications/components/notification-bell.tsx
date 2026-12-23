@@ -73,8 +73,10 @@ export function useUnreadNotifications(userId: string | null, initialUnreadCount
         },
         (payload) => {
           const row = payload.new as NotificationRow
-          setUnread((prev) => prev + 1)
           window.dispatchEvent(new CustomEvent(NOTIFICATION_RECEIVED_EVENT, { detail: row }))
+          // Already looking at it (e.g. the chat this message is in): it opens read, no toast.
+          if (row.link && row.link === window.location.pathname) return
+          setUnread((prev) => prev + 1)
 
           const title = formatNotificationTitle(row, (key, values) =>
             tNotif(key as Parameters<typeof tNotif>[0], values),

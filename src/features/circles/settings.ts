@@ -1,14 +1,13 @@
 import type { Json } from '@/core/database.types'
-import { parseLearningSettings, type CircleType, type LearningCircleSettings } from '@/core/circles'
+import {
+  parseLearningSettings,
+  readFriendsChat,
+  type CircleType,
+  type LearningCircleSettings,
+} from '@/core/circles'
 import { readHeatmapSettings } from '@/core/heatmap'
 
-/** A friends circle's settings: `{ chat, heatmap, heatmap_goal }` (create_circle default `chat: true`). */
-export function readFriendsChat(raw: Json): boolean {
-  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
-    return (raw as Record<string, unknown>).chat !== false
-  }
-  return true
-}
+export { readFriendsChat }
 
 export type CircleFeature =
   | 'attendance'

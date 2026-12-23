@@ -149,14 +149,14 @@ isOneToOne: false
                   ]
                 },"circle_messages": {
                   Row: {
-                    "author_id": string,"body": string,"circle_id": string,"created_at": string,"id": string
+                    "author_id": string,"body": string,"circle_id": string,"created_at": string,"id": string,"reply_to": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id"?: string,"body": string,"circle_id": string,"created_at"?: string,"id"?: string
+                    "author_id"?: string,"body": string,"circle_id": string,"created_at"?: string,"id"?: string,"reply_to"?: string | null
                   }
                   Update: {
-                    "author_id"?: string,"body"?: string,"circle_id"?: string,"created_at"?: string,"id"?: string
+                    "author_id"?: string,"body"?: string,"circle_id"?: string,"created_at"?: string,"id"?: string,"reply_to"?: string | null
                   }
                   Relationships: [
                     {
@@ -173,6 +173,18 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"chat_reads": {
+                  Row: {
+                    "last_read_at": string,"thread_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "last_read_at"?: string,"thread_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "last_read_at"?: string,"thread_id"?: string,"user_id"?: string
+                  }
+                  Relationships: []
                 },"circle_sessions": {
                   Row: {
                     "circle_id": string,"created_at": string,"created_by": string | null,"id": string,"notes": string | null,"session_date": string,"title": string | null
@@ -600,6 +612,12 @@ isOneToOne: false
                            },
 "circle_id_of_message":
 { Args: { "p_message_id": string }; Returns: string
+                           },
+"circle_chat_unread":
+{ Args: never; Returns: { "circle_id": string,"unread": number }[]
+                           },
+"mark_chat_read":
+{ Args: { "p_thread": string }; Returns: undefined
                            },
 "circle_type_of":
 { Args: { "p_circle": string }; Returns: Database["public"]['Enums']["circle_type"]

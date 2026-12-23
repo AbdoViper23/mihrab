@@ -11,6 +11,8 @@ import {
 } from '@phosphor-icons/react/dist/ssr'
 import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { getMyCircles, type MyChildCircleItem, type MyCircleItem } from '@/core/circles'
+import { listConversations } from '@/core/chat-inbox'
+import { ConversationRow } from '@/features/chat/components/conversation-row'
 import { formatSurahRange } from '@/core/progress'
 import { PageHeader, headerIconButton } from '@/components/shell/page-header'
 import { EmptyState } from '@/components/social/empty-state'
@@ -27,6 +29,7 @@ import { enabledFeatures } from '@/features/circles/settings'
 
 export default async function CirclesPage() {
   const t = await getTranslations('circles')
+  const tChat = await getTranslations('chat.inbox')
   const locale = await getLocale()
 
   if (!isSupabaseConfigured()) {
@@ -69,8 +72,11 @@ export default async function CirclesPage() {
   }
 
   const supabase = await createClient()
-  const { teaching, children, member } = await getMyCircles(supabase, user.id)
+  const mine = await getMyCircles(supabase, user.id)
+  const { teaching, children, member } = mine
   const isEmpty = teaching.length === 0 && children.length === 0 && member.length === 0
+  const conversations = isEmpty ? [] : await listConversations(supabase, user.id, mine)
+  const totalUnread = conversations.reduce((sum, c) => sum + c.unread, 0)
 
   const circleCard = (item: MyCircleItem) => {
     const features = enabledFeatures(item.circle.type, item.circle.settings)
@@ -156,7 +162,7 @@ export default async function CirclesPage() {
             </Link>
           </Button>
           <Button asChild variant="secondary">
-            <Link href={`${base}?tab=chat`}>
+            <Link href={`${base}/chat`}>
               <ChatsCircleIcon weight={child.unreadMessages > 0 ? 'fill' : 'regular'} />
               {t('detail.tabs.chat')}
               {child.unreadMessages > 0 && (
@@ -172,6 +178,24 @@ export default async function CirclesPage() {
     )
   }
 
+  const newCircleCta = (
+    <div className="px-4 pt-4">
+      <Link
+        href="/circles/new"
+        className="flex items-center gap-3 rounded-xl bg-ink p-4 text-on-ink transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gold text-brand-navy">
+          <PlusIcon weight="bold" aria-hidden="true" className="size-6" />
+        </span>
+        <span className="min-w-0 flex-1 text-start">
+          <span className="block text-heading font-semibold">{t('list.newCircleTitle')}</span>
+          <span className="block text-small text-white/75">{t('list.newCircleBody')}</span>
+        </span>
+        <CaretRightIcon aria-hidden="true" className="size-5 shrink-0 rtl:-scale-x-100" />
+      </Link>
+    </div>
+  )
+
   return (
     <>
       <PageHeader
@@ -183,29 +207,38 @@ export default async function CirclesPage() {
         }
       />
       <CircleColumn className="pb-6">
-        <div className="px-4 pt-4">
-          <Link
-            href="/circles/new"
-            className="flex items-center gap-3 rounded-xl bg-ink p-4 text-on-ink transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gold text-brand-navy">
-              <PlusIcon weight="bold" aria-hidden="true" className="size-6" />
-            </span>
-            <span className="min-w-0 flex-1 text-start">
-              <span className="block text-heading font-semibold">{t('list.newCircleTitle')}</span>
-              <span className="block text-small text-white/75">{t('list.newCircleBody')}</span>
-            </span>
-            <CaretRightIcon aria-hidden="true" className="size-5 shrink-0 rtl:-scale-x-100" />
-          </Link>
-        </div>
+        {conversations.length > 0 && (
+          <section aria-labelledby="circles-messages" className="pt-1">
+            <SectionHeading
+              id="circles-messages"
+              aside={
+                totalUnread > 0 && (
+                  <span className="inline-flex h-6 items-center rounded-full bg-gold px-2.5 text-[12px] font-bold tabular-nums text-brand-navy">
+                    {tChat('unread', { count: totalUnread })}
+                  </span>
+                )
+              }
+            >
+              {tChat('title')}
+            </SectionHeading>
+            <ul className="divide-y divide-line/70">
+              {conversations.map((c) => (
+                <ConversationRow key={`${c.kind}-${c.threadId}`} conversation={c} />
+              ))}
+            </ul>
+          </section>
+        )}
 
         {isEmpty ? (
-          <EmptyState
-            icon={UsersThreeIcon}
-            title={t('list.emptyTitle')}
-            body={t('list.emptyDescription')}
-            className="py-14"
-          />
+          <>
+            {newCircleCta}
+            <EmptyState
+              icon={UsersThreeIcon}
+              title={t('list.emptyTitle')}
+              body={t('list.emptyDescription')}
+              className="py-14"
+            />
+          </>
         ) : (
           <>
             {children.length > 0 && (
@@ -226,6 +259,7 @@ export default async function CirclesPage() {
                 <ul className="grid grid-cols-1 gap-3 px-4">{member.map(circleCard)}</ul>
               </section>
             )}
+            <div className="pt-6">{newCircleCta}</div>
           </>
         )}
       </CircleColumn>

@@ -13,6 +13,9 @@ export const sendCircleMessageSchema = z.object({
     .trim()
     .min(1, 'Message cannot be empty')
     .max(2000, 'Message is too long (max 2000 characters)'),
+  /** Client-picked id (optimistic send / retry). */
+  id: z.string().uuid().optional(),
+  reply_to: z.string().uuid().nullish(),
 })
 
 export const deleteCircleMessageSchema = z.object({

@@ -13,9 +13,8 @@ import {
 import { getStudent } from '@/core/students'
 import { PageHeader } from '@/components/shell/page-header'
 import { EmptyState } from '@/components/social/empty-state'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { CircleAvatar, CircleColumn, MetaChip } from '@/features/circles/components/circle-ui'
-import { StudentMessageThread } from '@/features/circles/components/student-message-thread'
+import { ChatEntryCard } from '@/features/chat/components/chat-entry-card'
 import { cn } from '@/lib/utils'
 
 function Stars({ value, label }: { value: number | null; label: string }) {
@@ -69,13 +68,21 @@ export default async function StudentDetailPage({
   }
 
   const supabase = await createClient()
-  const [student, circleDetail, timeline, messages] = await Promise.all([
+  const base = `/circles/${id}/students/${studentId}`
+  const [student, circleDetail, timeline, messages, unreadMessages] = await Promise.all([
     getStudent(supabase, id, studentId),
     getCircle(supabase, id, user.id),
     getStudentTimeline(supabase, studentId),
     listMessages(supabase, studentId),
-    // Opening the page marks its progress/message notifications read.
-    markStudentNotificationsRead(supabase, id, studentId).catch(() => undefined),
+    supabase
+      .from('notifications')
+      .select('id', { count: 'exact', head: true })
+      .eq('type', 'message.new')
+      .in('link', [base, `${base}/chat`])
+      .is('read_at', null)
+      .then(({ count }) => count ?? 0),
+    // Opening the page marks its progress notifications read (messages: when the chat opens).
+    markStudentNotificationsRead(supabase, id, studentId, 'progress').catch(() => undefined),
   ])
 
   if (!student || !circleDetail) {
@@ -85,7 +92,9 @@ export default async function StudentDetailPage({
   const settings = parseLearningSettings(circleDetail.circle.settings)
   const { attendanceSummary, days } = timeline
   const showChat = settings.parent_notes || circleDetail.isStaff
-  const defaultTab = showChat && tab === 'chat' ? 'chat' : 'timeline'
+  // Old links (?tab=chat) land on the chat screen.
+  if (showChat && tab === 'chat') redirect(`${base}/chat`)
+  const lastMessage = messages[messages.length - 1]
 
   const formatDateLabel = (isoDate: string) => {
     try {
@@ -144,20 +153,28 @@ export default async function StudentDetailPage({
             <p className="px-4 pt-3 text-start text-small text-ink-2">{t('studentPage.noAttendanceYet')}</p>
           ))}
 
-        <Tabs dir={locale.startsWith('ar') ? 'rtl' : 'ltr'} defaultValue={defaultTab} className="mt-5 gap-0">
-          <TabsList className="sticky top-14 z-20 bg-background">
-            <TabsTrigger value="timeline">{t('studentPage.tabs.timeline')}</TabsTrigger>
-            {showChat && (
-              <TabsTrigger value="chat">
-                {t('studentPage.tabs.chat')}
-                {messages.length > 0 && (
-                  <span className="text-ink-2 tabular-nums">({messages.length})</span>
-                )}
-              </TabsTrigger>
-            )}
-          </TabsList>
+        {showChat && (
+          <div className="pt-5">
+            <ChatEntryCard
+              href={`${base}/chat`}
+              kind={circleDetail.isStaff ? 'privateStaff' : 'private'}
+              unread={unreadMessages}
+              last={
+                lastMessage
+                  ? {
+                      body: lastMessage.body,
+                      authorName: lastMessage.author_name,
+                      mine: lastMessage.author_id === user.id,
+                      at: lastMessage.created_at,
+                    }
+                  : null
+              }
+            />
+          </div>
+        )}
 
-          <TabsContent value="timeline">
+        <section aria-label={t('studentPage.tabs.timeline')} className="mt-5 border-t border-line">
+
             {days.length === 0 ? (
               <EmptyState
                 icon={BookOpenTextIcon}
@@ -248,20 +265,7 @@ export default async function StudentDetailPage({
                 })}
               </ol>
             )}
-          </TabsContent>
-
-          {showChat && (
-            <TabsContent value="chat">
-              <StudentMessageThread
-                circleId={id}
-                studentId={studentId}
-                studentName={student.display_name}
-                currentUserId={user.id}
-                messages={messages}
-              />
-            </TabsContent>
-          )}
-        </Tabs>
+        </section>
       </CircleColumn>
     </>
   )

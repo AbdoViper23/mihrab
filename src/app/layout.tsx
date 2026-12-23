@@ -5,6 +5,7 @@ import { getLocale, getMessages, getTranslations } from 'next-intl/server'
 import { createClient, isSupabaseConfigured, getSessionUser } from '@/lib/supabase/server'
 import { unreadCount } from '@/core/notifications'
 import { AppNav, type ShellUser } from '@/components/shell/app-nav'
+import { getChatUnreadTotal } from '@/core/chat-inbox'
 import { DirectionProvider } from '@/components/shell/direction-provider'
 import { SiteFooter } from '@/components/shell/site-footer'
 import { Toaster } from '@/components/ui/sonner'
@@ -63,14 +64,14 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-async function getShellSession(): Promise<{ user: ShellUser | null; unread: number }> {
-  if (!isSupabaseConfigured()) return { user: null, unread: 0 }
+async function getShellSession(): Promise<{ user: ShellUser | null; unread: number; chatUnread: number }> {
+  if (!isSupabaseConfigured()) return { user: null, unread: 0, chatUnread: 0 }
 
   try {
     const supabase = await createClient()
     const user = await getSessionUser()
 
-    if (!user) return { user: null, unread: 0 }
+    if (!user) return { user: null, unread: 0, chatUnread: 0 }
 
     const meta = user.user_metadata as { display_name?: string; full_name?: string } | undefined
     const displayName =
@@ -79,7 +80,10 @@ async function getShellSession(): Promise<{ user: ShellUser | null; unread: numb
       user.email?.split('@')[0] ||
       'Member'
 
-    const unread = await unreadCount(supabase).catch(() => 0)
+    const [unread, chatUnread] = await Promise.all([
+      unreadCount(supabase).catch(() => 0),
+      getChatUnreadTotal(supabase, user.id).catch(() => 0),
+    ])
 
     return {
       user: {
@@ -88,9 +92,10 @@ async function getShellSession(): Promise<{ user: ShellUser | null; unread: numb
         displayName,
       },
       unread,
+      chatUnread,
     }
   } catch {
-    return { user: null, unread: 0 }
+    return { user: null, unread: 0, chatUnread: 0 }
   }
 }
 
@@ -101,7 +106,7 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale()
   const messages = await getMessages()
-  const { user, unread } = await getShellSession()
+  const { user, unread, chatUnread } = await getShellSession()
   const dir = locale === 'ar' ? 'rtl' : 'ltr'
   // Light is the default; dark only when the user picked it (cookie).
   const theme = await getTheme()
@@ -116,7 +121,7 @@ export default async function RootLayout({
       <body className="min-h-dvh bg-background text-foreground">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <DirectionProvider dir={dir}>
-          <AppNav user={user} initialUnreadCount={unread} theme={theme} />
+          <AppNav user={user} initialUnreadCount={unread} initialChatUnread={chatUnread} theme={theme} />
           {/* Desktop: room for the fixed sidebar (72px md, 244px lg+).
               Mobile: room for the fixed bottom tab bar (--tabbar-h + safe area). */}
           <div className="flex min-h-dvh flex-col md:ps-[72px] lg:ps-[244px]">

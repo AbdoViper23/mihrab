@@ -26,7 +26,6 @@ import type {
   CircleType,
   LearningCircleSettings,
 } from '@/core/circles'
-import type { CircleMessageItem } from '@/core/circle-chat'
 import { buildWhatsAppShareUrl } from '@/core/lessons'
 import type { TodaySessionState } from '@/core/progress'
 import type { StudentWithGuardianInfo } from '@/core/students'
@@ -58,10 +57,9 @@ import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { CircleAvatar, MetaChip } from './circle-ui'
-import { CircleChat } from './circle-chat'
 import { MemberList } from './member-list'
 
-export type StaffTab = 'today' | 'roster' | 'members' | 'progress' | 'chat' | 'heatmap' | 'invite'
+export type StaffTab = 'today' | 'roster' | 'members' | 'progress' | 'heatmap' | 'invite'
 
 export interface CircleStaffTabsProps {
   /** From `?tab=`; ignored when that tab isn't available for this circle. */
@@ -70,8 +68,6 @@ export interface CircleStaffTabsProps {
   circleName: string
   circleType: CircleType
   settings: LearningCircleSettings
-  /** Friends circles: the stored group-chat choice. */
-  groupChat: boolean
   sessionDate: string
   todayState: TodaySessionState
   siteUrl: string
@@ -79,7 +75,6 @@ export interface CircleStaffTabsProps {
   invites: CircleInviteWithStudent[]
   members: CircleTeacher[]
   currentUserId: string
-  initialMessages: CircleMessageItem[]
   heatmapPanel?: ReactNode
 }
 
@@ -105,7 +100,6 @@ export function CircleStaffTabs({
   invites,
   members,
   currentUserId,
-  initialMessages,
   heatmapPanel,
 }: CircleStaffTabsProps) {
   const router = useRouter()
@@ -132,11 +126,10 @@ export function CircleStaffTabs({
         ...(settings.attendance || settings.progress ? (['today'] as const) : []),
         'roster',
         ...(settings.progress ? (['progress'] as const) : []),
-        'chat',
         ...(hasHeatmap ? (['heatmap'] as const) : []),
         'invite',
       ]
-    : ['members', 'chat', ...(hasHeatmap ? (['heatmap'] as const) : []), 'invite']
+    : ['members', ...(hasHeatmap ? (['heatmap'] as const) : []), 'invite']
   const [tab, setTab] = useState<StaffTab>(
     initialTab && tabs.includes(initialTab) ? initialTab : tabs[0],
   )
@@ -448,20 +441,6 @@ export function CircleStaffTabs({
                 </ul>
               </>
             )}
-          </TabsContent>
-        )}
-
-        {/* Chat */}
-        {tabs.includes('chat') && (
-          <TabsContent value="chat">
-            <CircleChat
-              circleId={circleId}
-              circleType={circleType}
-              canSend={true}
-              currentUserId={currentUserId}
-              isStaff={true}
-              initialMessages={initialMessages}
-            />
           </TabsContent>
         )}
 

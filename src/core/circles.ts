@@ -43,6 +43,8 @@ export interface MyChildCircleItem {
   mosqueName: string | null
   lastProgress: ChildLastProgress | null
   unreadMessages: number
+  /** The circle lets parents message the teachers (settings.parent_notes). */
+  parentChat: boolean
 }
 
 export interface MyCirclesResult {
@@ -73,6 +75,14 @@ export interface CircleDetail {
 
 export interface CircleInviteWithStudent extends CircleInviteRow {
   student_name: string | null
+}
+
+/** A friends circle's settings: `{ chat, heatmap, heatmap_goal }` (create_circle default `chat: true`). */
+export function readFriendsChat(raw: Json): boolean {
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    return (raw as Record<string, unknown>).chat !== false
+  }
+  return true
 }
 
 export function parseLearningSettings(raw: Json): LearningCircleSettings {
@@ -208,6 +218,7 @@ export async function getMyCircles(db: DB, userId: string): Promise<MyCirclesRes
         mosqueName: mosque?.name ?? null,
         lastProgress: latestProgressByStudent.get(s.id) ?? null,
         unreadMessages: unreadByStudent.get(s.id) ?? 0,
+        parentChat: parseLearningSettings(circle.settings).parent_notes,
       })
     }
   }

@@ -341,6 +341,39 @@ await fails('non-member cannot call get_circle_heatmap', () =>
   as('stranger', `select * from get_circle_heatmap($1, '2026-12-01', '2026-12-31')`, [friendsCircle.id]), /forbidden/)
 await fails('anon cannot call get_circle_heatmap', () =>
   as('anon', `select * from get_circle_heatmap($1, '2026-12-01', '2026-12-31')`, [friendsCircle.id]), /permission denied/)
+
+// ---- Chat: read pointers, reply quotes, notification link ------------------
+await ok('chat unread: counts others\' messages after my pointer; mark_chat_read clears it', async () => {
+  // The teacher (owner) joined before the follower's message, so it is 1 unread for them.
+  const before = await as('teacher', `select unread from circle_chat_unread() where circle_id = $1`, [friendsCircle.id])
+  eq(before.rows[0]?.unread, 1, 'teacher has 1 unread')
+  const mine = await as('follower', `select unread from circle_chat_unread() where circle_id = $1`, [friendsCircle.id])
+  eq(mine.rows[0]?.unread, 0, 'own messages never unread')
+  await as('teacher', `select mark_chat_read($1)`, [friendsCircle.id])
+  const after = await as('teacher', `select unread from circle_chat_unread() where circle_id = $1`, [friendsCircle.id])
+  eq(after.rows[0]?.unread, 0, 'cleared')
+  await as('teacher', `select mark_chat_read($1)`, [friendsCircle.id]) // idempotent upsert
+  const r = await as('teacher', `select count(*)::int c from chat_reads`); eq(r.rows[0].c, 1, 'one pointer row')
+})
+await ok('chat_reads are private, and only for conversations you can read', async () => {
+  const r = await as('follower', `select count(*)::int c from chat_reads`); eq(r.rows[0].c, 0, 'teacher pointer hidden')
+  await as('parent', `select mark_chat_read($1)`, [student.id]) // guardian of the student thread
+  await as('stranger', `select mark_chat_read($1)`, [friendsCircle.id]).then(
+    () => { throw new Error('stranger allowed') },
+    (e) => { if (!/row-level security/.test(e.message)) throw e },
+  )
+})
+await ok('reply quotes a message of the same circle', async () => {
+  const m = await as('teacher', `insert into circle_messages (circle_id, body, reply_to) values ($1, 'Wa alaikum assalam', $2) returning reply_to`, [friendsCircle.id, friendsMsgId])
+  eq(m.rows[0].reply_to, friendsMsgId, 'reply_to stored')
+})
+await fails('reply cannot quote a message from another circle', () =>
+  as('teacher', `insert into circle_messages (circle_id, body, reply_to) values ($1, 'x', $2)`, [friendsCircle.id, learningMsgId]), /row-level security/)
+await ok('new teacher–parent message notification opens the chat screen', async () => {
+  await as('teacher', `insert into student_messages (student_id, body) values ($1, 'See you Saturday')`, [student.id])
+  const n = await as('parent', `select link from notifications where type = 'message.new' order by created_at desc limit 1`)
+  if (!n.rows[0]?.link.endsWith(`/students/${student.id}/chat`)) throw new Error(`link: ${n.rows[0]?.link}`)
+})
 await fails('check-in rejected when settings.heatmap is false/missing', () =>
   as('teacher', `insert into circle_heatmap_checkins (circle_id, checkin_date) values ($1, '2026-12-13')`, [circle.id]), /row-level security/)
 await ok('check-in privacy: hidden while heatmap_visible=false, visible when true, always counted in aggregate', async () => {
