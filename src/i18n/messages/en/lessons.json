@@ -63,7 +63,8 @@
       "soundcloud": "SoundCloud",
       "drive": "Google Drive",
       "telegram": "Telegram",
-      "other": "External link"
+      "other": "External link",
+      "upload": "Audio"
     }
   },
   "share": {
@@ -98,7 +99,7 @@
     "manageSessions": "Sessions & files",
     "sessionsManager": {
       "title": "Sessions & materials",
-      "subtitle": "Add class sessions, attach recordings (notifies followers), and upload PDF/PPTX/DOCX files.",
+      "subtitle": "Add class sessions, then attach the recording (audio file or YouTube video; followers are notified) and study files.",
       "addSession": "Add session",
       "editSession": "Edit session",
       "deleteSession": "Delete session",
@@ -130,7 +131,9 @@
       "fileUploaded": "File uploaded.",
       "resourceDeleted": "Resource deleted.",
       "deleteResource": "Delete",
-      "noResources": "No recordings or files attached to this session yet."
+      "noResources": "No recordings or files attached to this session yet.",
+      "addRecording": "Add recording",
+      "addLink": "Add link"
     },
     "fields": {
       "title": "Lesson title",
@@ -151,6 +154,41 @@
       "endsOn": "End date (optional)",
       "locationNote": "Location note",
       "locationNotePlaceholder": "e.g., Main hall, sisters upstairs"
+    },
+    "recordingDialog": {
+      "title": "Add recording",
+      "tabAudio": "Audio file",
+      "tabVideo": "YouTube video",
+      "pick": "Choose an audio file",
+      "pickHint": "MP3 or M4A · up to {max}",
+      "change": "Change",
+      "remove": "Remove file",
+      "videoTitle": "Videos go on YouTube",
+      "videoBody": "Upload the video to the mosque's YouTube channel, then paste its link here. It plays right inside the lesson page.",
+      "videoAction": "Paste a YouTube link",
+      "titleLabel": "Recording title",
+      "titlePlaceholder": "e.g., Tafsir Surah Yusuf — Session 5",
+      "notifyHint": "Followers of this mosque get a notification when you save.",
+      "upload": "Upload and publish",
+      "uploadingProgress": "Uploading… {percent}%",
+      "publishing": "Publishing…",
+      "cancelUpload": "Cancel upload",
+      "urlLabel": "YouTube link",
+      "urlPlaceholder": "https://youtube.com/watch?v=…",
+      "urlHint": "Unlisted videos work too.",
+      "notYouTube": "This isn't a YouTube link. It will be saved as an external recording link.",
+      "saveVideo": "Save video",
+      "published": "Recording published. Followers have been notified.",
+      "errors": {
+        "tooLarge": "This file is larger than {max}. Export it at a lower quality (64 kbps is plenty for speech) or split it into parts.",
+        "type": "Choose an MP3 or M4A audio file.",
+        "auth": "Your session has expired. Sign in again and retry.",
+        "network": "The connection dropped. Check your internet and try again.",
+        "missing": "The upload didn't finish. Try again.",
+        "title": "Give the recording a title (2 characters or more).",
+        "invalid": "Something doesn't match this lesson. Reload the page and try again.",
+        "failed": "Couldn't save the recording. Try again."
+      }
     }
   },
   "page": {
@@ -169,5 +207,15 @@
     "sessionsCount": "{count, plural, =0 {No sessions yet} =1 {1 session} other {# sessions}}",
     "playing": "Playing",
     "materials": "Materials"
+  },
+  "player": {
+    "audio": "Audio",
+    "play": "Play",
+    "pause": "Pause",
+    "back15": "Back 15 seconds",
+    "forward15": "Forward 15 seconds",
+    "speed": "Playback speed",
+    "seek": "Seek",
+    "download": "Download"
   }
 }

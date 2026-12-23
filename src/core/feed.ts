@@ -1,6 +1,6 @@
 import type { DB } from './client'
 import type { Database } from './database.types'
-import { youtubeThumbnail } from './lessons'
+import { getLessonFilePublicUrl, youtubeThumbnail } from './lessons'
 
 export { youtubeThumbnail }
 
@@ -97,6 +97,7 @@ interface RecordingRow {
   id: string
   title: string
   url: string | null
+  storage_path: string | null
   created_at: string
   series_id: string
   lesson_series: {
@@ -158,7 +159,7 @@ export async function getFeed(
   let recordings = db
     .from('resources')
     .select(
-      `id, title, url, created_at, series_id, lesson_series!inner(id, title, topic, teacher_name, mosque_id, mosques!inner(${MOSQUE_COLUMNS}))`,
+      `id, title, url, storage_path, created_at, series_id, lesson_series!inner(id, title, topic, teacher_name, mosque_id, mosques!inner(${MOSQUE_COLUMNS}))`,
     )
     .eq('kind', 'recording')
     .order('created_at', { ascending: false })
@@ -209,7 +210,8 @@ export async function getFeed(
       href: `/lessons/${s.id}`,
       topic: s.topic,
       teacher: s.teacher_name,
-      mediaUrl: row.url,
+      // Uploaded audio has no url: its public storage URL (the thumbnail shows the audio tile).
+      mediaUrl: row.url ?? (row.storage_path ? getLessonFilePublicUrl(db, row.storage_path) : null),
       seriesId: s.id,
     })
   }

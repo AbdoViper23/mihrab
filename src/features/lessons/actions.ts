@@ -14,6 +14,7 @@ import {
   attachExternalResource,
   createFileResource,
   createLessonSession,
+  createUploadedRecording,
   deleteLessonSession,
   deleteResource,
   updateLessonSession,
@@ -29,6 +30,7 @@ import {
   type AttachResourceLinkInput,
   type LessonSessionInput,
 } from '@/core/schemas/library'
+import { isAudioPathFor } from '@/core/media'
 
 export type LessonActionResult<T = null> =
   | { ok: true; data: T }
@@ -259,6 +261,71 @@ export async function attachResourceLinkAction(
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to attach resource'
     return { ok: false, error: message }
+  }
+}
+
+/**
+ * Records an audio file the browser already uploaded to storage (straight from the device,
+ * with a progress bar: lesson audio is too big to pass through a server action). Checks the
+ * path belongs to this series and the object exists; RLS checks the caller is a mosque admin.
+ * Error strings are codes the dialog translates.
+ */
+export async function createUploadedRecordingAction(
+  seriesId: string,
+  sessionId: string | null,
+  input: { title: string; storagePath: string },
+): Promise<LessonActionResult<ResourceRow>> {
+  if (!isUuid(seriesId) || (sessionId !== null && !isUuid(sessionId))) {
+    return { ok: false, error: 'invalid' }
+  }
+  const meta = uploadLessonFileMetaSchema.safeParse({ title: input.title })
+  if (!meta.success) {
+    return { ok: false, error: 'title' }
+  }
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'failed' }
+  }
+
+  try {
+    const supabase = await createClient()
+    const { data: series } = await supabase
+      .from('lesson_series')
+      .select('id, mosque_id')
+      .eq('id', seriesId)
+      .maybeSingle()
+    if (!series || !isAudioPathFor(input.storagePath, series.mosque_id, seriesId)) {
+      return { ok: false, error: 'invalid' }
+    }
+
+    const folder = input.storagePath.slice(0, input.storagePath.lastIndexOf('/'))
+    const name = input.storagePath.slice(folder.length + 1)
+    const { data: found } = await supabase.storage.from('lesson-files').list(folder, { search: name, limit: 1 })
+    if (!found?.some((object) => object.name === name)) {
+      return { ok: false, error: 'missing' }
+    }
+
+    let created: ResourceRow
+    try {
+      created = await createUploadedRecording(supabase, {
+        seriesId,
+        sessionId,
+        title: meta.data.title,
+        storagePath: input.storagePath,
+      })
+    } catch (err) {
+      // Don't leave an orphaned file behind when the row is refused.
+      await supabase.storage.from('lesson-files').remove([input.storagePath])
+      throw err
+    }
+
+    revalidatePath(`/manage/lessons/${seriesId}`)
+    revalidatePath(`/lessons/${seriesId}`)
+    revalidatePath('/library')
+    revalidatePath('/')
+
+    return { ok: true, data: created }
+  } catch {
+    return { ok: false, error: 'failed' }
   }
 }
 

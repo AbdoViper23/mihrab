@@ -1,10 +1,11 @@
 import type { DB } from './client'
 import type { Database } from './database.types'
 import { getLessonFilePublicUrl } from './lessons'
+import { UPLOAD_PROVIDER } from './media'
 import type { LessonSessionRow, ResourceRow } from './lessons'
 import type { LessonSessionValues } from './schemas/library'
 
-export type ResourceProvider = 'youtube' | 'soundcloud' | 'drive' | 'telegram' | 'other'
+export type ResourceProvider = 'youtube' | 'soundcloud' | 'drive' | 'telegram' | 'upload' | 'other'
 export type LessonTopic = Database['public']['Enums']['lesson_topic']
 
 export function detectResourceProvider(rawUrl: string): ResourceProvider {
@@ -146,6 +147,37 @@ export async function createFileResource(
       storage_path: params.storagePath,
       url: null,
       provider: null,
+    })
+    .select('*')
+    .single()
+
+  if (error) {
+    throw new Error(error.message)
+  }
+
+  return data
+}
+
+/** A recording the mosque uploaded (audio in storage); fires the followers' "new recording" notice. */
+export async function createUploadedRecording(
+  db: DB,
+  params: {
+    seriesId: string
+    sessionId: string | null
+    title: string
+    storagePath: string
+  },
+): Promise<ResourceRow> {
+  const { data, error } = await db
+    .from('resources')
+    .insert({
+      series_id: params.seriesId,
+      session_id: params.sessionId,
+      kind: 'recording',
+      title: params.title,
+      storage_path: params.storagePath,
+      url: null,
+      provider: UPLOAD_PROVIDER,
     })
     .select('*')
     .single()

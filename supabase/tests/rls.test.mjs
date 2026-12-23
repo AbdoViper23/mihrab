@@ -408,5 +408,15 @@ const openDefiner = await db.query(`select proname from pg_proc where pronamespa
                       'is_guardian','is_staff_for_student','can_view_student','invite_preview')`)
 await ok('no unexpected SECURITY DEFINER function is callable by anon', async () => eq(openDefiner.rows.map(r => r.proname), [], 'functions'))
 
+const bucket = await db.query(`select file_size_limit, allowed_mime_types from storage.buckets where id = 'lesson-files'`)
+await ok('lesson-files bucket takes 50 MB lesson audio (mp3/m4a) and still takes documents', async () => {
+  const b = bucket.rows[0]
+  eq(Number(b?.file_size_limit), 52428800, 'file_size_limit')
+  for (const mime of ['audio/mpeg', 'audio/mp4', 'application/pdf']) {
+    if (!b.allowed_mime_types.includes(mime)) throw new Error(`missing ${mime}`)
+  }
+  if (b.allowed_mime_types.some(m => m.startsWith('video/'))) throw new Error('video must go to YouTube, not the bucket')
+})
+
 console.log(failures ? `\n${failures} FAILED` : '\nALL PASSED')
 process.exit(failures ? 1 : 0)

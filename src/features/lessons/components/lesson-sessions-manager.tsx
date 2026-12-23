@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { ArrowSquareOutIcon, FileTextIcon, LinkSimpleIcon, PencilSimpleIcon, PlayCircleIcon, PlusIcon, TrashIcon, UploadSimpleIcon } from '@phosphor-icons/react'
+import { ArrowSquareOutIcon, FileTextIcon, HeadphonesIcon, LinkSimpleIcon, MicrophoneIcon, PencilSimpleIcon, PlayCircleIcon, PlusIcon, TrashIcon, UploadSimpleIcon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import type { LessonSessionWithResources, ResourceRow } from '@/core/lessons'
 import { detectResourceProvider } from '@/core/library'
@@ -20,14 +20,8 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { AddRecordingDialog } from './add-recording-dialog'
 
 export interface ManagedResource extends ResourceRow {
   resolvedUrl: string | null
@@ -64,11 +58,13 @@ export function LessonSessionsManager({
   const [sessionTitle, setSessionTitle] = useState('')
   const [sessionSummary, setSessionSummary] = useState('')
 
-  // Attach recording / link dialog
+  // Add recording dialog (audio upload or YouTube link)
+  const [recordingSessionId, setRecordingSessionId] = useState<string | null>(null)
+
+  // Add link dialog (reading lists, articles… — recordings go through the dialog above)
   const [linkSessionId, setLinkSessionId] = useState<string | null>(null)
   const [linkTitle, setLinkTitle] = useState('')
   const [linkUrl, setLinkUrl] = useState('')
-  const [linkKind, setLinkKind] = useState<'recording' | 'link'>('recording')
 
   // Upload file dialog
   const [uploadSessionId, setUploadSessionId] = useState<string | null>(null)
@@ -134,7 +130,6 @@ export function LessonSessionsManager({
     setLinkSessionId(sessionId)
     setLinkTitle('')
     setLinkUrl('')
-    setLinkKind('recording')
   }
 
   function handleAttachLink(e: React.FormEvent) {
@@ -144,7 +139,7 @@ export function LessonSessionsManager({
       const res = await attachResourceLinkAction(seriesId, linkSessionId, {
         title: linkTitle,
         url: linkUrl,
-        kind: linkKind,
+        kind: 'link',
       })
 
       if (!res.ok) {
@@ -301,7 +296,9 @@ export function LessonSessionsManager({
                       {session.resources.map((resource) => {
                         const Icon =
                           resource.kind === 'recording'
-                            ? PlayCircleIcon
+                            ? resource.provider === 'upload'
+                              ? HeadphonesIcon
+                              : PlayCircleIcon
                             : resource.kind === 'file'
                               ? FileTextIcon
                               : LinkSimpleIcon
@@ -357,14 +354,9 @@ export function LessonSessionsManager({
                   )}
 
                   <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => openLinkDialog(session.id)}
-                    >
-                      <PlayCircleIcon className="size-4" />
-                      <span>{t('manage.sessionsManager.attachRecording')}</span>
+                    <Button type="button" size="sm" onClick={() => setRecordingSessionId(session.id)}>
+                      <MicrophoneIcon className="size-4" />
+                      <span>{t('manage.sessionsManager.addRecording')}</span>
                     </Button>
                     <Button
                       type="button"
@@ -374,6 +366,15 @@ export function LessonSessionsManager({
                     >
                       <UploadSimpleIcon className="size-4" />
                       <span>{t('manage.sessionsManager.uploadFile')}</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openLinkDialog(session.id)}
+                    >
+                      <LinkSimpleIcon className="size-4" />
+                      <span>{t('manage.sessionsManager.addLink')}</span>
                     </Button>
                   </div>
                 </div>
@@ -443,34 +444,13 @@ export function LessonSessionsManager({
         </DialogContent>
       </Dialog>
 
-      {/* Attach Recording / Link Dialog */}
+      {/* Add Link Dialog */}
       <Dialog open={Boolean(linkSessionId)} onOpenChange={(open) => !open && setLinkSessionId(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader className="text-start">
-            <DialogTitle>{t('manage.sessionsManager.attachRecording')}</DialogTitle>
+            <DialogTitle>{t('manage.sessionsManager.addLink')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleAttachLink} className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Label>{t('manage.sessionsManager.resourceKind')}</Label>
-              <Select
-                value={linkKind}
-                onValueChange={(v) => setLinkKind(v as 'recording' | 'link')}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="recording">{t('resources.recording')}</SelectItem>
-                  <SelectItem value="link">{t('resources.link')}</SelectItem>
-                </SelectContent>
-              </Select>
-              {linkKind === 'recording' && (
-                <p className="text-xs text-muted-foreground">
-                  {t('manage.sessionsManager.recordingNotifyHint')}
-                </p>
-              )}
-            </div>
-
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="resource-title">{t('manage.sessionsManager.resourceTitle')} *</Label>
               <Input
@@ -518,6 +498,13 @@ export function LessonSessionsManager({
           </form>
         </DialogContent>
       </Dialog>
+
+      <AddRecordingDialog
+        mosqueId={mosqueId}
+        seriesId={seriesId}
+        sessionId={recordingSessionId}
+        onClose={() => setRecordingSessionId(null)}
+      />
 
       {/* Upload File Dialog */}
       <Dialog

@@ -22,13 +22,14 @@ export interface ListedSession {
   resources: ListedResource[]
 }
 
-type ProviderKey = 'youtube' | 'soundcloud' | 'drive' | 'telegram' | 'other'
+type ProviderKey = 'youtube' | 'soundcloud' | 'drive' | 'telegram' | 'upload' | 'other'
 
 function providerKey(provider: string | null): ProviderKey {
   return provider === 'youtube' ||
     provider === 'soundcloud' ||
     provider === 'drive' ||
-    provider === 'telegram'
+    provider === 'telegram' ||
+    provider === 'upload'
     ? provider
     : 'other'
 }

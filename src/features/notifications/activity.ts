@@ -2,6 +2,7 @@
 // can move to src/core/notifications.ts later without changes.
 import type { DB } from '@/core/client'
 import { extractNotificationData, type NotificationRow } from '@/core/notifications'
+import { getLessonFilePublicUrl } from '@/core/lessons'
 
 /**
  * Facts the notification payloads don't carry: the recording's link (for its thumbnail) and
@@ -190,14 +191,16 @@ export async function getActivityContext(
       ? Promise.resolve({})
       : db
           .from('resources')
-          .select('id, url, series:lesson_series(mosque:mosques(name))')
+          .select('id, url, storage_path, series:lesson_series(mosque:mosques(name))')
           .in('id', [...resourceIds])
           .then(({ data, error }) => {
             if (error || !data) return {}
             const out: ActivityContext['recordings'] = {}
             for (const r of data) {
               const series = r.series as { mosque: { name: string } | null } | null
-              out[r.id] = { url: r.url, mosqueName: series?.mosque?.name ?? null }
+              // Uploaded audio: the public storage URL, so the row shows the audio tile.
+              const url = r.url ?? (r.storage_path ? getLessonFilePublicUrl(db, r.storage_path) : null)
+              out[r.id] = { url, mosqueName: series?.mosque?.name ?? null }
             }
             return out
           }),

@@ -41,7 +41,9 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'fixed top-1/2 start-1/2 z-50 grid w-full max-w-lg -translate-y-1/2 ltr:-translate-x-1/2 rtl:translate-x-1/2 gap-4 rounded-xl border border-border bg-card p-6 shadow-lg',
+          // One bounded column (long names truncate instead of widening the dialog), a margin on
+          // phones, and scrolling when a form is taller than the screen.
+          'fixed top-1/2 start-1/2 z-50 grid w-[calc(100%-1.5rem)] max-w-lg grid-cols-[minmax(0,1fr)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto -translate-y-1/2 ltr:-translate-x-1/2 rtl:translate-x-1/2 gap-4 rounded-xl border border-border bg-card p-5 shadow-lg sm:p-6',
           className,
         )}
         {...props}

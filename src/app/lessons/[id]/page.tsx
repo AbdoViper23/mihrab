@@ -230,7 +230,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
           />
         </div>
 
-        <LessonPlayer seriesId={series.id} initial={initialRecording} />
+        <LessonPlayer seriesId={series.id} initial={initialRecording} artist={mosque.name} />
 
         {/* Actions */}
         <div className="flex items-center px-[5px] pt-1">

@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { PlayIcon } from '@phosphor-icons/react/dist/ssr'
+import { HeadphonesIcon, PlayIcon } from '@phosphor-icons/react/dist/ssr'
 import { youtubeThumbnail } from '@/core/lessons'
+import { isAudioUrl } from '@/core/media'
 import { BrandSymbol } from '@/components/shell/brand-mark'
 import { cn } from '@/lib/utils'
 
@@ -27,9 +28,13 @@ const ASPECT: Record<NonNullable<MediaThumbProps['aspect']>, string> = {
   '1/1': 'aspect-square',
 }
 
+/** Bar heights (0–1) of the decorative waveform on audio tiles: fixed, so SSR and client match. */
+const WAVE = [0.35, 0.6, 0.45, 0.8, 0.55, 0.95, 0.7, 0.4, 0.65, 0.85, 0.5, 0.75, 0.3, 0.6, 0.9, 0.45, 0.7, 0.55, 0.35, 0.8, 0.5, 0.65, 0.4, 0.3]
+
 /**
  * Recording thumbnail (YouTube hqdefault via next/image) with a branded navy tile as the
- * fallback for non-YouTube links, malformed URLs and images that fail to load.
+ * fallback for non-YouTube links, malformed URLs and images that fail to load. Audio files
+ * the mosque uploaded get their own tile: a waveform and a headphones badge.
  */
 export function MediaThumb({
   url,
@@ -41,6 +46,7 @@ export function MediaThumb({
   priority,
 }: MediaThumbProps) {
   const src = youtubeThumbnail(url)
+  const audio = !src && isAudioUrl(url)
   const [failed, setFailed] = useState(false)
   const showImage = src && !failed
   const small = aspect !== '16/9'
@@ -58,6 +64,38 @@ export function MediaThumb({
           // hqdefault is 4:3 with letterbox bars: cover crops them for 16:9; zoom for the rest.
           className={cn('object-cover', small && 'scale-[1.34]')}
         />
+      ) : audio ? (
+        <div
+          role="img"
+          aria-label={alt}
+          className="@container absolute inset-0 bg-[linear-gradient(160deg,var(--hero-2),var(--hero))]"
+        >
+          <div
+            aria-hidden="true"
+            className={cn(
+              'absolute inset-x-[10%] top-1/2 flex -translate-y-1/2 items-center justify-between',
+              small ? 'h-1/3' : 'h-[38%]',
+            )}
+          >
+            {WAVE.map((h, i) => (
+              <span
+                key={i}
+                className="w-[2.2%] rounded-full bg-gold/55"
+                style={{ height: `${Math.round(h * 100)}%` }}
+              />
+            ))}
+          </div>
+          <span
+            aria-hidden="true"
+            className={cn(
+              // Hidden on tiny tiles (a session row's 112px thumb) where it would cover the play button.
+              'absolute start-2.5 top-2.5 hidden place-items-center rounded-full bg-black/35 text-ivory backdrop-blur-sm @[180px]:grid',
+              small ? 'size-6' : 'size-8',
+            )}
+          >
+            <HeadphonesIcon weight="fill" className={small ? 'size-3.5' : 'size-[18px]'} />
+          </span>
+        </div>
       ) : (
         <div
           role="img"

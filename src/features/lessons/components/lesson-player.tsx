@@ -4,8 +4,10 @@ import { useSyncExternalStore } from 'react'
 import { useTranslations } from 'next-intl'
 import { ArrowSquareOutIcon, PlayIcon, SpeakerHighIcon } from '@phosphor-icons/react'
 import { getYouTubeEmbedUrl } from '@/core/lessons'
+import { isAudioUrl } from '@/core/media'
 import { MediaThumb } from '@/components/social/media-thumb'
 import { cn } from '@/lib/utils'
+import { AudioPlayer } from './audio-player'
 
 export interface PlayableRecording {
   id: string
@@ -43,21 +45,33 @@ interface LessonPlayerProps {
   seriesId: string
   /** The `?r=` recording or the latest one; null when the lesson has none. */
   initial: PlayableRecording | null
+  /** Mosque name, for the lock-screen controls of audio recordings. */
+  artist?: string
 }
 
 /**
- * YouTube player (privacy-enhanced embed) for the selected recording. Other providers get
- * the branded tile with an "Open recording" link; no recording at all gets a quiet tile.
+ * Player for the selected recording: the audio player for files the mosque uploaded,
+ * YouTube (privacy-enhanced embed) for video. Other providers get the branded tile with an
+ * "Open recording" link; no recording at all gets a quiet tile.
  */
-export function LessonPlayer({ seriesId, initial }: LessonPlayerProps) {
+export function LessonPlayer({ seriesId, initial, artist }: LessonPlayerProps) {
   const t = useTranslations('lessons.page')
   const recording = useCurrent(seriesId, initial)
-  const embed = recording?.url ? getYouTubeEmbedUrl(recording.url) : null
+  const audio = recording?.url && isAudioUrl(recording.url) ? recording.url : null
+  const embed = !audio && recording?.url ? getYouTubeEmbedUrl(recording.url) : null
 
   return (
     <div id="player" className="scroll-mt-14 md:px-4">
-      <div className="relative aspect-video w-full overflow-hidden bg-hero md:rounded-xl">
-        {embed ? (
+      <div
+        className={cn(
+          'relative w-full overflow-hidden bg-hero md:rounded-xl',
+          // Audio needs less height than a video frame.
+          audio ? 'aspect-[16/10] sm:aspect-[16/7]' : 'aspect-video',
+        )}
+      >
+        {audio && recording ? (
+          <AudioPlayer id={recording.id} src={audio} title={recording.title} artist={artist} />
+        ) : embed ? (
           <iframe
             key={recording?.id}
             src={embed}
