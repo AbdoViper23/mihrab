@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import {
   CalendarBlankIcon,
   ClockIcon,
+  MegaphoneSimpleIcon,
   PlayCircleIcon,
   UserIcon,
 } from '@phosphor-icons/react/dist/ssr'
@@ -226,11 +227,14 @@ export function FeedPost({ item, now, showFollow, isAuthenticated, priority }: F
   }
 
   // Announcement (and a lesson without schedule data, which can't happen from getFeed).
-  // The header already says "Announcement", so no extra pill here.
   return (
     <article className="pb-2 pt-3">
       {header}
       <div className="grid gap-2 px-4">
+        <Pill>
+          <MegaphoneSimpleIcon className="size-3.5 rtl:-scale-x-100" />
+          {t('kinds.announcement')}
+        </Pill>
         <h3 className="break-words text-heading font-semibold leading-[1.35] tracking-[-0.01em] [html[lang=ar]_&]:leading-[1.55] [html[lang=ar]_&]:tracking-normal">
           <bdi>{item.title}</bdi>
         </h3>
