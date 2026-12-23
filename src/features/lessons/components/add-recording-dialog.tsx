@@ -121,7 +121,7 @@ export function AddRecordingDialog({ mosqueId, seriesId, sessionId, onClose }: A
   }
 
   function close() {
-    if (busy) uploadRef.current?.abort()
+    uploadRef.current?.abort()
     onClose()
   }
 
@@ -208,7 +208,8 @@ export function AddRecordingDialog({ mosqueId, seriesId, sessionId, onClose }: A
   const percent = phase.kind === 'uploading' ? Math.round(phase.progress * 100) : 0
 
   return (
-    <Dialog open={Boolean(sessionId)} onOpenChange={(open) => !open && close()}>
+    // While uploading, an outside tap / Escape / the X does nothing: only "Cancel upload" stops it.
+    <Dialog open={Boolean(sessionId)} onOpenChange={(open) => !open && !busy && close()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader className="text-start">
           <DialogTitle>{t('title')}</DialogTitle>

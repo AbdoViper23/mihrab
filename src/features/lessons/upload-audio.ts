@@ -45,7 +45,7 @@ export function uploadLessonAudio(
       xhr.setRequestHeader('apikey', key)
       xhr.setRequestHeader('x-upsert', 'false')
       xhr.setRequestHeader('cache-control', 'max-age=31536000')
-      xhr.setRequestHeader('Content-Type', audioContentType(params.file.name, params.file.type))
+      xhr.setRequestHeader('Content-Type', audioContentType(params.file.name))
       xhr.upload.onprogress = (event) => {
         if (event.lengthComputable) onProgress(Math.min(event.loaded / event.total, 1))
       }

@@ -62,11 +62,12 @@ export function isAudioUrl(url: string | null | undefined): boolean {
   }
 }
 
-/** Best-effort MIME type for the upload request when the browser leaves `file.type` empty. */
-export function audioContentType(filename: string, mimeType: string): string {
-  if (mimeType && mimeType !== 'application/octet-stream' && mimeType.startsWith('audio/')) {
-    return mimeType
-  }
+/**
+ * Content-Type for the upload request, from the extension only. Browsers label the same file
+ * differently (audio/x-m4a, video/mp4, audio/vnd.wave…), and the bucket accepts an exact list,
+ * so the browser's label is never forwarded. Every value here is in the bucket's list.
+ */
+export function audioContentType(filename: string): string {
   switch (extensionOf(filename)) {
     case '.mp3':
       return 'audio/mpeg'
@@ -84,6 +85,12 @@ export function audioContentType(filename: string, mimeType: string): string {
     default:
       return 'application/octet-stream'
   }
+}
+
+/** Link that downloads instead of opening (Supabase public URLs honour `?download=`). */
+export function audioDownloadUrl(url: string): string {
+  if (!url.includes('/storage/v1/object/public/')) return url
+  return `${url}${url.includes('?') ? '&' : '?'}download=`
 }
 
 /**

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  AUDIO_EXTENSIONS,
   audioContentType,
+  audioDownloadUrl,
   buildAudioPath,
   formatClock,
   isAllowedAudioFile,
@@ -73,9 +75,20 @@ describe('formatting', () => {
     expect(formatClock(Number.NaN)).toBe('0:00')
   })
 
-  it('fills in a content type from the extension', () => {
-    expect(audioContentType('a.mp3', '')).toBe('audio/mpeg')
-    expect(audioContentType('a.m4a', 'video/mp4')).toBe('audio/mp4')
-    expect(audioContentType('a.ogg', 'audio/ogg')).toBe('audio/ogg')
+  it('derives the content type from the extension, always one the bucket accepts', () => {
+    // Must match the allowed_mime_types of the lesson-files bucket (migration 20261223120000).
+    const bucket = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/m4a', 'audio/aac',
+      'audio/ogg', 'audio/opus', 'audio/wav', 'audio/x-wav', 'audio/wave']
+    for (const ext of AUDIO_EXTENSIONS) {
+      expect(bucket).toContain(audioContentType(`lesson${ext}`))
+    }
+    expect(audioContentType('a.M4A')).toBe('audio/mp4')
+  })
+
+  it('makes storage links download instead of navigating away', () => {
+    expect(audioDownloadUrl('https://x.supabase.co/storage/v1/object/public/lesson-files/a.mp3')).toBe(
+      'https://x.supabase.co/storage/v1/object/public/lesson-files/a.mp3?download=',
+    )
+    expect(audioDownloadUrl('https://cdn.example.com/a.mp3')).toBe('https://cdn.example.com/a.mp3')
   })
 })

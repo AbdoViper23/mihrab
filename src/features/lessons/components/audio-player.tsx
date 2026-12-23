@@ -9,7 +9,7 @@ import {
   PauseIcon,
   PlayIcon,
 } from '@phosphor-icons/react'
-import { formatClock } from '@/core/media'
+import { audioDownloadUrl, formatClock } from '@/core/media'
 import { cn } from '@/lib/utils'
 
 const SPEEDS = [1, 1.25, 1.5, 1.75, 2, 0.75] as const
@@ -240,8 +240,11 @@ export function AudioPlayer({ id, src, title, artist }: AudioPlayerProps) {
         </div>
 
         <a
-          href={src}
+          href={audioDownloadUrl(src)}
           download
+          // Cross-origin `download` is ignored by browsers: a new tab at worst, never the lesson tab.
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label={t('download')}
           title={t('download')}
           className="grid size-9 place-items-center rounded-full bg-ivory/10 transition-colors hover:bg-ivory/20"
