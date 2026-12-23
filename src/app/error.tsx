@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useTransition } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { RotateCcw } from 'lucide-react'
 import { BrandSymbol } from '@/components/shell/brand-mark'
@@ -15,6 +16,8 @@ export default function ErrorPage({
   reset: () => void
 }) {
   const t = useTranslations('common.error')
+  const router = useRouter()
+  const [retrying, startRetry] = useTransition()
 
   useEffect(() => {
     console.error(error)
@@ -28,8 +31,19 @@ export default function ErrorPage({
         <p className="text-muted-foreground">{t('description')}</p>
       </div>
       <div className="flex flex-wrap justify-center gap-2">
-        <Button type="button" onClick={reset}>
-          <RotateCcw className="size-4" />
+        {/* Most errors here come from the server (e.g. a dropped connection): re-run the
+            server render, not just the client boundary, or "retry" shows the same error. */}
+        <Button
+          type="button"
+          disabled={retrying}
+          onClick={() =>
+            startRetry(() => {
+              router.refresh()
+              reset()
+            })
+          }
+        >
+          <RotateCcw className={retrying ? 'size-4 animate-spin' : 'size-4'} />
           <span>{t('retry')}</span>
         </Button>
         <Button asChild variant="outline">

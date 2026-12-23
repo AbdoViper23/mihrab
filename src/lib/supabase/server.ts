@@ -1,8 +1,10 @@
 import { cache } from 'react'
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import type { DB } from '@/core/client'
 import type { Database } from '@/core/database.types'
+import { SUPABASE_JWKS } from './jwks'
 
 export function isSupabaseConfigured(): boolean {
   return Boolean(
@@ -48,19 +50,42 @@ export interface SessionUser {
   user_metadata: Record<string, unknown>
 }
 
+/** Thrown when we can't tell who is signed in because Supabase could not be reached. */
+export class SessionUnavailableError extends Error {
+  constructor() {
+    super('Could not reach the sign-in service. Check your connection and try again.')
+    this.name = 'SessionUnavailableError'
+  }
+}
+
 /**
  * The signed-in user for rendering, read from the session JWT.
  *
- * getClaims() verifies the token's signature locally (ES256 key, cached), so this
- * costs no request to Supabase Auth — unlike getUser(), which did one per page.
- * Wrapped in React cache() so layout, page and metadata share one lookup per request.
+ * getClaims() verifies the token's signature locally against the bundled public key
+ * (SUPABASE_JWKS), so this normally costs no request at all — unlike getUser(), which did one
+ * per page. Wrapped in React cache() so layout, page and metadata share one lookup per request.
  * Server Actions that write data keep using getUser() for a server-side check.
+ *
+ * A network failure is NOT a sign-out: the session cookie is still valid, we just couldn't
+ * refresh or verify it right now (e.g. the hourly token refresh on a flaky connection). We
+ * retry once, then throw SessionUnavailableError so the page shows "try again" instead of
+ * redirecting a signed-in user to /login.
  */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (!isSupabaseConfigured()) return null
-  try {
-    const supabase = await createClient()
-    const { data, error } = await supabase.auth.getClaims()
+  const supabase = await createClient()
+  for (let attempt = 1; ; attempt++) {
+    let result: Awaited<ReturnType<typeof supabase.auth.getClaims>>
+    try {
+      result = await supabase.auth.getClaims(undefined, { jwks: SUPABASE_JWKS })
+    } catch {
+      return null
+    }
+    const { data, error } = result
+    if (error && isAuthRetryableFetchError(error)) {
+      if (attempt < 2) continue
+      throw new SessionUnavailableError()
+    }
     const claims = data?.claims
     if (error || !claims?.sub) return null
     return {
@@ -68,7 +93,5 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
       email: typeof claims.email === 'string' ? claims.email : '',
       user_metadata: (claims.user_metadata as Record<string, unknown> | undefined) ?? {},
     }
-  } catch {
-    return null
   }
 })

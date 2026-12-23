@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import type { Database } from '@/core/database.types'
+import { SUPABASE_JWKS } from './jwks'
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -27,10 +28,11 @@ export async function updateSession(request: NextRequest) {
   })
 
   // Refresh the auth session cookie if expired. getClaims() verifies the JWT
-  // locally against the project's (cached) ES256 signing key, so — unlike
-  // getUser() — it does not cost a network round trip to Supabase Auth on
-  // every request and every link prefetch.
-  await supabase.auth.getClaims()
+  // locally against the bundled public ES256 key, so — unlike getUser() — it
+  // costs no network round trip on every request and every link prefetch
+  // (only the hourly refresh talks to Supabase Auth). A failed refresh leaves
+  // the cookies alone; the page then retries (see getSessionUser).
+  await supabase.auth.getClaims(undefined, { jwks: SUPABASE_JWKS })
 
   return supabaseResponse
 }
