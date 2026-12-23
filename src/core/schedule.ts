@@ -266,10 +266,10 @@ export function formatOccurrence(
   const relative = formatRelative(date, now, viewerTz, locale)
   const viewerCity = tzCityLabel(viewerTz)
 
+  const ar = locale.startsWith('ar')
+
   if (viewerTz === mosqueTz) {
-    const tzLabel = locale.startsWith('ar')
-      ? `توقيت ${viewerCity}`
-      : `${viewerCity} time`
+    const tzLabel = ar ? `بتوقيت ${isolate(viewerCity)}` : `${viewerCity} time`
     return `${weekday} ${viewerTime} (${tzLabel}) · ${relative}`
   }
 
@@ -280,9 +280,16 @@ export function formatOccurrence(
     timeZone: mosqueTz,
   }).format(date)
   const mosqueCity = tzCityLabel(mosqueTz)
-  const tzLabel = locale.startsWith('ar')
-    ? `توقيت ${viewerCity} · ${mosqueTime} ${mosqueCity}`
+  // Arabic: the city names are Latin (IANA segments), so each one is wrapped in a Unicode
+  // isolate; otherwise the bidi algorithm reorders "Toronto · 09:30 Cairo" across the line.
+  const tzLabel = ar
+    ? `بتوقيتك · ${mosqueTime} بتوقيت ${isolate(mosqueCity)}`
     : `${viewerCity} time · ${mosqueTime} ${mosqueCity}`
 
   return `${weekday} ${viewerTime} (${tzLabel}) · ${relative}`
+}
+
+/** First-strong isolate (FSI … PDI): keeps a Latin run from reordering an RTL sentence. */
+function isolate(text: string): string {
+  return `\u2068${text}\u2069`
 }

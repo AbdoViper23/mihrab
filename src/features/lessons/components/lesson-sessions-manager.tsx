@@ -16,7 +16,6 @@ import {
   updateLessonSessionAction,
   uploadLessonFileAction,
 } from '@/features/lessons/actions'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -243,7 +242,9 @@ export function LessonSessionsManager({
         <div className="flex flex-col gap-4">
           {sessions.map((session) => {
             const formattedDate = new Intl.DateTimeFormat(locale, {
-              dateStyle: 'medium',
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
               timeZone: 'UTC',
             }).format(new Date(`${session.session_date}T00:00:00Z`))
 
@@ -308,51 +309,47 @@ export function LessonSessionsManager({
                         return (
                           <div
                             key={resource.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-secondary/30 px-3 py-2.5"
+                            className="flex items-center gap-3 rounded-lg border border-border bg-secondary/30 py-2 ps-3 pe-1"
                           >
-                            <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                              <Icon className="size-4 shrink-0 text-primary" />
-                              <div className="flex min-w-0 flex-col gap-0.5 text-start">
-                                <span className="truncate text-sm font-medium text-foreground">
-                                  {resource.title}
-                                </span>
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <Badge variant="secondary">
-                                    {t(`resources.${resource.kind}`)}
-                                  </Badge>
-                                  {resource.provider && (
-                                    <Badge variant="outline">
-                                      {t(`resources.providers.${resource.provider}`)}
-                                    </Badge>
-                                  )}
-                                </div>
-                              </div>
+                            <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                            <div className="flex min-w-0 flex-1 flex-col text-start">
+                              <bdi className="line-clamp-2 break-words text-sm font-medium text-foreground">
+                                {resource.title}
+                              </bdi>
+                              <span className="text-xs text-muted-foreground">
+                                {[
+                                  t(`resources.${resource.kind}`),
+                                  resource.provider ? t(`resources.providers.${resource.provider}`) : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </span>
                             </div>
-
-                            <div className="flex items-center gap-1.5">
-                              {resource.resolvedUrl && (
-                                <Button asChild variant="outline" size="sm">
-                                  <a
-                                    href={resource.resolvedUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                  >
-                                    <ArrowSquareOutIcon className="size-3.5" />
-                                    <span>{t('resources.openLink')}</span>
-                                  </a>
-                                </Button>
-                              )}
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                disabled={isPending}
-                                onClick={() => handleDeleteResource(resource.id)}
-                                className="text-destructive hover:text-destructive"
-                              >
-                                <TrashIcon className="size-3.5" />
+                            {resource.resolvedUrl && (
+                              <Button asChild variant="ghost" size="icon" className="shrink-0">
+                                <a
+                                  href={resource.resolvedUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={t('resources.openLink')}
+                                  title={t('resources.openLink')}
+                                >
+                                  <ArrowSquareOutIcon className="size-[18px] rtl:-scale-x-100" />
+                                </a>
                               </Button>
-                            </div>
+                            )}
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              disabled={isPending}
+                              onClick={() => handleDeleteResource(resource.id)}
+                              aria-label={t('manage.sessionsManager.deleteResource')}
+                              title={t('manage.sessionsManager.deleteResource')}
+                              className="shrink-0 text-destructive hover:text-destructive"
+                            >
+                              <TrashIcon className="size-[18px]" />
+                            </Button>
                           </div>
                         )
                       })}

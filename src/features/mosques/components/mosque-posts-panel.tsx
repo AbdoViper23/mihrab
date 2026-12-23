@@ -190,9 +190,12 @@ export function MosquePostsPanel({
           </section>
         ) : (
           posts.map((post) => {
+            const withTime = post.kind === 'event' && Boolean(post.starts_at)
             const dateText = new Intl.DateTimeFormat(locale, {
-              dateStyle: 'medium',
-              timeStyle: post.kind === 'event' && post.starts_at ? 'short' : undefined,
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+              ...(withTime ? { hour: 'numeric', minute: '2-digit' } : {}),
               timeZone: safeTimeZone(mosqueTimezone),
             }).format(new Date(post.starts_at ?? post.created_at))
 

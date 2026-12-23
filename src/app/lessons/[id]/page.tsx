@@ -140,7 +140,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
         })
       : t('page.onceOn', {
           date: upcomingDates[0]
-            ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: tz }).format(upcomingDates[0])
+            ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: tz }).format(upcomingDates[0])
             : (series.starts_on ?? ''),
           time,
         })
@@ -155,7 +155,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
 
   const listedSessions = sessions.map((session) => ({
     id: session.id,
-    dateLabel: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+    dateLabel: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
       new Date(`${session.session_date}T00:00:00Z`),
     ),
     title: session.title,
@@ -276,7 +276,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
           <div className="px-4">
             <p className="text-name font-semibold text-ink">
               {scheduleLine}{' '}
-              <span className="font-normal text-ink-2">({t('page.mosqueTime', { city: tzCity })})</span>
+              <span className="font-normal text-ink-2">({t('page.mosqueTime', { city: `\u2068${tzCity}\u2069` })})</span>
             </p>
             {series.location_note && (
               <p className="mt-1 flex items-start gap-1.5 text-small text-ink-2">

@@ -14,13 +14,16 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { setWorkerUrl } from 'maplibre-gl';
 
 import type { ReactNode } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme } from '@/components/shell/theme-toggle';
+import type { GeoJSONSource } from 'maplibre-gl';
 import Map, {
   AttributionControl,
+  Layer,
   Marker,
   NavigationControl,
   Popup,
+  Source,
   type MapLayerMouseEvent,
   type MapRef,
   type ViewStateChangeEvent,
@@ -64,6 +67,40 @@ export interface MosqueMapProps {
    * the same city twice after panning away).
    */
   recenterKey?: number;
+  /**
+   * Draw the mosques as a clustered GPU layer (numbered bubbles that split as you zoom)
+   * instead of one DOM pin each. For the explorer, where hundreds of pins would pile up;
+   * the selected mosque is still drawn as a pin on top.
+   */
+  clustered?: boolean;
+}
+
+const SOURCE_ID = 'mosques';
+const CLUSTER_LAYER = 'mosque-clusters';
+const COUNT_LAYER = 'mosque-cluster-count';
+const POINT_LAYER = 'mosque-points';
+const INTERACTIVE_LAYERS = [CLUSTER_LAYER, POINT_LAYER];
+
+function Pin({ fill, stroke, selected }: { fill: string; stroke: string; selected: boolean }) {
+  return (
+    <svg
+      width={selected ? 34 : 28}
+      height={selected ? 42 : 36}
+      viewBox="0 0 28 36"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className="drop-shadow-md transition-transform group-hover:scale-110"
+    >
+      <path
+        d="M14 1C6.82 1 1 6.82 1 14C1 23.25 14 35 14 35C14 35 27 23.25 27 14C27 6.82 21.18 1 14 1Z"
+        fill={fill}
+        stroke={stroke}
+        strokeWidth="2"
+      />
+      <circle cx="14" cy="13.5" r="4.5" fill={stroke} />
+    </svg>
+  );
 }
 
 // The bundled MapLibre can't find its worker (webpack turns import.meta.url into
@@ -98,6 +135,7 @@ export function MosqueMap({
   selectedId: controlledSelectedId,
   showNavigation = true,
   recenterKey = 0,
+  clustered = false,
 }: MosqueMapProps) {
   const theme = useTheme();
   const mapRef = useRef<MapRef | null>(null);
@@ -134,14 +172,62 @@ export function MosqueMap({
       ? markers.find((marker) => marker.id === selectedId) ?? null
       : null;
 
+  // Clustered mode: the selected mosque leaves the layer (it is drawn as a pin instead).
+  const geojson = useMemo(
+    () => ({
+      type: 'FeatureCollection' as const,
+      features: markers
+        .filter((marker) => marker.id !== selectedId)
+        .map((marker) => ({
+          type: 'Feature' as const,
+          properties: {
+            id: marker.id,
+            claimed: marker.status === 'unclaimed' ? 0 : 1,
+          },
+          geometry: { type: 'Point' as const, coordinates: [marker.lng, marker.lat] },
+        })),
+    }),
+    [markers, selectedId],
+  );
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
+
   const handleMapClick = useCallback(
     (event: MapLayerMouseEvent) => {
+      const feature = clustered ? event.features?.[0] : undefined;
+      if (feature && feature.layer.id === CLUSTER_LAYER) {
+        // Zoom into the bubble until it splits.
+        const map = mapRef.current;
+        const source = map?.getSource(SOURCE_ID) as GeoJSONSource | undefined;
+        const clusterId = Number(feature.properties?.cluster_id);
+        const geometry = feature.geometry;
+        if (map && source && geometry.type === 'Point') {
+          void source
+            .getClusterExpansionZoom(clusterId)
+            .then((expansionZoom) => {
+              map.easeTo({
+                center: geometry.coordinates as [number, number],
+                zoom: Math.min(expansionZoom, 18),
+                duration: 500,
+              });
+            })
+            .catch(() => {});
+        }
+        return;
+      }
+      if (feature && feature.layer.id === POINT_LAYER) {
+        const id = String(feature.properties?.id ?? '');
+        if (id) {
+          setSelectedId(id);
+          onMarkerClick?.(id);
+          return;
+        }
+      }
       setSelectedId(null);
       if (onMapClick) {
         onMapClick(event.lngLat.lat, event.lngLat.lng);
       }
     },
-    [onMapClick],
+    [clustered, onMapClick, onMarkerClick],
   );
 
   const handleMoveEnd = useCallback(
@@ -163,8 +249,8 @@ export function MosqueMap({
     <div
       className={
         className
-          ? `relative h-full w-full overflow-hidden ${className}`
-          : 'relative h-full min-h-[320px] w-full overflow-hidden'
+          ? `relative isolate h-full w-full overflow-hidden ${className}`
+          : 'relative isolate h-full min-h-[320px] w-full overflow-hidden'
       }
     >
       <Map
@@ -178,56 +264,117 @@ export function MosqueMap({
         attributionControl={false}
         onClick={handleMapClick}
         onMoveEnd={handleMoveEnd}
+        interactiveLayerIds={clustered ? INTERACTIVE_LAYERS : undefined}
+        onMouseEnter={clustered ? () => setCursor('pointer') : undefined}
+        onMouseLeave={clustered ? () => setCursor(undefined) : undefined}
+        cursor={cursor}
         style={{ width: '100%', height: '100%' }}
       >
         {showNavigation ? <NavigationControl position="top-right" /> : null}
         <AttributionControl compact={false} position="bottom-right" />
 
-        {markers.map((marker) => {
-          const { fill, stroke } = getMarkerColors(marker.status);
-          const isSelected = marker.id === selectedId;
-          const isClaimed = marker.status !== 'unclaimed';
-
-          return (
-            <Marker
-              key={marker.id}
-              latitude={marker.lat}
-              longitude={marker.lng}
-              anchor="bottom"
-              style={{ zIndex: isSelected ? 30 : isClaimed ? 20 : 1 }}
-              onClick={(e) => {
-                e.originalEvent.stopPropagation();
-                setSelectedId(marker.id);
-                onMarkerClick?.(marker.id);
-              }}
+        {clustered ? (
+          <>
+            <Source
+              id={SOURCE_ID}
+              type="geojson"
+              data={geojson}
+              cluster
+              clusterRadius={56}
+              clusterMaxZoom={15}
+              clusterProperties={{ claimed: ['+', ['get', 'claimed']] }}
             >
-              <button
-                type="button"
-                aria-label={marker.label}
-                title={marker.label}
-                className="group relative flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 focus:outline-none"
+              {/* Bubble: navy; a gold ring when it holds at least one claimed mosque. */}
+              <Layer
+                id={CLUSTER_LAYER}
+                type="circle"
+                filter={['has', 'point_count']}
+                paint={{
+                  'circle-color': '#1B2A4A',
+                  'circle-radius': ['step', ['get', 'point_count'], 15, 10, 19, 50, 24, 200, 29],
+                  'circle-stroke-width': 3,
+                  'circle-stroke-color': [
+                    'case',
+                    ['>', ['get', 'claimed'], 0],
+                    '#D4A017',
+                    'rgba(255,255,255,0.92)',
+                  ],
+                }}
+              />
+              <Layer
+                id={COUNT_LAYER}
+                type="symbol"
+                filter={['has', 'point_count']}
+                layout={{
+                  'text-field': ['get', 'point_count_abbreviated'],
+                  'text-font': ['Noto Sans Bold'],
+                  'text-size': 13,
+                  'text-allow-overlap': true,
+                }}
+                paint={{ 'text-color': '#F7F3EA' }}
+              />
+              {/* Single mosque: claimed ones larger, navy with a gold ring. */}
+              <Layer
+                id={POINT_LAYER}
+                type="circle"
+                filter={['!', ['has', 'point_count']]}
+                paint={{
+                  'circle-color': ['case', ['==', ['get', 'claimed'], 1], '#1B2A4A', '#8A8F9C'],
+                  'circle-radius': ['case', ['==', ['get', 'claimed'], 1], 9, 7],
+                  'circle-stroke-width': 2.5,
+                  'circle-stroke-color': [
+                    'case',
+                    ['==', ['get', 'claimed'], 1],
+                    '#D4A017',
+                    '#FFFFFF',
+                  ],
+                }}
+              />
+            </Source>
+            {selectedMarker ? (
+              <Marker
+                latitude={selectedMarker.lat}
+                longitude={selectedMarker.lng}
+                anchor="bottom"
+                style={{ zIndex: 30 }}
               >
-                <svg
-                  width={isSelected ? 34 : 28}
-                  height={isSelected ? 42 : 36}
-                  viewBox="0 0 28 36"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                  className="drop-shadow-md transition-transform group-hover:scale-110"
+                <span title={selectedMarker.label} className="group relative flex">
+                  <Pin {...getMarkerColors(selectedMarker.status)} selected />
+                </span>
+              </Marker>
+            ) : null}
+          </>
+        ) : (
+          markers.map((marker) => {
+            const { fill, stroke } = getMarkerColors(marker.status);
+            const isSelected = marker.id === selectedId;
+            const isClaimed = marker.status !== 'unclaimed';
+
+            return (
+              <Marker
+                key={marker.id}
+                latitude={marker.lat}
+                longitude={marker.lng}
+                anchor="bottom"
+                style={{ zIndex: isSelected ? 30 : isClaimed ? 20 : 1 }}
+                onClick={(e) => {
+                  e.originalEvent.stopPropagation();
+                  setSelectedId(marker.id);
+                  onMarkerClick?.(marker.id);
+                }}
+              >
+                <button
+                  type="button"
+                  aria-label={marker.label}
+                  title={marker.label}
+                  className="group relative flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 focus:outline-none"
                 >
-                  <path
-                    d="M14 1C6.82 1 1 6.82 1 14C1 23.25 14 35 14 35C14 35 27 23.25 27 14C27 6.82 21.18 1 14 1Z"
-                    fill={fill}
-                    stroke={stroke}
-                    strokeWidth="2"
-                  />
-                  <circle cx="14" cy="13.5" r="4.5" fill={stroke} />
-                </svg>
-              </button>
-            </Marker>
-          );
-        })}
+                  <Pin fill={fill} stroke={stroke} selected={isSelected} />
+                </button>
+              </Marker>
+            );
+          })
+        )}
 
         {selectedMarker && renderPopup ? (
           <Popup

@@ -8,6 +8,7 @@ import { BrandSymbol } from '@/components/shell/brand-mark'
 import { PageHeader, headerIconButton } from '@/components/shell/page-header'
 import { EmptyState } from '@/components/social/empty-state'
 import { discoverRedirectTarget } from '@/features/feed/redirect'
+import { loadFollowedIds } from '@/features/feed/data'
 import { FeedTabs, type FeedTab } from '@/features/feed/components/feed-tabs'
 import { StoriesRowSkeleton } from '@/features/feed/components/stories-row'
 import {
@@ -37,8 +38,17 @@ export default async function HomePage({
   ])
   const userId = user?.id ?? null
   const rawTab = Array.isArray(params.feed) ? params.feed[0] : params.feed
+  // Default tab: Following only for someone who follows at least one mosque; a new account
+  // would otherwise open the app on an empty screen. (loadFollowedIds is request-cached, so
+  // HomeFeed reuses this query.)
+  let followsAny = false
+  if (userId && rawTab !== 'following' && rawTab !== 'foryou') {
+    followsAny = await loadFollowedIds(userId)
+      .then((ids) => ids.length > 0)
+      .catch(() => false)
+  }
   const tab: FeedTab =
-    rawTab === 'following' || rawTab === 'foryou' ? rawTab : userId ? 'following' : 'foryou'
+    rawTab === 'following' || rawTab === 'foryou' ? rawTab : followsAny ? 'following' : 'foryou'
 
   const header = (
     <PageHeader

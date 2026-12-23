@@ -201,6 +201,7 @@ export function MapExplorer({ initialMosques }: MapExplorerProps) {
         recenterKey={recenterKey}
         selectedId={selected?.id ?? null}
         showNavigation={false}
+        clustered
         onMarkerClick={handleMarkerClick}
         onMapClick={() => setSelected(null)}
         onMoveEnd={handleMoveEnd}

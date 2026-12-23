@@ -201,7 +201,7 @@ export default async function MosquePage({ params, searchParams }: MosquePagePro
       s.recurrence === 'weekly'
         ? s.days_of_week.map((d) => tLessons(`days.${d}`)).join(locale.startsWith('ar') ? '، ' : ', ')
         : next
-          ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: tz }).format(next)
+          ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: tz }).format(next)
           : (s.starts_on ?? '')
     return {
       id: s.id,

@@ -60,6 +60,17 @@ describe('nextOccurrences', () => {
     expect(formatted).toBe('Thu 19:30 (Cairo time) · in 2 days')
   })
 
+  it('isolates Latin city names in Arabic so the line does not reorder', () => {
+    const now = new Date('2026-12-08T10:00:00Z')
+    const occ = new Date('2026-12-10T17:30:00Z') // Thu 19:30 Cairo == 12:30 Toronto
+    const other = formatOccurrence(occ, 'America/Toronto', 'Africa/Cairo', { now, locale: 'ar' })
+    expect(other).toContain('بتوقيتك')
+    expect(other).toContain('بتوقيت \u2068Cairo\u2069')
+    expect(other).not.toContain('Toronto')
+    const same = formatOccurrence(occ, 'Africa/Cairo', 'Africa/Cairo', { now, locale: 'ar' })
+    expect(same).toContain('(بتوقيت \u2068Cairo\u2069)')
+  })
+
   it('returns [] for a weekly series with ends_on in the past', () => {
     const from = new Date('2026-12-10T12:00:00Z')
     const series: ScheduleSeries = {

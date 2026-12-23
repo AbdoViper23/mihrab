@@ -75,7 +75,8 @@ function MeAvatar({ user, active, size }: { user: ShellUser; active: boolean; si
 
 /**
  * App navigation.
- * - Mobile: fixed bottom tab bar, icons only (Home, Explore, Activity, Me), 50px + safe area.
+ * - Mobile: fixed bottom tab bar, icon + short label (Home, Explore, Circles, Activity, Me),
+ *   --tabbar-h + safe area. Labels matter here: many mosque users are not icon-literate.
  * - Desktop (md+): fixed start sidebar, 72px icon rail on md, 244px with labels on lg+.
  * One realtime subscription feeds the Activity badge in both.
  */
@@ -97,7 +98,7 @@ export function AppNav({ user, initialUnreadCount = 0, theme = 'light' }: AppNav
   ]
 
   const tabItems = sidebarItems.filter((item) =>
-    (['home', 'explore', 'activity', 'me'] as NavKey[]).includes(item.key),
+    (['home', 'explore', 'circles', 'activity', 'me'] as NavKey[]).includes(item.key),
   )
 
   function renderIcon(key: NavKey, IconComponent: Icon, active: boolean, size: number): ReactNode {
@@ -186,7 +187,7 @@ export function AppNav({ user, initialUnreadCount = 0, theme = 'light' }: AppNav
       {/* Mobile bottom tab bar */}
       <nav
         aria-label={t('nav.mainNav')}
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
         {tabItems.map(({ key, href, icon }) => {
           const active = isActivePath(pathname, href)
@@ -194,11 +195,21 @@ export function AppNav({ user, initialUnreadCount = 0, theme = 'light' }: AppNav
             <Link
               key={key}
               href={href}
-              aria-label={t(`nav.${key}`)}
               aria-current={active ? 'page' : undefined}
-              className="grid h-[var(--tabbar-h)] place-items-center text-ink focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring"
+              className={cn(
+                'flex h-[var(--tabbar-h)] min-w-0 flex-col items-center justify-center gap-0.5 text-ink focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring',
+                active ? 'text-ink' : 'text-ink-2',
+              )}
             >
-              {renderIcon(key, icon, active, 26)}
+              {renderIcon(key, icon, active, 24)}
+              <span
+                className={cn(
+                  'max-w-full truncate px-0.5 text-[11px] leading-tight',
+                  active ? 'font-semibold' : 'font-normal',
+                )}
+              >
+                {t(`nav.${key}`)}
+              </span>
             </Link>
           )
         })}
