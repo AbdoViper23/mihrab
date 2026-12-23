@@ -9,10 +9,10 @@ import { listCircleMessages, type CircleMessageItem } from '@/core/circle-chat'
 import type { CircleReaction } from '@/core/schemas/circle-chat'
 import {
   deleteCircleMessageAction,
-  markChatReadAction,
   sendCircleMessageAction,
   toggleCircleReactionAction,
 } from '@/features/circles/actions'
+import { markChatReadClient } from '@/features/chat/client-reads'
 import { createClient } from '@/lib/supabase/client'
 import { authorizeRealtime } from '@/lib/supabase/realtime'
 import { EmptyState } from '@/components/social/empty-state'
@@ -78,7 +78,7 @@ export function CircleChatRoom({
   const scheduleRead = useCallback(() => {
     if (document.visibilityState !== 'visible') return
     if (readTimer.current) window.clearTimeout(readTimer.current)
-    readTimer.current = window.setTimeout(() => void markChatReadAction(circleId), 1200)
+    readTimer.current = window.setTimeout(() => void markChatReadClient(circleId), 1200)
   }, [circleId])
 
   useEffect(() => {

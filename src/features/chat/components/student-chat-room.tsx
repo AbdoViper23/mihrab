@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { ChatsCircleIcon, LockSimpleIcon } from '@phosphor-icons/react'
 import { listMessages, type StudentMessageWithAuthor } from '@/core/progress'
-import { markThreadReadAction, sendMessageAction } from '@/features/circles/actions'
+import { sendMessageAction } from '@/features/circles/actions'
+import { markThreadReadClient } from '@/features/chat/client-reads'
 import { NOTIFICATION_RECEIVED_EVENT } from '@/features/notifications/components/notification-bell'
 import { createClient } from '@/lib/supabase/client'
 import { authorizeRealtime } from '@/lib/supabase/realtime'
@@ -59,7 +60,7 @@ export function StudentChatRoom({
     void reload()
     if (document.visibilityState !== 'visible') return
     if (readTimer.current) window.clearTimeout(readTimer.current)
-    readTimer.current = window.setTimeout(() => void markThreadReadAction(circleId, studentId), 1200)
+    readTimer.current = window.setTimeout(() => void markThreadReadClient(circleId, studentId), 1200)
   }, [circleId, studentId, reload])
 
   useEffect(() => {

@@ -15,7 +15,7 @@ import {
   SignInIcon,
   SignOutIcon,
   UserCircleIcon,
-  UsersThreeIcon,
+  ChatsCircleIcon,
 } from '@phosphor-icons/react/dist/ssr'
 import type { Icon } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
@@ -25,7 +25,7 @@ import {
   UnreadBadge,
   useUnreadNotifications,
 } from '@/features/notifications/components/notification-bell'
-import { getChatUnreadAction } from '@/features/circles/actions'
+import { getChatUnreadClient } from '@/features/chat/client-reads'
 import { setLocaleAction } from '@/i18n/actions'
 import type { Theme } from '@/lib/theme'
 import { SidebarThemeSwitch } from './theme-toggle'
@@ -48,7 +48,7 @@ function useChatUnread(userId: string | null, initial: number, pathname: string)
     if (!userId) return
     let cancelled = false
     const timer = window.setTimeout(() => {
-      void getChatUnreadAction().then((n) => {
+      void getChatUnreadClient(userId).then((n) => {
         if (!cancelled) setCount(n)
       })
     }, 400)
@@ -127,7 +127,7 @@ export function AppNav({ user, initialUnreadCount = 0, initialChatUnread = 0, th
     { key: 'explore', href: '/explore', icon: MagnifyingGlassIcon },
     { key: 'map', href: '/map', icon: MapTrifoldIcon },
     { key: 'library', href: '/library', icon: BooksIcon },
-    { key: 'circles', href: '/circles', icon: UsersThreeIcon },
+    { key: 'circles', href: '/circles', icon: ChatsCircleIcon },
     { key: 'activity', href: '/notifications', icon: BellIcon },
     { key: 'me', href: meHref, icon: UserCircleIcon },
     ...(user ? [{ key: 'manage' as const, href: '/manage', icon: GearSixIcon }] : []),

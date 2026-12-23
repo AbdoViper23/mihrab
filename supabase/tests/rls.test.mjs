@@ -369,6 +369,15 @@ await ok('reply quotes a message of the same circle', async () => {
 })
 await fails('reply cannot quote a message from another circle', () =>
   as('teacher', `insert into circle_messages (circle_id, body, reply_to) values ($1, 'x', $2)`, [friendsCircle.id, learningMsgId]), /row-level security/)
+await ok('messages can carry a client-picked id (optimistic send), and a retry cannot duplicate', async () => {
+  const id = '11111111-2222-4333-8444-555555555555'
+  await as('follower', `insert into circle_messages (id, circle_id, body) values ($1, $2, 'optimistic')`, [id, friendsCircle.id])
+  await as('follower', `insert into circle_messages (id, circle_id, body) values ($1, $2, 'optimistic')`, [id, friendsCircle.id])
+    .then(() => { throw new Error('duplicate allowed') }, (e) => { if (!/duplicate key/.test(e.message)) throw e })
+  const sid = '66666666-7777-4888-9999-aaaaaaaaaaaa'
+  await as('parent', `insert into student_messages (id, student_id, body) values ($1, $2, 'optimistic thread')`, [sid, student.id])
+  const r = await as('teacher', `select body from student_messages where id = $1`, [sid]); eq(r.rows[0]?.body, 'optimistic thread', 'thread message stored')
+})
 await ok('new teacher–parent message notification opens the chat screen', async () => {
   await as('teacher', `insert into student_messages (student_id, body) values ($1, 'See you Saturday')`, [student.id])
   const n = await as('parent', `select link from notifications where type = 'message.new' order by created_at desc limit 1`)

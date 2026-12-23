@@ -1,8 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { createClient, getSessionUser, isSupabaseConfigured } from '@/lib/supabase/server'
-import { getChatUnreadTotal } from '@/core/chat-inbox'
+import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import {
   acceptInvite,
   createCircle,
@@ -24,7 +23,6 @@ import {
 import {
   addProgress,
   getOrCreateTodaySession,
-  markStudentNotificationsRead,
   saveAttendance,
   sendMessage,
   type StudentMessageRow,
@@ -687,46 +685,5 @@ export async function setCircleHeatmapVisibilityAction(
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to update visibility'
     return { ok: false, error: message }
-  }
-}
-
-
-
-
-/** Mark a conversation (circle group chat or a student thread) read. Fails soft. */
-export async function markChatReadAction(threadId: string): Promise<void> {
-  if (!isUuid(threadId) || !isSupabaseConfigured()) return
-  try {
-    const supabase = await createClient()
-    await markChatRead(supabase, threadId)
-  } catch {
-    // Unread counts are a nicety; never surface this.
-  }
-}
-
-/** Unread messages for the Circles tab badge (group chats + teacher–parent threads). */
-export async function getChatUnreadAction(): Promise<number> {
-  if (!isSupabaseConfigured()) return 0
-  try {
-    const supabase = await createClient()
-    const user = await getSessionUser()
-    if (!user) return 0
-    return await getChatUnreadTotal(supabase, user.id)
-  } catch {
-    return 0
-  }
-}
-
-/** The private teacher–parent thread is open: its message notifications and pointer are read. */
-export async function markThreadReadAction(circleId: string, studentId: string): Promise<void> {
-  if (!isUuid(circleId) || !isUuid(studentId) || !isSupabaseConfigured()) return
-  try {
-    const supabase = await createClient()
-    await Promise.all([
-      markStudentNotificationsRead(supabase, circleId, studentId, 'messages'),
-      markChatRead(supabase, studentId),
-    ])
-  } catch {
-    // Unread counts are a nicety; never surface this.
   }
 }
