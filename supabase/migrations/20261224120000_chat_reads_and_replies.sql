@@ -5,7 +5,8 @@
 --    Drives the unread badges, the inbox counts and the "new messages" divider.
 -- 2. circle_messages.reply_to: a message can quote an earlier message of the same circle.
 -- 3. student_messages joins Realtime, so the private thread updates live.
--- 4. The "new message" notification opens the chat screen directly.
+--    (4. The notification link to the chat screen is in 20261224130000, applied after the
+--    code that serves /chat is live.)
 
 -- =============================================================================
 -- 1. READ POINTERS
@@ -91,25 +92,3 @@ create policy circle_messages_insert on public.circle_messages
 -- 3. LIVE TEACHER–PARENT THREADS
 -- =============================================================================
 alter publication supabase_realtime add table public.student_messages;
-
--- =============================================================================
--- 4. NOTIFICATION OPENS THE CHAT
--- =============================================================================
-create or replace function public.on_student_message()
-returns trigger language plpgsql security definer set search_path = public as $$
-declare v_name text; v_circle uuid; v_link text;
-begin
-  select display_name, circle_id into v_name, v_circle from public.students where id = new.student_id;
-  v_link := '/circles/' || v_circle || '/students/' || new.student_id || '/chat';
-  -- everyone on the thread except the author: staff, guardians, the adult student
-  perform public.notify_user(u.user_id, 'message.new', 'New message about ' || v_name,
-            left(new.body, 200), v_link, jsonb_build_object('student_id', new.student_id, 'student_name', v_name))
-  from (
-    select m.user_id from public.circle_members m
-      where m.circle_id = v_circle and m.role in ('owner', 'teacher')
-    union select g.user_id from public.student_guardians g where g.student_id = new.student_id
-    union select s.user_id from public.students s where s.id = new.student_id and s.user_id is not null
-  ) u
-  where u.user_id <> new.author_id;
-  return new;
-end $$;
