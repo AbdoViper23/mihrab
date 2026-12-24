@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useTransition, type ReactNode } from 'react'
-import Link from 'next/link'
+import Link, { useLinkStatus } from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import {
@@ -183,10 +183,11 @@ export function AppNav({ user, initialUnreadCount = 0, initialChatUnread = 0, th
                 title={t(`nav.${key}`)}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex h-12 items-center gap-4 rounded-[8px] px-2.5 text-heading text-ink transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
+                  'relative flex h-12 items-center gap-4 rounded-[8px] px-2.5 text-heading text-ink transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
                   active ? 'font-semibold' : 'font-normal',
                 )}
               >
+                <NavPending edge="start" />
                 {renderIcon(key, icon, active, 26)}
                 <span className="sr-only lg:not-sr-only lg:truncate">{t(`nav.${key}`)}</span>
               </Link>
@@ -234,10 +235,11 @@ export function AppNav({ user, initialUnreadCount = 0, initialChatUnread = 0, th
               href={href}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'flex h-[var(--tabbar-h)] min-w-0 flex-col items-center justify-center gap-0.5 text-ink focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring',
+                'relative flex h-[var(--tabbar-h)] min-w-0 flex-col items-center justify-center gap-0.5 text-ink focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring',
                 active ? 'text-ink' : 'text-ink-2',
               )}
             >
+              <NavPending edge="top" />
               {renderIcon(key, icon, active, 24)}
               <span
                 className={cn(
@@ -281,5 +283,25 @@ function SidebarLocaleSwitch() {
         {t('language')}
       </span>
     </button>
+  )
+}
+
+/**
+ * Thin gold bar on the nav link that was just tapped, while its page loads. On a slow
+ * connection the prefetch often hasn't finished when the user taps, and without this the tap
+ * looks like it did nothing. Shown only after 120 ms so fast navigations don't flash it.
+ * Must render inside the <Link> (useLinkStatus reads the nearest Link).
+ */
+function NavPending({ edge }: { edge: 'top' | 'start' }) {
+  const { pending } = useLinkStatus()
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'pointer-events-none absolute rounded-full bg-gold opacity-0 transition-opacity duration-150',
+        edge === 'top' ? 'inset-x-[30%] top-0 h-[3px]' : 'inset-y-3 start-0 w-[3px]',
+        pending && 'animate-pulse opacity-100 delay-[120ms]',
+      )}
+    />
   )
 }

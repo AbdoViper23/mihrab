@@ -52,6 +52,22 @@ const KIND_ICON: Record<ActivityKind, Icon> = {
 }
 
 /** Activity (concept D): New / Earlier, type-icon column, avatar, bold actor, time, unread dot. */
+/*
+ * Reads done in this tab. Coming back to /notifications within staleTimes.dynamic, the router
+ * cache hands back the older server snapshot (the mark-read action no longer revalidates, so
+ * taps don't wipe the whole cache), so re-apply these on top of it.
+ */
+const readHere = new Set<NotificationRow['id']>()
+let allReadAt: string | null = null
+
+function withLocalReads(rows: NotificationRow[]): NotificationRow[] {
+  return rows.map((row) =>
+    row.read_at || !(readHere.has(row.id) || (allReadAt && row.created_at <= allReadAt))
+      ? row
+      : { ...row, read_at: allReadAt ?? new Date().toISOString() },
+  )
+}
+
 export function NotificationsList({
   initialItems,
   context = EMPTY_ACTIVITY_CONTEXT,
@@ -60,7 +76,7 @@ export function NotificationsList({
   const router = useRouter()
   const locale = useLocale()
   const t = useTranslations('notifications')
-  const [rows, setRows] = useState<NotificationRow[]>(initialItems)
+  const [rows, setRows] = useState<NotificationRow[]>(() => withLocalReads(initialItems))
   // "New" = unread when the page opened plus anything that arrives live. Rows stay in their
   // group when read; only the dot and the icon weight change.
   const [newIds, setNewIds] = useState<Set<number>>(
@@ -101,6 +117,7 @@ export function NotificationsList({
     if (unreadTotal === 0) return
 
     const nowIso = new Date().toISOString()
+    allReadAt = nowIso
     setRows((prev) => prev.map((row) => (row.read_at ? row : { ...row, read_at: nowIso })))
     window.dispatchEvent(new CustomEvent(NOTIFICATIONS_READ_EVENT, { detail: { all: true } }))
 
@@ -118,6 +135,7 @@ export function NotificationsList({
   function handleOpen(item: ActivityItem) {
     if (item.unread) {
       const nowIso = new Date().toISOString()
+      readHere.add(item.id)
       setRows((prev) => prev.map((row) => (row.id === item.id ? { ...row, read_at: nowIso } : row)))
       window.dispatchEvent(new CustomEvent(NOTIFICATIONS_READ_EVENT, { detail: { delta: 1 } }))
 

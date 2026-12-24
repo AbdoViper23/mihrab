@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -147,8 +147,12 @@ export default async function MePage() {
         </div>
       </div>
 
-      {/* Personal overall consistency heatmap (signed-in user only) */}
-      <MyOverallHeatmap />
+      {/* Personal overall consistency heatmap (signed-in user only). Streams in after its own
+          query instead of holding the whole page back; renders nothing for users in no circle,
+          so no skeleton (it would flash and vanish for them). */}
+      <Suspense fallback={null}>
+        <MyOverallHeatmap />
+      </Suspense>
 
       {/* Mosques you follow */}
       <section aria-labelledby="me-following">

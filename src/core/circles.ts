@@ -104,11 +104,16 @@ export function parseLearningSettings(raw: Json): LearningCircleSettings {
 }
 
 export async function getMyCircles(db: DB, userId: string): Promise<MyCirclesResult> {
-  const { data: memberships, error: memError } = await db
-    .from('circle_members')
-    .select('circle_id, role, joined_at')
-    .eq('user_id', userId)
-    .order('joined_at', { ascending: false })
+  // Memberships and guardian links don't depend on each other: one round trip, not two.
+  const [membershipsRes, guardianRes] = await Promise.all([
+    db
+      .from('circle_members')
+      .select('circle_id, role, joined_at')
+      .eq('user_id', userId)
+      .order('joined_at', { ascending: false }),
+    db.from('student_guardians').select('student_id').eq('user_id', userId),
+  ])
+  const { data: memberships, error: memError } = membershipsRes
 
   if (memError) {
     throw new Error(`Failed to fetch circle memberships: ${memError.message}`)
@@ -142,11 +147,8 @@ export async function getMyCircles(db: DB, userId: string): Promise<MyCirclesRes
     }
   }
 
-  // Guardian-linked children
-  const { data: guardianLinks, error: guardianErr } = await db
-    .from('student_guardians')
-    .select('student_id')
-    .eq('user_id', userId)
+  // Guardian-linked children (fetched above, alongside the memberships)
+  const { data: guardianLinks, error: guardianErr } = guardianRes
 
   if (guardianErr) {
     throw new Error(`Failed to fetch guardian links: ${guardianErr.message}`)

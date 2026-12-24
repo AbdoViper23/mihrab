@@ -1,6 +1,5 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
 import { markRead } from '@/core/notifications'
 
@@ -26,8 +25,10 @@ export async function markNotificationsReadAction(
     }
 
     await markRead(supabase, ids)
-    revalidatePath('/notifications')
-    revalidatePath('/', 'layout')
+    // No revalidatePath here: in Next 15 any revalidatePath in a server action wipes the whole
+    // client router cache, and the '/' layout one re-rendered layout + page mid-navigation — on
+    // every notification tap. The list and the bell already update optimistically
+    // (NOTIFICATIONS_READ_EVENT), and /notifications re-renders after staleTimes.dynamic.
     return { ok: true, data: null }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to update notifications'
